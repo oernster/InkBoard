@@ -82,6 +82,8 @@ const (
 func (c frame) header(v application.DashboardView) {
 	r := c.p.g.Header
 	c.Panel(r, layout.Radius, layout.Border, nil, theme.Black)
+	// The date is the tablet's own; the sun and moon are Open-Meteo's.
+	c.sourceName(r, application.WeatherCredit)
 	room := r.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (r.Min.X + dateX)
 	c.Text(v.Date, r.Min.X+dateX, r.Min.Y+dateY, c.fitSize(v.Date, room, layout.DatePx), false, theme.Black, canvas.Start)
 	w := v.Weather
@@ -127,6 +129,7 @@ func (c frame) message(r image.Rectangle, text string) {
 func (c frame) current(v application.DashboardView) {
 	r := c.p.g.Current
 	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
+	c.sourceName(r, application.WeatherCredit)
 	c.Text(v.PlaceName, r.Max.X-placeInset, r.Min.Y+placeY, layout.PlacePx, false, theme.Black, canvas.End)
 	w := v.Weather
 	if !w.HasData {
@@ -167,6 +170,7 @@ func (c frame) reading(value, unit string, x, y int) {
 func (c frame) chart(v application.DashboardView) {
 	r := c.p.g.Chart
 	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
+	c.sourceName(r, application.WeatherCredit)
 	w := v.Weather
 	if !w.HasData {
 		c.message(r, noWeather)
@@ -209,6 +213,7 @@ func (c frame) chart(v application.DashboardView) {
 func (c frame) forecast(v application.DashboardView) {
 	r := c.p.g.Forecast
 	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
+	c.sourceName(r, application.WeatherCredit)
 	days := v.Weather.Days
 	if !v.Weather.HasData {
 		c.message(r, noWeather)

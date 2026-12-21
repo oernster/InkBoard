@@ -20,9 +20,15 @@ const (
 	OutlookHours     = 24
 	OutlookLabelStep = 3
 	dayFormat        = "Mon"
+	// The sources of the weather panels, the air-quality panel and the
+	// warning panel, each named on its panel's border (FR-047) and in the
+	// credits; the news panel names the feed in use (FR-046).
+	WeatherCredit = "Open-Meteo"
+	AirCredit     = "CAMS"
+	WarningCredit = "Met Office"
 	// CreditsPrefix starts the credits line; the news feed in use ends it
-	// (FR-026, FR-041).
-	CreditsPrefix  = "Data: Open-Meteo.com (CC BY 4.0), CAMS, Met Office, "
+	// (FR-026, FR-041). Open-Meteo's licence asks for its address and terms.
+	CreditsPrefix  = "Data: " + WeatherCredit + ".com (CC BY 4.0), " + AirCredit + ", " + WarningCredit + ", "
 	unknownBattery = "-%"
 	// UpdatedPrefix and NotUpdated are the two forms of the footer's update
 	// line and ClockSample its widest time, the shared stamp package's; the

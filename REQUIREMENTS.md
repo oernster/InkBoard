@@ -420,6 +420,16 @@ Acceptance: with "BBC News" in use, the landscape and portrait dashboards
 show "BBC News" in bold over the panel's top border, the border broken
 around it; the headlines keep the space they had.
 
+**FR-047 Source on every panel** (Must; added 2026-12-21, asked for by the
+owner: one name on the headlines beside several in the credits misled)
+The dashboard shall write the source of each panel's data on that panel's
+top border, as FR-046 does for the headlines: Open-Meteo on the header
+(its sunrise, sunset and moon), the current weather, the outlook and the
+forecast; CAMS on air quality; Met Office on a warning.
+Acceptance: the landscape and portrait dashboards, with data and without,
+show each name in bold over its panel's top border; the credits line names
+the same sources, built from the same names.
+
 ### 3.2 Non-functional requirements
 
 | ID | Requirement | Measured by |

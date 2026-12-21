@@ -33,13 +33,13 @@ const (
 	batteryInset            = 6
 	batteryGap              = 16
 	creditsUp               = 14
-	// The feed's name sits on the news panel's top border: its baseline
-	// feedNameDrop below the border's top, so the capitals straddle the
-	// line, on a white strip feedNameMargin wider than the text each side.
-	feedNameDrop, feedNameMargin = 11, 10
-	faultTitleY, faultTextY      = 600, 720
-	faultMargin, faultMaxLines   = 200, 8
-	faultAdviceLines             = 2
+	// A panel's source sits on its top border: its baseline sourceDrop below
+	// the border's top, so the capitals straddle the line, on a white strip
+	// sourceMargin wider than the text each side.
+	sourceDrop, sourceMargin   = 11, 10
+	faultTitleY, faultTextY    = 600, 720
+	faultMargin, faultMaxLines = 200, 8
+	faultAdviceLines           = 2
 )
 
 var airLabels = [4]string{"PM2.5", "PM10", "NO2", "SO2"}
@@ -55,6 +55,7 @@ const (
 func (c frame) air(v application.DashboardView) {
 	r, at := c.p.g.Air, c.p.g.AirSpots
 	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Air.Stale))
+	c.sourceName(r, application.AirCredit)
 	a := v.Air
 	if !a.HasData {
 		c.message(r, noAir)
@@ -74,6 +75,7 @@ func (c frame) air(v application.DashboardView) {
 func (c frame) warning(w domain.Warning, stale bool) {
 	r := c.p.g.Warning
 	c.Panel(r, layout.Radius, layout.Border, theme.Warning(w.Level), edge(stale))
+	c.sourceName(r, application.WarningCredit)
 	x, y := float64(r.Min.X), float64(r.Min.Y)
 	c.outline([][2]float64{
 		{x + triLeft, y + triBottom}, {x + triLeft + triWidth/2, y + triTop}, {x + triLeft + triWidth, y + triBottom},
@@ -88,7 +90,7 @@ func (c frame) news(v application.DashboardView) {
 	g := c.p.g
 	r := g.NewsPanel(len(v.Warnings) > 0)
 	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.News.Stale))
-	c.feedName(r, v.News.Feed)
+	c.sourceName(r, v.News.Feed)
 	hs := v.News.Headlines
 	if !v.News.HasData || len(hs) == 0 {
 		c.message(r, noNews)
@@ -119,17 +121,17 @@ func (c frame) news(v application.DashboardView) {
 	}
 }
 
-// feedName writes the name of the feed in use over the panel's top border,
-// cut to the panel's width, so it is clear where the headlines come from.
-func (c frame) feedName(r image.Rectangle, name string) {
+// sourceName writes where a panel's data comes from over its top border,
+// cut to the panel's width (FR-046, FR-047).
+func (c frame) sourceName(r image.Rectangle, name string) {
 	x := r.Min.X + layout.Pad
-	name = text.FitWords(name, c.Fits(r.Dx()-2*layout.Pad, layout.FeedNamePx, true))
+	name = text.FitWords(name, c.Fits(r.Dx()-2*layout.Pad, layout.SourceNamePx, true))
 	if name == "" {
 		return
 	}
-	w := c.TextWidth(name, layout.FeedNamePx, true)
-	c.Fill(image.Rect(x-feedNameMargin, r.Min.Y-layout.Border, x+w+feedNameMargin, r.Min.Y+2*layout.Border), theme.White)
-	c.Text(name, x, r.Min.Y+feedNameDrop, layout.FeedNamePx, true, theme.Black, canvas.Start)
+	w := c.TextWidth(name, layout.SourceNamePx, true)
+	c.Fill(image.Rect(x-sourceMargin, r.Min.Y-layout.Border, x+w+sourceMargin, r.Min.Y+2*layout.Border), theme.White)
+	c.Text(name, x, r.Min.Y+sourceDrop, layout.SourceNamePx, true, theme.Black, canvas.Start)
 }
 
 func (c frame) footer(v application.DashboardView) {

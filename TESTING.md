@@ -85,7 +85,8 @@ every label fits its button; the choice screens' test checks that the grid holds
 the most choices the rules allow, inside the frame with no button
 overlapping another; another checks that the footer's update line never reaches the
 battery. Every dashboard image carries the feed's name on the headline
-panel's border (FR-046). A test was seen to fail with the label left
+panel's border (FR-046) and each other panel's source on its own (FR-047);
+the images failed when those labels were first drawn. A test was seen to fail with the label left
 undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage
 adds; anything else fails. The check is the shared module's `testkit.Golden`,
