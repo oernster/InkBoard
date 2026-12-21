@@ -69,6 +69,9 @@ func TestTheUVRowFitsItsPanel(t *testing.T) {
 				if foot := r.Min.Y + pressureY + descent; row.Min.Y <= foot {
 					t.Errorf("%v, %q: row top %d reaches the pressure ending %d", r, b, row.Min.Y, foot)
 				}
+				if badge.Min.Y != named.Min.Y || badge.Dy() != named.Dy() {
+					t.Errorf("%v, %q: the UV badge %v and the band's %v differ in height or top", r, b, badge, named)
+				}
 				if row.Min.Y <= conditionFoot {
 					t.Errorf("%v, %q: row top %d reaches the condition ending %d", r, b, row.Min.Y, conditionFoot)
 				}

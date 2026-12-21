@@ -193,6 +193,13 @@ Acceptance: in both layouts, after the widest maximum and minimum and after
 none, every band's row lies inside the current conditions panel, its band's
 badge starts after the index and the row sits below the pressure and the
 condition; each band's text clears WCAG 2's 3:1 minimum for large text.
+Amendment 2 (2026-12-21, asked for by the owner): the "UV" badge takes the
+band's badge's shape: the same height and top, its word at the same 52 px
+size and weight on the row's baseline, in the colour that reads on the
+band (white on red and purple, as the band's name). The fixed 64 by 52 px
+"UV" badge with 30 px text looked smaller than "Low" beside it.
+Acceptance: in both layouts, for every band, the two badges share their
+top and height.
 
 **FR-011 Sun times** (Must)
 The dashboard shall display today's sunrise and sunset in local 24-hour time.

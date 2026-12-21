@@ -51,12 +51,12 @@ const (
 	windY, windTextY         = 102, 124
 	humidityY, humidityTextY = 201, 226
 	pressureY                = 306
-	badgeW, badgeH           = 64, 52
 	badgeRadius              = 8
-	// The UV row follows the minimum after uvRowGap; its badge's top is
-	// uvBadgeRise above the line's baseline and its band's name follows
-	// the index after uvGap.
-	uvRowGap, uvBadgeRise   = 40, 46
+	// The UV row follows the minimum after uvRowGap: the "UV" badge, the
+	// index and the band's badge, each after uvGap. Both badges are one
+	// shape (FR-010 amendment 2): their word at the row's size, on its
+	// baseline, inside bandPadX and bandPadY.
+	uvRowGap                = 40
 	uvGap                   = 24
 	bandPadX, bandPadY      = 12, 4
 	plotLeft, plotRight     = 116, 30
@@ -184,12 +184,16 @@ func (c frame) current(v application.DashboardView) {
 	y := r.Min.Y + maxMinY
 	badge, indexX, named := c.uvRow(c.uvStart(w.Max, w.Min, r), y, w.UVIndex, w.UVBand.String())
 	bg := theme.UVBand(w.UVBand)
-	c.Polygon(canvas.RoundRectPoints(badge, badgeRadius), bg)
-	c.Text(labelUV, badge.Min.X+badgeW/2, badge.Max.Y-(badgeH-layout.BadgePx)/2, layout.BadgePx, true, theme.Black, canvas.Middle)
+	c.pill(badge, labelUV, y, bg)
 	c.Text(w.UVIndex, indexX, y, layout.MaxMinPx, false, theme.Black, canvas.Start)
-	c.Polygon(canvas.RoundRectPoints(named, badgeRadius), bg)
-	ascent, _ := c.TextHeight(layout.MaxMinPx, false)
-	c.Text(w.UVBand.String(), named.Min.X+bandPadX, named.Min.Y+bandPadY+ascent, layout.MaxMinPx, false, theme.On(bg), canvas.Start)
+	c.pill(named, w.UVBand.String(), y, bg)
+}
+
+// pill draws word in a badge filled with bg at r, on the baseline y, in the
+// colour that reads on bg.
+func (c frame) pill(r image.Rectangle, word string, y int, bg color.RGBA) {
+	c.Polygon(canvas.RoundRectPoints(r, badgeRadius), bg)
+	c.Text(word, r.Min.X+bandPadX, y, layout.MaxMinPx, false, theme.On(bg), canvas.Start)
 }
 
 // uvStart is where the UV row starts in r: after the minimum, else where
@@ -208,14 +212,16 @@ func (c frame) uvStart(maxText, minText string, r image.Rectangle) int {
 // naming the band, all on one row so the name reads as the index's
 // (FR-010).
 func (c frame) uvRow(x, y int, index, band string) (badge image.Rectangle, indexX int, named image.Rectangle) {
-	badge = image.Rect(x, y-uvBadgeRise, x+badgeW, y-uvBadgeRise+badgeH)
-	indexX = x + readingValue
-	ascent, descent := c.TextHeight(layout.MaxMinPx, false)
-	h := ascent + descent + 2*bandPadY
-	left := indexX + c.TextWidth(index, layout.MaxMinPx, false) + uvGap
-	top := badge.Min.Y + badgeH/2 - h/2
-	named = image.Rect(left, top, left+c.TextWidth(band, layout.MaxMinPx, false)+2*bandPadX, top+h)
+	badge = c.pillAt(x, y, labelUV)
+	indexX = badge.Max.X + uvGap
+	named = c.pillAt(indexX+c.TextWidth(index, layout.MaxMinPx, false)+uvGap, y, band)
 	return badge, indexX, named
+}
+
+// pillAt is the badge holding word from x, its text on the baseline y.
+func (c frame) pillAt(x, y int, word string) image.Rectangle {
+	ascent, descent := c.TextHeight(layout.MaxMinPx, false)
+	return image.Rect(x, y-ascent-bandPadY, x+c.TextWidth(word, layout.MaxMinPx, false)+2*bandPadX, y+descent+bandPadY)
 }
 
 // reading draws a value with its unit beside it in smaller type.
