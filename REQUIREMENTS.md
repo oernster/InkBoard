@@ -352,10 +352,10 @@ categories returns to the dashboard unchanged.
 
 **FR-042 Feed catalogue** (Must; added 2026-12-21)
 The dashboard shall carry a catalogue of UK and international news feeds in
-seven categories: Top stories, UK, World, Technology, Science, Sport and
-Business. A feed is included only when, measured, its headlines are read
+eight categories: Top stories, UK, World, Technology, Science, Environment,
+Sport and Business. A feed is included only when, measured, its headlines are read
 with links and the article reader finds the text of its first story.
-Acceptance: the 31 feeds measured on 2026-12-21 are listed under their
+Acceptance: the 33 feeds measured on 2026-12-21 are listed under their
 categories; each is a named https address, no name repeats within a
 category and no list holds more than one screen can show. Amendment
 (2026-12-21, from the newspaper's amendment 3): eight feeds joined the 18
@@ -365,7 +365,10 @@ screen, as the newspaper's sources screen lists them. A second
 amendment (the newspaper's amendment 4) added five feeds of new
 publishers, The i Paper, Metro, The Mirror and The Standard under UK and
 Wired under Technology; a list of more than eight takes the dense list
-screen, up to 15.
+screen, up to 15. A third (the newspaper's amendment 5) added Environment:
+the BBC's science and environment feed moved there from Science, joined by
+The Guardian's environment feed and NPR's climate feed; the category list,
+nine with My feeds, takes the dense list screen.
 
 **FR-041 Feed attribution** (Must; added 2026-12-21)
 The credits line shall name the news feed in use.

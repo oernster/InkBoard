@@ -147,6 +147,9 @@ func TestChoiceScreensMatchGoldensAtTheirLargest(t *testing.T) {
 	}
 	p := painter(t)
 	testkit.Golden(t, "choices-categories", p.Choices(catalogue.Title, categories, 5))
+	// The catalogue's categories with Environment: past the large buttons.
+	dense := append(categories[:6:6], "Environment", "Sport", "Business")
+	testkit.Golden(t, "choices-categories-dense", p.Choices(catalogue.Title, dense, 6))
 	testkit.Golden(t, "choices-feeds", p.Choices("Science", []string{"Sample Science", "A feed whose name is far too long to fit on its button", "Other Science"}, -1))
 	for _, g := range layouts {
 		if w := p.newFrame().TextWidth(catalogue.Title, screens.ChoiceTitlePx, true); w > g.Width {
