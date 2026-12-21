@@ -272,9 +272,10 @@ proves.
 ## 7. Build and deploy
 
 See [DEVELOPMENT.md](DEVELOPMENT.md). In short: `VERSION` is the only
-version; `build.ps1` runs the gate, then builds for `linux/arm64` with the
-version passed by `-ldflags -X` to a `var`; `deploy.ps1` copies the app
-folder over SSH.
+version, embedded in the binary from the file itself; `build.ps1` (or
+`build.sh` on Linux and macOS) runs the gate, then builds for
+`linux/arm64`; `deploy.ps1` (or `deploy.sh`) copies the app folder over
+SSH.
 
 ## 8. Decisions
 

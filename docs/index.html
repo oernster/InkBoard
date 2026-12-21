@@ -152,8 +152,41 @@
   <div class="section-label">Install</div>
   <h2 class="section-title">Built from source,<br>copied over SSH.</h2>
   <p class="section-sub">There is no packaged download. The deployment guide, in outline:</p>
+  <h3 class="sub-title">First, keep your documents</h3>
+  <p class="section-sub">Turning on developer mode erases the tablet. Back up whatever is on it
+  and check the result before you start; restore it once the reset is done.</p>
+  <div class="features-grid pairs backup">
+    <div class="feat">
+      <h3>With a reMarkable account</h3>
+      <p><strong>Back up.</strong></p>
+      <ol>
+        <li>Connect to Wi-Fi and install any software update.</li>
+        <li>Without Connect, only files opened and synced in the last 50 days keep syncing:
+        open every older one you want to keep.</li>
+        <li>Menu, Settings, Cloud, <strong>Check sync</strong>; clear any errors.</li>
+        <li>Check every document is there in the reMarkable desktop, mobile or web app.</li>
+      </ol>
+      <p><strong>Restore.</strong> After the reset, pair the tablet with the same account during
+      setup (or Menu, Settings, Pair with the reMarkable cloud) and let it sync.</p>
+    </div>
+    <div class="feat">
+      <h3>Without an account</h3>
+      <p><strong>Back up.</strong></p>
+      <ol>
+        <li>Connect the tablet to the computer by USB.</li>
+        <li>Settings, General settings, Storage: turn on <strong>USB web interface</strong>.</li>
+        <li>Open <code class="inline">http://10.11.99.1</code> in a browser.</li>
+        <li>Download each document.</li>
+      </ol>
+      <p><strong>Restore.</strong> After the reset, turn the USB web interface on again and drag
+      the files back in: PDF, EPUB and .rmdoc, up to 100 MB each.</p>
+    </div>
+  </div>
+  <p class="backup-more">Every step, from reMarkable's own support articles, is in
+  <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#before-you-start-keep-your-documents">Keep your documents</a>.</p>
+  <h3 class="sub-title">Then install</h3>
   <ol class="steps">
-    <li>Turn on <strong>developer mode</strong> on the tablet (<strong>this erases it</strong>),
+    <li>Turn on <strong>developer mode</strong> on the tablet (<strong>this erases it</strong>; back up first, above),
       connect over USB at <code class="inline">10.11.99.1</code> with the root password from its
       settings, add an SSH key and turn on SSH over Wi-Fi with
       <code class="inline">rm-ssh-over-wlan on</code>.</li>
@@ -162,12 +195,21 @@
       shared module, reMarkablePro-common, is fetched beside it the first time.</li>
     <li>Open AppLoad on the tablet and start InkBoard.</li>
   </ol>
+  <div class="code-pair">
   <div class="code-block">
-    <div class="code-block-head">PowerShell</div>
+    <div class="code-block-head">Windows: PowerShell</div>
 <pre>git clone https://github.com/oernster/InkBoard.git
 Set-Location InkBoard
 .\build.ps1
 .\deploy.ps1 -Tablet &lt;tablet address&gt; -SettingsFile &lt;path to your settings.json&gt;</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-block-head">Linux and macOS: terminal</div>
+<pre>git clone https://github.com/oernster/InkBoard.git
+cd InkBoard
+./build.sh
+./deploy.sh &lt;tablet address&gt; &lt;path to your settings.json&gt;</pre>
+  </div>
   </div>
   <div class="prose" style="margin-top:1.75rem;">
     <p>Every step and menu is in the shared module's

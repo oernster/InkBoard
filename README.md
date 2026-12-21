@@ -85,11 +85,14 @@ Anyone without developer mode: AppLoad needs it.
 There is no packaged download: it is built from source and copied to the
 tablet over SSH. In outline:
 
-1. Turn on developer mode on the tablet (**this erases it**), connect over
+1. Back up your documents first: turning on developer mode erases the tablet.
+   [Keep your documents](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#before-you-start-keep-your-documents)
+   shows how to back them up and restore them afterwards.
+2. Turn on developer mode on the tablet, connect over
    USB at `10.11.99.1` with the root password from its settings, add an SSH
    key and turn on SSH over Wi-Fi with `rm-ssh-over-wlan on`.
-2. Install xovi and AppLoad.
-3. Clone this repository and run its build and deploy scripts. The shared
+3. Install xovi and AppLoad.
+4. Clone this repository and run its build and deploy scripts. The shared
    module, [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
    is fetched beside it automatically the first time.
 
@@ -111,6 +114,15 @@ Set-Location InkBoard
 
 ```powershell
 .\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
+```
+
+On Linux and macOS:
+
+```sh
+git clone https://github.com/oernster/InkBoard.git
+cd InkBoard
+./build.sh
+./deploy.sh <tablet address> <path to your settings.json>
 ```
 
 Then open AppLoad on the tablet and start InkBoard. DEVELOPMENT.md covers
@@ -143,6 +155,11 @@ the settings file, updating, the log and removing it again.
 
 ```powershell
 .\build.ps1
+```
+
+```sh
+./test.sh
+./build.sh
 ```
 
 ## Documents
