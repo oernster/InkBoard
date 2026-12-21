@@ -58,7 +58,7 @@ const (
 	uvRowGap            = 40
 	uvGap               = 24
 	bandPadX, bandPadY  = 12, 4
-	plotLeft, plotRight = 116, 130
+	plotLeft, plotRight = 116, 140
 	// rainLabelGap is the room between the plot's right and the rain
 	// scale's labels, as the temperature's keep on the left.
 	rainLabelGap = plotLeft - axisLabelX

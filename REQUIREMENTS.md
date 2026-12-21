@@ -241,6 +241,15 @@ Acceptance: in both layouts "100%" fits between the plot and the border,
 the keys keep 40 px apart and no two hour labels drawn come within 20 px;
 landscape still draws every label over the plot.
 
+Amendment 4 (2026-12-21, asked by the owner): each scale and each key shall
+be drawn in exactly the colour of what it measures, bold and without the
+lighter blended edge plain text takes: the temperature scale and the line's
+key in the line's purple; the rain scale and the bars' key in the bars'
+colour. The bars move from light blue to pure blue, so they stand apart from
+the purple line. The plot's right margin grows to fit the bold "100%".
+Acceptance: in both layouts every pixel of each scale and key that is not
+white is exactly its measure's colour.
+
 **FR-014 Rain chance** (Should)
 The dashboard shall draw the hourly precipitation probability for the next
 24 hours as bars beneath the temperature curve, sharing its time axis.

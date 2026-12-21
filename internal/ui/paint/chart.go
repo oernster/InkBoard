@@ -13,6 +13,11 @@ import (
 	"remarkablepro-common/ui/canvas"
 )
 
+// scaleStyle is the scales' and keys' style: bold, drawn solid, so every
+// pixel of them is exactly the colour of the line or bars they name;
+// thin text blended with white read lighter (FR-013 amendment 4).
+const scaleStyle = canvas.SansBold
+
 // chart draws the outlook panel: the temperature line over the chance of
 // rain as bars, each with its scale and key (FR-013, FR-014).
 func (c frame) chart(v application.DashboardView) {
@@ -34,9 +39,9 @@ func (c frame) chart(v application.DashboardView) {
 	yFor := func(t float64) float64 { return bottom - (t-lo)/(hi-lo)*(bottom-top) }
 	for i, tick := range w.Axis {
 		y := yFor(tick.Value)
-		c.Text(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
+		c.SolidText(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.AxisPx, scaleStyle, theme.TemperatureLine, canvas.End)
 		if label, ok := rainLabel(i, len(w.Axis)); ok {
-			c.Text(label, int(right)+rainLabelGap, int(y)+axisLabelUp, layout.AxisPx, false, theme.Water, canvas.Start)
+			c.SolidText(label, int(right)+rainLabelGap, int(y)+axisLabelUp, layout.AxisPx, scaleStyle, theme.RainBar, canvas.Start)
 		}
 		for x := left; x < right; x += gridDash * dashCycle {
 			c.Fill(image.Rect(int(x), int(y)-gridWidth/2, int(math.Min(x+gridDash, right)), int(y)+gridWidth/2), theme.Black)
@@ -58,8 +63,8 @@ func (c frame) chart(v application.DashboardView) {
 	}
 	c.Polyline(pts, curveWidth, func(int) color.Color { return theme.TemperatureLine })
 	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
-	c.Text(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.TemperatureLine, canvas.Start)
-	c.Text(rainLegend, rainKeyEnd(r), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, canvas.End)
+	c.SolidText(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, scaleStyle, theme.TemperatureLine, canvas.Start)
+	c.SolidText(rainLegend, rainKeyEnd(r), r.Max.Y-legendUp, layout.AxisPx, scaleStyle, theme.RainBar, canvas.End)
 }
 
 // rainKeyEnd is where the bars' key ends in the chart panel r: under the

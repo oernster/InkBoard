@@ -1,12 +1,16 @@
 package paint
 
 import (
+	"image"
+	"image/color"
 	"math"
 	"slices"
 	"testing"
 
 	"inkboard/internal/application"
+	"inkboard/internal/domain"
 	"inkboard/internal/ui/layout"
+	"inkboard/internal/ui/theme"
 
 	"remarkablepro-common/ui/canvas"
 )
@@ -36,7 +40,7 @@ func TestTheRainScaleFitsTheRightMargin(t *testing.T) {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Chart
-		end := r.Max.X - plotRight + rainLabelGap + c.TextWidth(widest, layout.AxisPx, false)
+		end := r.Max.X - plotRight + rainLabelGap + c.StyledWidth(widest, layout.AxisPx, scaleStyle)
 		if limit := rainKeyEnd(r); end > limit {
 			t.Errorf("%v: %q ends at %d, past %d", g.Layout, widest, end, limit)
 		}
@@ -81,6 +85,57 @@ func TestHourLabelsNeverRunTogether(t *testing.T) {
 		}
 		if g.Layout == layout.Portrait.Layout && (drawn == 0 || drawn == over) {
 			t.Errorf("portrait drew %d of %d labels", drawn, over)
+		}
+	}
+}
+
+// TestTheScalesAndKeysAreTheirMeasuresColours draws the sample dashboard in
+// both layouts: every pixel of the temperature's scale and key that is not
+// white is exactly the line's colour; of the rain's scale and key, the
+// bars' colour. No lighter blended edge (FR-013 amendment 4).
+func TestTheScalesAndKeysAreTheirMeasuresColours(t *testing.T) {
+	for _, g := range layouts {
+		p := painterIn(t, g)
+		v := application.ComposeView(sampleSettings(), g.Layout, sampleSnapshot(1, false), domain.Battery{}, nil, sampleAt)
+		img := p.Dashboard(v)
+		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		r := g.Chart
+		ascent, descent := c.TextHeight(layout.AxisPx, true)
+		// box is the panel-unit box around text of width w ending or starting at x on baseline y.
+		box := func(x0, x1, y int) image.Rectangle {
+			return image.Rectangle{Min: g.OnScreen(image.Pt(x0, y-ascent)), Max: g.OnScreen(image.Pt(x1, y+descent))}.Canon()
+		}
+		keyY := r.Max.Y - legendUp
+		tempKey := v.Weather.TemperatureLegend
+		top := v.Weather.Axis[len(v.Weather.Axis)-1]
+		topY := r.Min.Y + plotTop + axisLabelUp
+		hundred, _ := rainLabel(application.AxisTicks/2, application.AxisTicks)
+		for name, want := range map[string]struct {
+			at  image.Rectangle
+			col color.Color
+		}{
+			"temperature key":  {box(r.Min.X+plotLeft, r.Min.X+plotLeft+c.StyledWidth(tempKey, layout.AxisPx, scaleStyle), keyY), theme.TemperatureLine},
+			"top of the scale": {box(r.Min.X+axisLabelX-c.StyledWidth(top.Label, layout.AxisPx, scaleStyle), r.Min.X+axisLabelX, topY), theme.TemperatureLine},
+			"rain key":         {box(rainKeyEnd(r)-c.StyledWidth(rainLegend, layout.AxisPx, scaleStyle), rainKeyEnd(r), keyY), theme.RainBar},
+			"rain scale":       {box(r.Max.X-plotRight+rainLabelGap, rainKeyEnd(r), r.Max.Y-plotBottomUp+axisLabelUp), theme.RainBar},
+		} {
+			exact, other := 0, 0
+			wantRGBA := color.RGBAModel.Convert(want.col)
+			white := color.RGBAModel.Convert(theme.White)
+			for y := want.at.Min.Y; y < want.at.Max.Y; y++ {
+				for x := want.at.Min.X; x < want.at.Max.X; x++ {
+					switch px := img.At(x, y); px {
+					case wantRGBA:
+						exact++
+					case white:
+					default:
+						other++
+					}
+				}
+			}
+			if exact == 0 || other != 0 {
+				t.Errorf("%v %s (%q region %v): %d pixels exactly its colour, %d of another", g.Layout, name, hundred, want.at, exact, other)
+			}
 		}
 	}
 }

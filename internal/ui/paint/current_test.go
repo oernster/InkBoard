@@ -117,9 +117,9 @@ func TestTheChartsKeysNameBothAndKeepApart(t *testing.T) {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Chart
-		rainStart := rainKeyEnd(r) - c.TextWidth(rainLegend, layout.AxisPx, false)
+		rainStart := rainKeyEnd(r) - c.StyledWidth(rainLegend, layout.AxisPx, scaleStyle)
 		for _, u := range domain.AllUnits() {
-			lineEnd := r.Min.X + plotLeft + c.TextWidth(application.TemperatureLegend(u), layout.AxisPx, false)
+			lineEnd := r.Min.X + plotLeft + c.StyledWidth(application.TemperatureLegend(u), layout.AxisPx, scaleStyle)
 			if rainStart-lineEnd < legendGap {
 				t.Errorf("%v, %v: the line's key ends at %d, %d px from the bars' key at %d", g.Layout, u, lineEnd, rainStart-lineEnd, rainStart)
 			}
@@ -142,7 +142,12 @@ func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Chart
 		for _, s := range []string{application.AxisLabel(coldestAxis, domain.Metric), application.AxisLabel(coldestAxis, domain.Imperial), timeLegend} {
-			if start := r.Min.X + axisLabelX - c.TextWidth(s, layout.AxisPx, false); start <= r.Min.X+layout.Border {
+			// The scale is in its own style; "Time" beside the hour labels is not.
+			st := scaleStyle
+			if s == timeLegend {
+				st = canvas.Sans
+			}
+			if start := r.Min.X + axisLabelX - c.StyledWidth(s, layout.AxisPx, st); start <= r.Min.X+layout.Border {
 				t.Errorf("%v: %q starts at %d, on the border ending %d", g.Layout, s, start, r.Min.X+layout.Border)
 			}
 		}

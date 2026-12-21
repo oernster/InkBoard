@@ -108,7 +108,9 @@ at no less than 36 px, the columns clear of the border, while values that
 fit keep 52 px (FR-015 Amendment 1). The chart's rain scale reads 0%, 50%
 and 100% on the lines the bars reach, "100%" fits between the plot and
 the border, the two keys keep 40 px apart and no two hour labels drawn
-come within 20 px of each other, in both layouts (FR-013 Amendment 3). Each check was seen to
+come within 20 px of each other, in both layouts (FR-013 Amendment 3).
+Every drawn pixel of each scale and key is exactly the colour of the line or
+bars it names (FR-013 Amendment 4). Each check was seen to
 fail with its rule broken. A test was seen to fail with the label left
 undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage
