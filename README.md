@@ -62,8 +62,15 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 ## Install
 
 There is no packaged download: it is built from source and copied to the
-tablet over SSH. In short, with Go 1.26 installed and the tablet prepared as
+tablet over SSH. It builds against the shared module,
+[reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
+which is not fetched for you: clone it into the same folder as the
+dashboard. In short, with Go 1.26 installed and the tablet prepared as
 [DEVELOPMENT.md](DEVELOPMENT.md) describes:
+
+```powershell
+git clone https://github.com/oernster/reMarkablePro-common.git
+```
 
 ```powershell
 git clone https://github.com/oernster/reMarkablePro-dashboard.git
