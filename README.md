@@ -91,7 +91,10 @@ tablet over SSH. In outline:
 2. Turn on developer mode on the tablet, connect over
    USB at `10.11.99.1` with the root password from its settings, add an SSH
    key and turn on SSH over Wi-Fi with `rm-ssh-over-wlan on`.
-3. Install xovi and AppLoad.
+3. Install xovi and AppLoad with remagic, a community installer, built from
+   a fork at a fixed commit:
+   [SETUP.md step 6](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#6-install-xovi-and-appload)
+   gives the commands for Windows, Linux and macOS.
 4. Clone this repository and run its build and deploy scripts. The shared
    module, [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
    is fetched beside it automatically the first time.
