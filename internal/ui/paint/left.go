@@ -8,6 +8,8 @@ import (
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/ui/layout"
 	"remarkablepro-display/internal/ui/theme"
+
+	"remarkablepro-common/ui/canvas"
 )
 
 // Offsets inside the weather panels, measured from each panel's top-left
@@ -77,11 +79,11 @@ const (
 	dashCycle    = 2
 )
 
-func (c canvas) header(v application.DashboardView) {
+func (c frame) header(v application.DashboardView) {
 	r := c.p.g.Header
-	c.panel(r, layout.Radius, layout.Border, nil, theme.Black)
+	c.Panel(r, layout.Radius, layout.Border, nil, theme.Black)
 	room := r.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (r.Min.X + dateX)
-	c.text(v.Date, r.Min.X+dateX, r.Min.Y+dateY, c.fitSize(v.Date, room, layout.DatePx), false, theme.Black, Start)
+	c.Text(v.Date, r.Min.X+dateX, r.Min.Y+dateY, c.fitSize(v.Date, room, layout.DatePx), false, theme.Black, canvas.Start)
 	w := v.Weather
 	if !w.HasData {
 		return
@@ -93,18 +95,18 @@ func (c canvas) header(v application.DashboardView) {
 		time string
 	}{{sunriseY, theme.Sun, w.Sunrise}, {sunsetY, theme.Sunset, w.Sunset}} {
 		y := float64(r.Min.Y + s.y)
-		c.disc(x, y, sunRadiusSmall, s.col)
-		c.line(x-sunRadiusSmall, y+sunHorizon, x+sunRadiusSmall, y+sunHorizon, layout.Border, theme.Black)
-		c.text(s.time, int(x)+sunTextGap, int(y)+sunTextDrop, layout.SunTimePx, false, theme.Black, Start)
+		c.Disc(x, y, sunRadiusSmall, s.col)
+		c.Line(x-sunRadiusSmall, y+sunHorizon, x+sunRadiusSmall, y+sunHorizon, layout.Border, theme.Black)
+		c.Text(s.time, int(x)+sunTextGap, int(y)+sunTextDrop, layout.SunTimePx, false, theme.Black, canvas.Start)
 	}
 	c.moon(float64(r.Max.X-moonFromRight), float64(r.Min.Y+r.Dy()/2), moonRadius, w.MoonPhase, moonEdge)
 }
 
 // fitSize is the largest size up to want at which s fits room, never below
 // the legibility floor (NFR-LEGIBLE-001).
-func (c canvas) fitSize(s string, room, want int) int {
+func (c frame) fitSize(s string, room, want int) int {
 	size := want
-	for size > layout.MinReadingPx && c.textWidth(s, size, false) > room {
+	for size > layout.MinReadingPx && c.TextWidth(s, size, false) > room {
 		size--
 	}
 	return size
@@ -118,53 +120,53 @@ func edge(stale bool) color.Color {
 	return theme.Black
 }
 
-func (c canvas) message(r image.Rectangle, text string) {
-	c.text(text, r.Min.X+r.Dx()/2, r.Min.Y+r.Dy()/2, layout.ConditionPx, false, theme.Black, Middle)
+func (c frame) message(r image.Rectangle, text string) {
+	c.Text(text, r.Min.X+r.Dx()/2, r.Min.Y+r.Dy()/2, layout.ConditionPx, false, theme.Black, canvas.Middle)
 }
 
-func (c canvas) current(v application.DashboardView) {
+func (c frame) current(v application.DashboardView) {
 	r := c.p.g.Current
-	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
-	c.text(v.PlaceName, r.Max.X-placeInset, r.Min.Y+placeY, layout.PlacePx, false, theme.Black, End)
+	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
+	c.Text(v.PlaceName, r.Max.X-placeInset, r.Min.Y+placeY, layout.PlacePx, false, theme.Black, canvas.End)
 	w := v.Weather
 	if !w.HasData {
 		c.message(r, noWeather)
 		return
 	}
-	end := c.text(w.Temperature, r.Min.X+tempX, r.Min.Y+tempY, layout.TemperaturePx, true, theme.Black, Start)
-	c.text(unitCelsius, end+unitGap, r.Min.Y+unitY, layout.UnitPx, false, theme.Black, Start)
+	end := c.Text(w.Temperature, r.Min.X+tempX, r.Min.Y+tempY, layout.TemperaturePx, true, theme.Black, canvas.Start)
+	c.Text(unitCelsius, end+unitGap, r.Min.Y+unitY, layout.UnitPx, false, theme.Black, canvas.Start)
 	if w.Max != "" {
-		end = c.text(labelMax+w.Max, r.Min.X+maxMinX, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Max, Start)
-		c.text(labelMin+w.Min, end+maxMinGap, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Min, Start)
+		end = c.Text(labelMax+w.Max, r.Min.X+maxMinX, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Max, canvas.Start)
+		c.Text(labelMin+w.Min, end+maxMinGap, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Min, canvas.Start)
 	}
 	x := r.Max.X - readingsFromRight
 	c.weather(w.Condition, w.IsDay, float64(x-iconBeforeReadings), float64(r.Min.Y+iconY), 1)
-	c.text(w.Condition.String(), x-conditionBeforeReadings, r.Min.Y+conditionY, layout.ConditionPx, false, theme.Black, Middle)
+	c.Text(w.Condition.String(), x-conditionBeforeReadings, r.Min.Y+conditionY, layout.ConditionPx, false, theme.Black, canvas.Middle)
 
 	c.windArrow(w.WindTowards, float64(x+readingIcon), float64(r.Min.Y+windY), theme.WindBand(w.WindBand))
 	c.reading(w.WindKmh, unitKmh, x+readingValue, r.Min.Y+windTextY)
 	c.droplet(float64(x+readingIcon), float64(r.Min.Y+humidityY))
 	c.reading(w.Humidity, unitPercent, x+readingValue, r.Min.Y+humidityTextY)
-	c.text(w.Pressure, x, r.Min.Y+pressureY, layout.ConditionPx, false, theme.Black, Start)
+	c.Text(w.Pressure, x, r.Min.Y+pressureY, layout.ConditionPx, false, theme.Black, canvas.Start)
 	if w.UVIndex == "" {
 		return
 	}
 	badge := image.Rect(x, r.Min.Y+badgeY, x+badgeW, r.Min.Y+badgeY+badgeH)
-	c.polygon(roundRectPoints(badge, badgeRadius), theme.UVBand(w.UVBand))
-	c.text(labelUV, badge.Min.X+badgeW/2, badge.Max.Y-(badgeH-layout.BadgePx)/2, layout.BadgePx, true, theme.Black, Middle)
-	end = c.text(w.UVIndex, x+readingValue, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, Start)
-	c.text(w.UVBand.String(), end+uvGap, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, Start)
+	c.Polygon(canvas.RoundRectPoints(badge, badgeRadius), theme.UVBand(w.UVBand))
+	c.Text(labelUV, badge.Min.X+badgeW/2, badge.Max.Y-(badgeH-layout.BadgePx)/2, layout.BadgePx, true, theme.Black, canvas.Middle)
+	end = c.Text(w.UVIndex, x+readingValue, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, canvas.Start)
+	c.Text(w.UVBand.String(), end+uvGap, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, canvas.Start)
 }
 
 // reading draws a value with its unit beside it in smaller type.
-func (c canvas) reading(value, unit string, x, y int) {
-	end := c.text(value, x, y, layout.ReadingPx, false, theme.Black, Start)
-	c.text(unit, end+readingUnitGap, y, layout.ReadingUnitPx, false, theme.Black, Start)
+func (c frame) reading(value, unit string, x, y int) {
+	end := c.Text(value, x, y, layout.ReadingPx, false, theme.Black, canvas.Start)
+	c.Text(unit, end+readingUnitGap, y, layout.ReadingUnitPx, false, theme.Black, canvas.Start)
 }
 
-func (c canvas) chart(v application.DashboardView) {
+func (c frame) chart(v application.DashboardView) {
 	r := c.p.g.Chart
-	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
+	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
 	w := v.Weather
 	if !w.HasData {
 		c.message(r, noWeather)
@@ -180,9 +182,9 @@ func (c canvas) chart(v application.DashboardView) {
 	yFor := func(t float64) float64 { return bottom - (t-lo)/(hi-lo)*(bottom-top) }
 	for _, tick := range w.Axis {
 		y := yFor(tick.Value)
-		c.text(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.AxisPx, false, theme.Black, End)
+		c.Text(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
 		for x := left; x < right; x += gridDash * dashCycle {
-			c.fill(image.Rect(int(x), int(y)-gridWidth/2, int(math.Min(x+gridDash, right)), int(y)+gridWidth/2), theme.Black)
+			c.Fill(image.Rect(int(x), int(y)-gridWidth/2, int(math.Min(x+gridDash, right)), int(y)+gridWidth/2), theme.Black)
 		}
 	}
 	n := len(w.Hours)
@@ -193,20 +195,20 @@ func (c canvas) chart(v application.DashboardView) {
 		pts[i] = [2]float64{x, yFor(h.TemperatureC)}
 		bar := float64(h.RainChancePercent) / percentScale * (bottom - top) * rainScale
 		half := step * rainBarShare / 2
-		c.fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
+		c.Fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
 		if h.Label != "" {
-			c.text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, Middle)
+			c.Text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.Middle)
 		}
 	}
-	c.polyline(pts, curveWidth, func(i int) color.Color {
+	c.Polyline(pts, curveWidth, func(i int) color.Color {
 		return theme.Temperature((w.Hours[i-1].TemperatureC + w.Hours[i].TemperatureC) / 2)
 	})
-	c.text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, End)
+	c.Text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, canvas.End)
 }
 
-func (c canvas) forecast(v application.DashboardView) {
+func (c frame) forecast(v application.DashboardView) {
 	r := c.p.g.Forecast
-	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
+	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
 	days := v.Weather.Days
 	if !v.Weather.HasData {
 		c.message(r, noWeather)
@@ -222,9 +224,9 @@ func (c canvas) forecast(v application.DashboardView) {
 	iconScale := dayIconScale * min(1, float64(span)/dayIconSpan)
 	for i, d := range days {
 		cx := r.Min.X + colW*i + colW/2
-		c.text(d.Name, cx, r.Min.Y+dayNameY, layout.DayNamePx, false, theme.Black, Middle)
+		c.Text(d.Name, cx, r.Min.Y+dayNameY, layout.DayNamePx, false, theme.Black, canvas.Middle)
 		c.weather(d.Condition, true, float64(cx), float64(iconY), iconScale)
-		c.text(d.Max, cx-dayTempGap, tempY, layout.DayTempPx, false, theme.Max, End)
-		c.text(d.Min, cx+dayTempGap, tempY, layout.DayTempPx, false, theme.Min, Start)
+		c.Text(d.Max, cx-dayTempGap, tempY, layout.DayTempPx, false, theme.Max, canvas.End)
+		c.Text(d.Min, cx+dayTempGap, tempY, layout.DayTempPx, false, theme.Min, canvas.Start)
 	}
 }

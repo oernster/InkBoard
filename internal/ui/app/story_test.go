@@ -9,6 +9,11 @@ import (
 
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/news"
+
+	"remarkablepro-common/ui/screens"
 )
 
 // articles answers every link with the same paragraphs or error.
@@ -29,7 +34,7 @@ type storyRig struct {
 // withStories caches two headlines, serves every story from src and gives the
 // story timeout its own channel.
 func withStories(src articles, timeouts chan time.Time) (snapshots, func(*Deps)) {
-	hs := []domain.Headline{
+	hs := []news.Headline{
 		{Title: "First", Description: "One.", Published: now, Link: "https://example.com/1"},
 		{Title: "Second", Description: "Two.", Published: now, Link: "https://example.com/2"},
 	}
@@ -39,7 +44,7 @@ func withStories(src articles, timeouts chan time.Time) (snapshots, func(*Deps))
 		after := d.After
 		d.After = func(wait time.Duration) <-chan time.Time {
 			ticks := after(wait)
-			if wait == StoryTimeout {
+			if wait == screens.StoryTimeout {
 				return timeouts
 			}
 			return ticks
@@ -62,7 +67,7 @@ func openStory(t *testing.T, src articles) storyRig {
 	r.screen.wait(t)
 	<-r.waits
 	r.screen.taps <- headlineTap(1, 2)
-	if got := r.screen.wait(t); got.kind != "story:Second:0:"+application.StoryFetching {
+	if got := r.screen.wait(t); got.kind != "story:Second:0:"+story.Fetching {
 		t.Fatalf("waiting frame %q", got.kind)
 	}
 	return storyRig{rig: r, timeouts: timeouts}
@@ -74,7 +79,7 @@ func TestTappingAHeadlineOpensItsStoryAndPagesThrough(t *testing.T) {
 	if got := r.screen.wait(t); got.kind != "story:Second:0:" {
 		t.Fatalf("story frame %q", got.kind)
 	}
-	if d := <-r.waits; d != StoryTimeout {
+	if d := <-r.waits; d != screens.StoryTimeout {
 		t.Fatalf("story waits %v", d)
 	}
 	// Previous on the first page does nothing; Next twice reaches the last
@@ -107,7 +112,7 @@ func TestTappingAHeadlineOpensItsStoryAndPagesThrough(t *testing.T) {
 func TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged(t *testing.T) {
 	t.Parallel()
 	r := openStory(t, articles{err: errDown})
-	if got := r.screen.wait(t); !strings.Contains(got.kind, application.NoFullText) {
+	if got := r.screen.wait(t); !strings.Contains(got.kind, story.NoFullText) {
 		t.Fatalf("frame %q", got.kind)
 	}
 	<-r.waits
@@ -152,7 +157,7 @@ func TestTapsBesideTheHeadlinesOpenNothing(t *testing.T) {
 	if _, ok := headlineAt(geo, application.DashboardView{}, headlineTap(0, 2)); ok {
 		t.Error("a dashboard with no news opened a story")
 	}
-	v := application.DashboardView{News: application.NewsView{HasData: true, Headlines: []domain.Headline{{Title: "x"}}}}
+	v := application.DashboardView{News: application.NewsView{HasData: true, Headlines: []news.Headline{{Title: "x"}}}}
 	if _, ok := headlineAt(geo, v, image.Pt(0, 0)); ok {
 		t.Error("a tap outside the panel opened a story")
 	}

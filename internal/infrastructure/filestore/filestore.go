@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
 )
 
 const (
@@ -53,12 +55,12 @@ func writeAtomic(path string, data []byte) error {
 // Settings implements the application's SettingsStore.
 type Settings struct {
 	path        string
-	defaultFeed domain.Feed
+	defaultFeed news.Feed
 }
 
 // NewSettings reads and writes the settings file at path; defaultFeed is the
 // one feed used when the file lists none.
-func NewSettings(path string, defaultFeed domain.Feed) Settings {
+func NewSettings(path string, defaultFeed news.Feed) Settings {
 	return Settings{path: path, defaultFeed: defaultFeed}
 }
 
@@ -133,8 +135,8 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 }
 
 // feeds is the feed in use and the owner's own list, with the defaults.
-func (f settingsFile) feeds(fallback domain.Feed) (domain.Feed, []domain.Feed) {
-	own := make([]domain.Feed, len(f.Feeds))
+func (f settingsFile) feeds(fallback news.Feed) (news.Feed, []news.Feed) {
+	own := make([]news.Feed, len(f.Feeds))
 	for i, e := range f.Feeds {
 		own[i] = e.domain()
 	}
@@ -147,10 +149,10 @@ func (f settingsFile) feeds(fallback domain.Feed) (domain.Feed, []domain.Feed) {
 	return fallback, own
 }
 
-func (e feedEntry) domain() domain.Feed { return domain.Feed{Name: e.Name, URL: e.URL} }
+func (e feedEntry) domain() news.Feed { return news.Feed{Name: e.Name, URL: e.URL} }
 
 // SaveFeed rewrites only the feed in use, keeping every other key as written.
-func (s Settings) SaveFeed(f domain.Feed) error {
+func (s Settings) SaveFeed(f news.Feed) error {
 	return s.saveKey("feed", feedEntry{Name: f.Name, URL: f.URL})
 }
 

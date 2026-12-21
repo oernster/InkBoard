@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
 )
 
 // WeatherSource fetches the forecast for the configured place.
@@ -26,7 +28,7 @@ type WarningSource interface {
 
 // NewsSource fetches the headlines of the news feed at url (FR-018).
 type NewsSource interface {
-	Headlines(ctx context.Context, url string) ([]domain.Headline, error)
+	Headlines(ctx context.Context, url string) ([]news.Headline, error)
 }
 
 // ArticleSource reads a story's text from its web page as paragraphs, in
@@ -50,7 +52,7 @@ type SnapshotStore interface {
 // keeping every other setting as written.
 type SettingsStore interface {
 	Load() (domain.Settings, error)
-	SaveFeed(domain.Feed) error
+	SaveFeed(news.Feed) error
 }
 
 // Clock is the only source of the current time.

@@ -14,38 +14,35 @@ import (
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
+
+	"remarkablepro-common/application/logging"
+	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/surface"
+
+	"remarkablepro-common/ui/screens"
 )
 
-// Screen is where frames go and where taps and turns come from (qtfb on the
-// tablet). Each frame shown is drawn in the layout Layout gives; Turns
-// signals that the layout may have changed, so what is showing is drawn
-// again.
-type Screen interface {
-	Show(frame *image.RGBA) error
-	Layout() domain.Layout
-	Turns() <-chan struct{}
-	Taps() <-chan image.Point
-	Closed() <-chan struct{}
-}
+// Screen is where frames go and where taps and turns come from: the shared
+// screens' Screen.
+type Screen = screens.Screen
 
 // Painter turns a view into a frame in one layout. Geometry is that layout,
-// which taps on its frames are read against.
+// which taps on its frames are read against; the menu, choice and story
+// screens are drawn as the shared screens' Drawer.
 type Painter interface {
+	screens.Drawer
 	Geometry() layout.Geometry
 	Dashboard(v application.DashboardView) *image.RGBA
 	Fault(title, detail string) *image.RGBA
-	Menu() *image.RGBA
-	Story(v application.StoryView, page int) *image.RGBA
-	StoryPages(v application.StoryView) [][]string
-	Choices(title string, labels []string, marked int) *image.RGBA
 }
 
 // Painters holds a painter for each layout.
 type Painters struct{ Landscape, Portrait Painter }
 
 // For is the painter for layout l.
-func (p Painters) For(l domain.Layout) Painter {
-	if l == domain.LayoutPortrait {
+func (p Painters) For(l surface.Layout) Painter {
+	if l == surface.Portrait {
 		return p.Portrait
 	}
 	return p.Landscape
@@ -60,10 +57,6 @@ const (
 // MenuMargin widens the menu button's tap target beyond its drawing, since a
 // finger is wider than the bars.
 const MenuMargin = 24
-
-// MenuTimeout closes a menu left open, so a tablet on a shelf goes back to
-// the dashboard on its own.
-const MenuTimeout = time.Minute
 
 // choice is what the menu ended with.
 type choice int
@@ -81,11 +74,11 @@ type Deps struct {
 	Snapshots application.SnapshotStore
 	Battery   application.BatteryReader
 	Refresher application.Refresher
-	Articles  application.ArticleSource
+	Articles  story.Source
 	// Catalogue is the built-in list of feeds by category (FR-042).
-	Catalogue []domain.Category
+	Catalogue []news.Category
 	Clock     application.Clock
-	Log       application.Logger
+	Log       logging.Logger
 	Painters  Painters
 	Screen    Screen
 	// After waits for the next refresh; time.After in production.
@@ -109,35 +102,28 @@ func (a *App) menuHit(p image.Point) bool {
 	return p.In(a.painter().Geometry().MenuControl.Inset(-MenuMargin))
 }
 
-// menu shows the menu and waits for a choice. A tap outside the buttons is
-// ignored; a minute without a choice counts as Back.
-func (a *App) menu(ctx context.Context) choice {
-	draw := func() { a.guard(func() { a.show(a.painter().Menu()) }) }
-	draw()
-	timeout := a.d.After(MenuTimeout)
-	for {
-		select {
-		case <-ctx.Done():
-			return choiceGone
-		case <-a.d.Screen.Closed():
-			return choiceGone
-		case <-timeout:
-			return choiceBack
-		case <-a.d.Screen.Turns():
-			draw()
-		case p := <-a.d.Screen.Taps():
-			g := a.painter().Geometry()
-			switch {
-			case p.In(g.MenuFeeds):
-				return choiceFeeds
-			case p.In(g.MenuClose):
-				a.d.Log.Printf("closed from the menu")
-				return choiceClose
-			case p.In(g.MenuBack):
-				return choiceBack
-			}
-		}
+// session runs the shared menu, choice and story screens on this app's
+// screen, drawn by the painter for the layout the screen is in.
+func (a *App) session() screens.Session {
+	return screens.Session{
+		Screen: a.d.Screen, Drawer: func() screens.Drawer { return a.painter() },
+		After: a.d.After, Guard: a.guard, Log: a.d.Log,
 	}
+}
+
+// menu shows the menu and waits for a choice; a minute without one counts as
+// Back.
+func (a *App) menu(ctx context.Context) choice {
+	switch a.session().Menu(ctx) {
+	case screens.Gone:
+		return choiceGone
+	case layout.MenuFeeds:
+		return choiceFeeds
+	case layout.MenuClose:
+		a.d.Log.Printf("closed from the menu")
+		return choiceClose
+	}
+	return choiceBack
 }
 
 // Run shows the dashboard until ctx ends or the window closes.
@@ -255,8 +241,4 @@ func (a *App) guard(work func()) {
 	work()
 }
 
-func (a *App) show(frame *image.RGBA) {
-	if err := a.d.Screen.Show(frame); err != nil {
-		a.d.Log.Printf("showing a frame: %v", err)
-	}
-}
+func (a *App) show(frame *image.RGBA) { a.session().Show(frame) }

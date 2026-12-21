@@ -5,6 +5,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/surface"
 )
 
 func validSettings() Settings {
@@ -12,15 +15,15 @@ func validSettings() Settings {
 		Latitude: 51.5, Longitude: -0.1, PlaceName: "Sample Town", Zone: time.UTC,
 		WarningRegion: "se", HeadlineCount: 6, RefreshInterval: 15 * time.Minute,
 		LowBatteryPercent: 20,
-		Feed:              Feed{"Sample News", "https://example.com/news.xml"},
-		Feeds:             []Feed{{"Sample News", "https://example.com/news.xml"}, {"Other News", "https://example.org/rss"}},
+		Feed:              news.Feed{Name: "Sample News", URL: "https://example.com/news.xml"},
+		Feeds:             []news.Feed{{Name: "Sample News", URL: "https://example.com/news.xml"}, {Name: "Other News", URL: "https://example.org/rss"}},
 	}
 }
 
 func TestWithFeedLeavesTheOriginalUnchanged(t *testing.T) {
 	t.Parallel()
 	s := validSettings()
-	other := Feed{"Elsewhere", "https://example.net/rss"}
+	other := news.Feed{Name: "Elsewhere", URL: "https://example.net/rss"}
 	if got := s.WithFeed(other); got.Feed != other || s.Feed.Name != "Sample News" {
 		t.Errorf("WithFeed gave %+v, original now %+v", got.Feed, s.Feed)
 	}
@@ -63,12 +66,14 @@ func TestValidateNamesTheBadField(t *testing.T) {
 		{"refreshMinutes", func(s *Settings) { s.RefreshInterval = MaxRefresh + time.Minute }},
 		{"lowBatteryPercent", func(s *Settings) { s.LowBatteryPercent = -1 }},
 		{"lowBatteryPercent", func(s *Settings) { s.LowBatteryPercent = maxPercent + 1 }},
-		{"feeds", func(s *Settings) { s.Feeds = make([]Feed, MaxChoices+1) }},
-		{"feeds", func(s *Settings) { s.Feeds = []Feed{{" ", "https://example.com"}} }},
-		{"feeds", func(s *Settings) { s.Feeds = []Feed{{strings.Repeat("x", maxFeedNameLength+1), "https://example.com"}} }},
+		{"feeds", func(s *Settings) { s.Feeds = make([]news.Feed, news.MaxChoices+1) }},
+		{"feeds", func(s *Settings) { s.Feeds = []news.Feed{{Name: " ", URL: "https://example.com"}} }},
+		{"feeds", func(s *Settings) {
+			s.Feeds = []news.Feed{{Name: strings.Repeat("x", news.MaxFeedNameLength+1), URL: "https://example.com"}}
+		}},
 		{"feeds", func(s *Settings) { s.Feeds = append(s.Feeds, s.Feeds[0]) }},
-		{"feeds", func(s *Settings) { s.Feeds = []Feed{{"Sample News", "http://example.com/news.xml"}} }},
-		{"feed", func(s *Settings) { s.Feed = Feed{} }},
+		{"feeds", func(s *Settings) { s.Feeds = []news.Feed{{Name: "Sample News", URL: "http://example.com/news.xml"}} }},
+		{"feed", func(s *Settings) { s.Feed = news.Feed{} }},
 		{"feed", func(s *Settings) { s.Feed.URL = "ftp://example.com" }},
 	}
 	for _, c := range cases {
@@ -88,10 +93,10 @@ func TestValidateNamesTheBadField(t *testing.T) {
 func TestHeadlineLimitIsTheOwnersCountInLandscapeOnly(t *testing.T) {
 	t.Parallel()
 	s := validSettings()
-	if got := s.HeadlineLimit(LayoutLandscape); got != s.HeadlineCount {
+	if got := s.HeadlineLimit(surface.Landscape); got != s.HeadlineCount {
 		t.Errorf("landscape limit %d, want the owner's %d", got, s.HeadlineCount)
 	}
-	if got := s.HeadlineLimit(LayoutPortrait); got != MaxHeadlines {
+	if got := s.HeadlineLimit(surface.Portrait); got != MaxHeadlines {
 		t.Errorf("portrait limit %d, want %d", got, MaxHeadlines)
 	}
 }

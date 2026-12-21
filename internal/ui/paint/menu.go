@@ -3,76 +3,29 @@ package paint
 import (
 	"image"
 
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
-	"remarkablepro-display/internal/ui/theme"
+	"remarkablepro-common/ui/screens"
 )
 
-// Wording of the menu's buttons.
+// Wording of the menu's buttons, in the order of layout.MenuFeeds,
+// layout.MenuClose and layout.MenuBack.
 const (
 	MenuFeedsLabel = "Change news feed"
 	MenuCloseLabel = "Close the dashboard"
-	MenuBackLabel  = "Back"
+	MenuBackLabel  = screens.BackLabel
 )
 
-// The menu button's drawing: three bars, centred in MenuControl.
-const (
-	menuBars      = 3
-	menuBarW      = 64
-	menuBarH      = 8
-	menuBarStep   = 20
-	menuTextDrop  = 28
-	menuEdgeWidth = 6
-	// inUseEdgeWidth marks the choice in use with a heavier border.
-	inUseEdgeWidth = 16
-	choiceTextDrop = 22
-)
+var menuLabels = []string{MenuFeedsLabel, MenuCloseLabel, MenuBackLabel}
 
 // menuButton draws the corner control that opens the menu.
-func (c canvas) menuButton() {
-	r := c.p.g.MenuControl
-	left := r.Min.X + (r.Dx()-menuBarW)/2
-	top := r.Min.Y + (r.Dy()-((menuBars-1)*menuBarStep+menuBarH))/2
-	for i := range menuBars {
-		y := top + i*menuBarStep
-		c.fill(image.Rect(left, y, left+menuBarW, y+menuBarH), theme.Black)
-	}
-}
+func (c frame) menuButton() { screens.MenuControl(c.Canvas, c.p.g.MenuControl) }
 
 // Menu draws the menu screen: change the news feed, close the dashboard or go
 // back, each a button far larger than a fingertip.
-func (p *Painter) Menu() *image.RGBA {
-	c := p.newFrame()
-	g := p.g
-	for _, b := range []struct {
-		r     image.Rectangle
-		label string
-	}{
-		{g.MenuFeeds, MenuFeedsLabel}, {g.MenuClose, MenuCloseLabel}, {g.MenuBack, MenuBackLabel},
-	} {
-		c.panel(b.r, layout.Radius, menuEdgeWidth, nil, theme.Black)
-		c.text(b.label, b.r.Min.X+b.r.Dx()/2, b.r.Min.Y+b.r.Dy()/2+menuTextDrop, layout.MenuPx, true, theme.Black, Middle)
-	}
-	return c.img
-}
+func (p *Painter) Menu() *image.RGBA { return p.screens.Menu(menuLabels) }
 
 // Choices draws a choice screen (FR-040): the title, a button per label (the
 // one at marked with a heavier border; none when marked is out of range),
-// then Back. A label too long for its button is cut with an ellipsis.
+// then Back.
 func (p *Painter) Choices(title string, labels []string, marked int) *image.RGBA {
-	c := p.newFrame()
-	c.text(title, p.g.Width/2, layout.ChoiceTitleY, layout.ChoiceTitlePx, true, theme.Black, Middle)
-	buttons := p.g.ChoiceButtons(len(labels))
-	for i, b := range buttons {
-		label, edge := MenuBackLabel, float64(menuEdgeWidth)
-		if i < len(buttons)-1 {
-			label = domain.FitWords(labels[i], c.fits(b.Dx()-2*layout.Pad, layout.ChoicePx, true))
-			if i == marked {
-				edge = inUseEdgeWidth
-			}
-		}
-		c.panel(b, layout.Radius, edge, nil, theme.Black)
-		c.text(label, b.Min.X+b.Dx()/2, b.Min.Y+b.Dy()/2+choiceTextDrop, layout.ChoicePx, true, theme.Black, Middle)
-	}
-	return c.img
+	return p.screens.Choices(title, labels, marked)
 }

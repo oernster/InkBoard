@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"time"
+
+	"remarkablepro-common/domain/news"
+)
 
 // StaleAfterCycles is how many refresh intervals data may age before it is
 // marked stale (FR-003).
@@ -30,7 +34,7 @@ type Snapshot struct {
 	Weather  Panel[Weather]
 	Air      Panel[AirQuality]
 	Warnings Panel[[]Warning]
-	News     Panel[[]Headline]
+	News     Panel[[]news.Headline]
 }
 
 // LastUpdate is the most recent fetch across all panels; zero when none.

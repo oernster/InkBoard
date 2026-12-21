@@ -2,9 +2,10 @@ package domain
 
 import (
 	"math"
-	"strings"
 	"testing"
 	"time"
+
+	"remarkablepro-common/domain/news"
 )
 
 func TestConditionForGroupsWMOCodes(t *testing.T) {
@@ -119,22 +120,6 @@ func TestMoonLitFraction(t *testing.T) {
 	}
 }
 
-func TestNewestFirstSortsAndLimitsWithoutChangingInput(t *testing.T) {
-	t.Parallel()
-	base := time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
-	in := []Headline{{Title: "old", Published: base}, {Title: "new", Published: base.Add(time.Hour)}, {Title: "mid", Published: base.Add(time.Minute)}}
-	got := NewestFirst(in, 2)
-	if len(got) != 2 || got[0].Title != "new" || got[1].Title != "mid" {
-		t.Errorf("got %+v", got)
-	}
-	if in[0].Title != "old" {
-		t.Error("input was reordered")
-	}
-	if len(NewestFirst(in, 5)) != 3 {
-		t.Error("limit above length must keep everything")
-	}
-}
-
 func TestWarningLevelFromTitle(t *testing.T) {
 	t.Parallel()
 	cases := map[string]WarningLevel{
@@ -146,50 +131,6 @@ func TestWarningLevelFromTitle(t *testing.T) {
 	for title, want := range cases {
 		if got := WarningLevelFromTitle(title); got != want {
 			t.Errorf("%q = %d, want %d", title, got, want)
-		}
-	}
-}
-
-func TestFitWordsCutsAtAWordBoundary(t *testing.T) {
-	t.Parallel()
-	maxLen := func(n int) func(string) bool {
-		return func(s string) bool { return len([]rune(s)) <= n }
-	}
-	cases := []struct {
-		text string
-		max  int
-		want string
-	}{
-		{"short", 10, "short"},
-		{"one two three four", 10, "one two…"},
-		{"one two three four", 4, "one…"},
-		{"unbreakable", 4, "…"},
-	}
-	for _, c := range cases {
-		if got := FitWords(c.text, maxLen(c.max)); got != c.want {
-			t.Errorf("FitWords(%q, %d) = %q, want %q", c.text, c.max, got, c.want)
-		}
-	}
-}
-
-func TestWrapWordsFillsLinesThenEllipsises(t *testing.T) {
-	t.Parallel()
-	fits := func(s string) bool { return len([]rune(s)) <= 9 }
-	cases := []struct {
-		text  string
-		lines int
-		want  string
-	}{
-		{"", 2, ""},
-		{"one two", 2, "one two"},
-		{"one two three four five", 2, "one two|three…"},
-		{"one two three", 3, "one two|three"},
-		{"enormousword next", 2, "enormousword|next"},
-		{"one two three", 1, "one two…"},
-	}
-	for _, c := range cases {
-		if got := strings.Join(WrapWords(c.text, fits, c.lines), "|"); got != c.want {
-			t.Errorf("WrapWords(%q, %d) = %q, want %q", c.text, c.lines, got, c.want)
 		}
 	}
 }
@@ -220,7 +161,7 @@ func TestSnapshotLastUpdateAndAnyStale(t *testing.T) {
 		t.Error("empty snapshot must have no last update")
 	}
 	s.Weather = Fresh(Weather{}, at)
-	s.News = Fresh([]Headline{}, at.Add(time.Minute))
+	s.News = Fresh([]news.Headline{}, at.Add(time.Minute))
 	if !s.LastUpdate().Equal(at.Add(time.Minute)) {
 		t.Errorf("LastUpdate = %v", s.LastUpdate())
 	}

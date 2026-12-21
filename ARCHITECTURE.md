@@ -1,8 +1,8 @@
 # Architecture
 
-Status: built and gate-green on the development machine. It has not yet run
-on the tablet; the first run there settles the items marked unverified in
-section 9.
+Status: built, gate-green and running on the tablet, where it follows the
+tablet's turn in every direction (confirmed by the owner, 2026-12-21). What
+is still open is in section 9.
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md) and the approved
 screen layouts in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) (landscape) and
@@ -12,18 +12,20 @@ screen layouts in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) (landscape) and
 
 | # | Invariant | Enforced by |
 |---|---|---|
-| I-1 | Dependencies point inwards: `ui → application → domain ← infrastructure`; only `cmd` sees both infrastructure and ui | `tests/structural/structural_test.go` (boundaries) |
+| I-1 | Dependencies point inwards: `ui → application → domain ← infrastructure`, across this module and the shared one alike; only `cmd` sees both infrastructure and ui | `tests/structural/structural_test.go`, which runs the shared guards (`remarkablepro-common/archtest`, boundaries) |
 | I-2 | The domain imports no I/O, concurrency or randomness package and never reads the wall clock | the same guard (forbidden imports and `time.Now`-style calls) |
 | I-3 | Every time shown is turned into the configured zone in one place, `Settings.Local` | `internal/domain/settings_test.go` (`TestLocalFollowsDaylightSaving`); by review elsewhere, no scan |
-| I-4 | One home per colour: `internal/ui/theme` | structural guard (colour home); geometry in `ui/layout` and URLs in their adapter are held by review |
+| I-4 | One home per colour: `internal/ui/theme`, which takes black, white and red from the shared theme | structural guard (colour home); geometry in `ui/layout` and URLs in their adapter are held by review |
 | I-5 | No user-specific data in source, tests or docs: no postcode, no email address | structural guard (no user data) |
 | I-6 | A failed source never blanks a panel that has data (FR-023) | `internal/application/refresh_test.go` (`TestRefreshKeepsPreviousPanelWhenASourceFails`) |
 | I-7 | Once the window is open, every failure reaches the log and the screen | `internal/ui/app/app_test.go` (bad settings, panic, show failure) |
 | I-8 | No Go file over 400 lines; none in the 381 to 399 band | structural guard (line counts) |
 
-Every structural guard is also run against a tree holding a planted violation
+The guards are written once, in the shared module's `archtest` package,
+then run over this tree by the one structural test. `archtest`'s own tests run
+every guard against a tree holding a planted violation
 (`TestEveryGuardBitesOnAPlantedViolation`), so a guard that cannot fail is
-caught.
+caught there.
 
 ## 2. Layers and packages
 
@@ -33,12 +35,20 @@ One static binary, Go, `CGO_ENABLED=0`, built for `linux/arm64`.
 ```
 cmd/dashboard/                 composition root: builds everything, starts the loop
 cmd/genicon/                   draws the launcher icon at build time
-internal/domain/               pure model and rules
-internal/application/          use cases and the ports they need
-internal/infrastructure/       adapters: HTTP sources, sysfs, files, qtfb, log and clock
-internal/ui/                   theme, layout, painting, the run loop
-tests/structural/              the invariant guards
+internal/domain/               the dashboard's model and rules
+internal/application/          its use cases and the ports they need
+internal/infrastructure/       its adapters: Open-Meteo, the Met Office, sysfs, files
+internal/ui/                   its theme, layout, painting and run loop
+tests/structural/              runs the shared guards over this tree
 ```
+
+What any app on the tablet needs lives in the shared module,
+`remarkablepro-common`, a sibling clone reached by a `replace` directive in
+`go.mod` (see [DEVELOPMENT.md](DEVELOPMENT.md)): news headlines, feeds and
+the feed catalogue, reading a story's text, text fitting, the screen client,
+the log and clock, the drawing canvas with its fonts; also the menu, choice
+and story screens with the loops that run them. The tables below say which
+parts come from there.
 
 ### 2.1 Domain (`internal/domain`)
 
@@ -49,11 +59,13 @@ tests/structural/              the invariant guards
 | `Condition` | WMO code to condition and its text |
 | `AirBand`, `UVBand`, `WindBand` | value to band (EAQI, WHO UV, Beaufort-based wind) |
 | `MoonPhase`, `MoonLit` | Open-Meteo's phase fraction to a named phase and the lit share |
-| `Headline`, `NewestFirst` | newest-first ordering with a limit |
 | `Warning`, `WarningLevelFromTitle` | yellow, amber or red from the feed title |
-| `FitWords`, `WrapWords` | cutting at a word with an ellipsis (FR-019); wrapping to a line limit |
 | `Panel[T]`, `Snapshot` | each panel's data with its fetch time; stale after two intervals (FR-003) |
 | `Battery` | low at or below the threshold (FR-021) |
+
+From the shared module: `news` (`Headline`, `NewestFirst`, `Feed` and its
+checks), `text` (`FitWords`, `WrapWords` and `PageLines`: cutting at a word
+with an ellipsis, FR-019) and `surface` (the two layouts).
 
 ### 2.2 Application (`internal/application`)
 
@@ -63,21 +75,23 @@ Ports, declared here and implemented in infrastructure:
 type WeatherSource interface { Weather(ctx, domain.Settings) (domain.Weather, error) }
 type AirSource     interface { Air(ctx, domain.Settings) (domain.AirQuality, error) }
 type WarningSource interface { Warnings(ctx, region string) ([]domain.Warning, error) }
-type NewsSource    interface { Headlines(ctx, url string) ([]domain.Headline, error) }
-type ArticleSource interface { Article(ctx, link string) ([]string, error) }
+type NewsSource    interface { Headlines(ctx, url string) ([]news.Headline, error) }
 type BatteryReader interface { Battery() (domain.Battery, error) }
 type SnapshotStore interface { Load() (domain.Snapshot, error); Save(domain.Snapshot) error }
-type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(domain.Feed) error }
+type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(news.Feed) error }
 type Clock         interface { Now() time.Time }
-type Logger        interface { Printf(format string, args ...any) }
 ```
+
+The story's source (`story.Source`) and the logger (`logging.Logger`) are
+the shared module's ports.
 
 | Use case | Does | Serves |
 |---|---|---|
 | `Refresher.Refresh` | fetches the four sources at once, each with a 20 s timeout and its own recover; keeps each success with its fetch time, keeps the previous panel on failure, saves the snapshot | FR-022, FR-023, NFR-NET-001/002 |
 | `ComposeView` | turns settings, the layout the screen is in, snapshot, battery and the moment into a `DashboardView`: every string formatted, every time local, every band chosen, the temperature axis picked, the headlines cut to the layout's own limit | FR-001 to FR-021, FR-029, FR-045 |
 | `ChooseFeed` | puts a feed in use and saves it, dropping the old feed's headlines so they never appear under the new name; a failed save still changes the feed | FR-040 |
-| `ComposeStory` | fetches a story's text; falls back to the feed's summary with the reason when there is no https link, the fetch fails or the page has no text | FR-034, FR-037 |
+| `story.Compose` (shared) | fetches a story's text; falls back to the feed's summary with the reason when there is no https link, the fetch fails or the page has no text; given `Settings.Local`, so I-3 holds | FR-034, FR-037 |
+| `catalogue` (shared) | the category list with "My feeds" first, the names on each screen and the one in use | FR-040 |
 
 `DashboardView` is plain data. The painter never formats a reading or
 converts a time; it places what it is given.
@@ -87,12 +101,13 @@ converts a time; it places what it is given.
 | Package | Implements | Notes |
 |---|---|---|
 | `openmeteo` | `WeatherSource`, `AirSource` | `wind_speed_unit=kmh`; `timezone=<zone>` so daily figures follow local days; `timeformat=unixtime` so every time is an instant (I-3); mismatched arrays refused |
-| `feeds` | `NewsSource` (the feed in use), `WarningSource` (Met Office regional), the built-in `Catalogue` | one RSS parser for both; an empty channel is "no warnings"; each headline keeps its link; `DefaultFeed` is the catalogue's first, BBC News top stories |
-| `article` | `ArticleSource` | reads a story's paragraphs from its page inside `<article>`: the `data-block="text"` and `subheadline` blocks measured on BBC pages, else every paragraph outside a figure, aside or nav; a page capped at 4 MiB |
+| `metoffice` | `WarningSource` (Met Office regional) | reads the feed with the shared RSS parser (`feeds.Fetch`); an empty channel is "no warnings" |
+| `feeds` (shared) | `NewsSource` (the feed in use), the built-in `Catalogue` | each headline keeps its link; `DefaultFeed` is the catalogue's first, BBC News top stories |
+| `article` (shared) | `story.Source` | reads a story's paragraphs from its page inside `<article>`: the `data-block="text"` and `subheadline` blocks measured on BBC pages, else every paragraph outside a figure, aside or nav; a page capped at 4 MiB |
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
 | `filestore` | `SettingsStore`, `SnapshotStore` | JSON written through a temporary file and a rename; `SaveFeed` keeps every other key; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
-| `qtfb` | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
-| `runtime` | `Clock`, `Logger` | the only `time.Now`; a log capped at 512 KiB with one older copy; `KeepStderr` points standard error at the log |
+| `qtfb` (shared) | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
+| `runtime` (shared) | `Clock`, `Logger` | the only `time.Now`; a log capped at 512 KiB with one older copy; `KeepStderr` points standard error at the log |
 
 Every HTTP adapter shares one `http.Client` made in the composition root,
 with the system certificate pool (measured present on the tablet) and the
@@ -102,10 +117,10 @@ with the system certificate pool (measured present on the tablet) and the
 
 | Package | Does |
 |---|---|
-| `theme` | the palette and the colour roles; nothing else defines a colour (I-4) |
-| `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every rectangle, plus every text size |
-| `paint` | draws a `DashboardView`, a story page, the menu, a choice screen, a fault screen or the launcher icon in one geometry, which it answers as `Geometry()`: DejaVu Sans embedded, every icon drawn as shapes in code |
-| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen |
+| `theme` | the palette and the colour roles; nothing else here defines a colour (I-4) |
+| `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every panel's rectangle and the dashboard's text sizes; it embeds the shared screens' geometry (menu, choices, story) |
+| `paint` | draws a `DashboardView`, a fault screen or the launcher icon on the shared canvas, every icon drawn as shapes in code; the menu, a choice screen and a story page are the shared screens in the dashboard's wording |
+| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen; the menu, choice and story loops are the shared `screens.Session` |
 
 `Geometry.HeadlineBlocks` is the one division of the headline panel: the
 painter draws headline i in block i and the run loop opens the story of the
@@ -232,10 +247,11 @@ folder over SSH.
 | Rasterising | one rasterizer per shape, sized to the shape | one the size of the frame | the frame-sized version took 27 s for four test frames; per shape, under 1 s |
 | Times | Unix instants with local-day aggregation, turned local in the domain | local wall-clock strings | one conversion point (I-3); the tablet's own zone is UTC |
 | Redraw | one full update per cycle | partial updates per panel | the whole frame changes every cycle; about 0.5 s every 15 minutes |
-| Font | DejaVu Sans, embedded | the bitmap font | scales to any size; redistributable with its notice (`internal/ui/paint/fonts/LICENSE-DejaVu.txt`) |
+| Font | DejaVu Sans, embedded | the bitmap font | scales to any size; redistributable with its notice (in the shared module, `ui/canvas/fonts/LICENSE-DejaVu.txt`) |
 | Icons | drawn in code as shapes | image files | no third-party artwork; colours stay in `theme`; the launcher icon comes from the same code |
 | Panel titles | none; an empty panel names itself in its message | titles on every panel | the approved layout has no titles; FR-024 is met in the message |
 | Choosing a feed and closing | one menu button opening a full-screen menu | separate controls in the footer | the footer has no room for a second control (measured: the update line and a 100% battery reading fill it; `TestFooterTextClearsTheWidestBattery` holds the gap between them); AppLoad's own close was not reachable from the full-screen window on the tablet |
+| Shared code | one sibling module, `remarkablepro-common`, reached by `replace` | copying the code into each app | the newspaper needs the same feeds, story reader, screen client and screens; one copy keeps them from drifting; the dashboard's 20 golden images stayed byte-identical through the move |
 | AppLoad rotation | `supportsRotation` in the manifest; each rotation code drives the layout and the packing (section 2.5) | ignoring them | AppLoad 0.6.0 draws an app without it untransformed and sends no turn; with it, AppLoad reports the window's rotation (messages 7 and 8) and turns the surface by it |
 
 ## 9. Measured on the tablet; still open
@@ -255,11 +271,11 @@ Measured on the first runs:
   confirmed by the owner, 2026-12-21). The mapping in `qtfb.ToFrame` is that
   probe's.
 
+- The dashboard itself follows the turn in every direction on that mapping
+  (confirmed by the owner, 2026-12-21).
+
 Still open:
 
-- The dashboard itself turning on the tablet: built and tested here on the
-  probe's measured mapping, not yet seen there. That includes a launch with
-  the tablet already held landscape.
 - The battery drain over a day (NFR-BATT-001).
 
 ---

@@ -6,6 +6,11 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/surface"
+
+	"remarkablepro-common/application/stamp"
 )
 
 // Display limits and formats. They live here, beside the only code that uses
@@ -14,8 +19,6 @@ const (
 	ForecastDays     = 5
 	OutlookHours     = 24
 	OutlookLabelStep = 3
-	dateFormat       = "Monday 2 January 2006"
-	clockFormat      = "15:04"
 	dayFormat        = "Mon"
 	// CreditsPrefix starts the credits line; the news feed in use ends it
 	// (FR-026, FR-041).
@@ -113,7 +116,7 @@ type AirView struct {
 type NewsView struct {
 	HasData   bool
 	Stale     bool
-	Headlines []domain.Headline
+	Headlines []news.Headline
 }
 
 // BatteryView is the footer battery indicator.
@@ -127,9 +130,9 @@ type BatteryView struct {
 
 // ComposeView formats a snapshot for the screen at the given moment, in the
 // layout the screen is in.
-func ComposeView(s domain.Settings, l domain.Layout, snap domain.Snapshot, battery domain.Battery, batteryErr error, now time.Time) DashboardView {
+func ComposeView(s domain.Settings, l surface.Layout, snap domain.Snapshot, battery domain.Battery, batteryErr error, now time.Time) DashboardView {
 	v := DashboardView{
-		Date:      s.Local(now).Format(dateFormat),
+		Date:      s.Local(now).Format(stamp.Date),
 		PlaceName: s.PlaceName,
 		Weather:   composeWeather(s, snap.Weather, now),
 		Air:       composeAir(snap.Air, now, s.RefreshInterval),
@@ -144,7 +147,7 @@ func ComposeView(s domain.Settings, l domain.Layout, snap domain.Snapshot, batte
 		Credits:       CreditsPrefix + s.Feed.Name,
 	}
 	if last := snap.LastUpdate(); !last.IsZero() {
-		v.Updated = UpdatedPrefix + s.Local(last).Format(clockFormat)
+		v.Updated = UpdatedPrefix + s.Local(last).Format(stamp.Clock)
 	} else {
 		v.Updated = NotUpdated
 	}
@@ -169,8 +172,8 @@ func composeWeather(s domain.Settings, p domain.Panel[domain.Weather], now time.
 	today, rest := splitDays(s, w.Days, now)
 	if today != nil {
 		v.Max, v.Min = degrees(today.MaxC), degrees(today.MinC)
-		v.Sunrise = s.Local(today.Sunrise).Format(clockFormat)
-		v.Sunset = s.Local(today.Sunset).Format(clockFormat)
+		v.Sunrise = s.Local(today.Sunrise).Format(stamp.Clock)
+		v.Sunset = s.Local(today.Sunset).Format(stamp.Clock)
 		v.UVIndex = fmt.Sprintf("%d", domain.UVIndex(today.UVMax))
 		v.UVBand = domain.UVBandFor(today.UVMax)
 		v.Moon, v.MoonPhase = domain.MoonPhaseFor(today.MoonPhase), today.MoonPhase
@@ -237,7 +240,7 @@ func outlook(s domain.Settings, hours []domain.Hour, now time.Time) []HourView {
 		hv := HourView{TemperatureC: h.TemperatureC, RainChancePercent: h.RainChancePercent}
 		local := s.Local(h.Time)
 		if local.Hour()%OutlookLabelStep == 0 {
-			hv.Label = local.Format(clockFormat)
+			hv.Label = local.Format(stamp.Clock)
 		}
 		out = append(out, hv)
 	}

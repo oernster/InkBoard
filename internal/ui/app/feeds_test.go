@@ -7,19 +7,24 @@ import (
 
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/application/catalogue"
+	"remarkablepro-common/domain/news"
+
+	"remarkablepro-display/internal/ui/layout"
 )
 
 var (
-	sciOne    = domain.Feed{Name: "Science One", URL: "https://example.com/s1"}
-	sciTwo    = domain.Feed{Name: "Science Two", URL: "https://example.com/s2"}
-	catalogue = []domain.Category{
-		{Name: "Science", Feeds: []domain.Feed{sciOne, sciTwo}},
-		{Name: "Sport", Feeds: []domain.Feed{{Name: "Sport One", URL: "https://example.com/p1"}}},
+	sciOne          = news.Feed{Name: "Science One", URL: "https://example.com/s1"}
+	sciTwo          = news.Feed{Name: "Science Two", URL: "https://example.com/s2"}
+	sampleCatalogue = []news.Category{
+		{Name: "Science", Feeds: []news.Feed{sciOne, sciTwo}},
+		{Name: "Sport", Feeds: []news.Feed{{Name: "Sport One", URL: "https://example.com/p1"}}},
 	}
-	categoriesFrame = "choices:" + application.CategoriesTitle + ":"
+	categoriesFrame = "choices:" + catalogue.Title + ":"
 )
 
-func withCatalogue(d *Deps) { d.Catalogue = catalogue }
+func withCatalogue(d *Deps) { d.Catalogue = sampleCatalogue }
 
 // openFeeds opens the menu, then the categories, on a running dashboard whose
 // first refresh wait has been read; it checks the category marked.
@@ -30,7 +35,7 @@ func openFeeds(t *testing.T, st *settingsStore, snap snapshots, marked string) *
 	<-r.waits
 	openMenu(t, r)
 	<-r.waits // the menu's timeout
-	r.screen.taps <- centre(geo.MenuFeeds)
+	r.screen.taps <- centre(geo.Menu[layout.MenuFeeds])
 	expectChoices(t, r, categoriesFrame+marked)
 	return r
 }
@@ -50,12 +55,12 @@ func tapChoice(r *rig, i, n int) { r.screen.taps <- centre(geo.ChoiceButtons(n)[
 func TestChoosingAFeedByCategorySavesItAndRefreshesAtOnce(t *testing.T) {
 	t.Parallel()
 	st := &settingsStore{s: validSettings(), saveErr: errDown}
-	old := snapshots{snap: domain.Snapshot{News: domain.Fresh([]domain.Headline{{Title: "old"}}, now)}}
+	old := snapshots{snap: domain.Snapshot{News: domain.Fresh([]news.Headline{{Title: "old"}}, now)}}
 	r := openFeeds(t, st, old, "-1")
 	r.screen.taps <- image.Pt(0, 0) // not a button: ignored
-	tapChoice(r, 0, len(catalogue))
+	tapChoice(r, 0, len(sampleCatalogue))
 	expectChoices(t, r, "choices:Science:-1")
-	tapChoice(r, 1, len(catalogue[0].Feeds))
+	tapChoice(r, 1, len(sampleCatalogue[0].Feeds))
 	r.screen.wait(t)
 	if d := <-r.waits; d != 0 {
 		t.Fatalf("after choosing, the next refresh waits %v, want at once", d)
@@ -75,10 +80,10 @@ func TestTheOwnersFeedsComeFirstWithTheOneInUseMarked(t *testing.T) {
 	t.Parallel()
 	s := validSettings()
 	s.Feed = sciTwo
-	s.Feeds = []domain.Feed{sciOne, sciTwo}
+	s.Feeds = []news.Feed{sciOne, sciTwo}
 	r := openFeeds(t, &settingsStore{s: s}, snapshots{}, "0")
-	tapChoice(r, 0, len(catalogue)+1)
-	expectChoices(t, r, "choices:"+application.OwnFeeds+":1")
+	tapChoice(r, 0, len(sampleCatalogue)+1)
+	expectChoices(t, r, "choices:"+catalogue.OwnFeeds+":1")
 	r.cancel()
 	<-r.done
 }
@@ -87,11 +92,11 @@ func TestBackStepsOutOneScreenAtATime(t *testing.T) {
 	t.Parallel()
 	st := &settingsStore{s: validSettings()}
 	r := openFeeds(t, st, snapshots{}, "-1")
-	tapChoice(r, 1, len(catalogue))
+	tapChoice(r, 1, len(sampleCatalogue))
 	expectChoices(t, r, "choices:Sport:-1")
 	tapChoice(r, 1, 1) // Back on the feeds
 	expectChoices(t, r, categoriesFrame+"-1")
-	tapChoice(r, len(catalogue), len(catalogue)) // Back on the categories
+	tapChoice(r, len(sampleCatalogue), len(sampleCatalogue)) // Back on the categories
 	if got := r.screen.wait(t); got.kind != "dashboard:"+application.NotUpdated || st.saves != 0 {
 		t.Fatalf("%q shown, %d saves", got.kind, st.saves)
 	}
@@ -105,7 +110,7 @@ func TestAMinuteWithoutAChoiceReturnsToTheDashboard(t *testing.T) {
 		st := &settingsStore{s: validSettings()}
 		r := openFeeds(t, st, snapshots{}, "-1")
 		if onFeeds {
-			tapChoice(r, 0, len(catalogue))
+			tapChoice(r, 0, len(sampleCatalogue))
 			expectChoices(t, r, "choices:Science:-1")
 		}
 		r.ticks <- now
@@ -123,7 +128,7 @@ func TestTheChoiceScreensEndWithTheWindowAndTheRun(t *testing.T) {
 	close(r.screen.closed)
 	<-r.done
 	r2 := openFeeds(t, &settingsStore{s: validSettings()}, snapshots{}, "-1")
-	tapChoice(r2, 0, len(catalogue))
+	tapChoice(r2, 0, len(sampleCatalogue))
 	expectChoices(t, r2, "choices:Science:-1")
 	r2.cancel()
 	<-r2.done
@@ -134,7 +139,7 @@ func TestChangeNewsFeedOnAFaultScreenReturnsToIt(t *testing.T) {
 	r := start(t, &settingsStore{err: errDown}, fakePainter{}, battery{}, snapshots{}, nil)
 	fault := r.screen.wait(t)
 	openMenu(t, r)
-	r.screen.taps <- centre(geo.MenuFeeds)
+	r.screen.taps <- centre(geo.Menu[layout.MenuFeeds])
 	if got := r.screen.wait(t); got.kind != fault.kind {
 		t.Fatalf("after Change news feed: %q", got.kind)
 	}

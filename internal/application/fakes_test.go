@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
 )
 
 var errSource = errors.New("source down")
@@ -47,13 +49,13 @@ func (f *fakeWarnings) Warnings(_ context.Context, region string) ([]domain.Warn
 }
 
 type fakeNews struct {
-	hs  []domain.Headline
+	hs  []news.Headline
 	err error
 }
 
 // Headlines answers only for the feed in use in testSettings, so a refresh
 // that asks for any other address fails.
-func (f fakeNews) Headlines(_ context.Context, url string) ([]domain.Headline, error) {
+func (f fakeNews) Headlines(_ context.Context, url string) ([]news.Headline, error) {
 	if url != testSettings().Feed.URL {
 		return nil, fmt.Errorf("asked for %q", url)
 	}
@@ -73,11 +75,11 @@ func (f *fakeStore) Save(s domain.Snapshot) error {
 }
 
 type fakeSettingsStore struct {
-	feed domain.Feed
+	feed news.Feed
 	err  error
 }
 
-func (f *fakeSettingsStore) SaveFeed(feed domain.Feed) error {
+func (f *fakeSettingsStore) SaveFeed(feed news.Feed) error {
 	f.feed = feed
 	return f.err
 }

@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
 )
 
 const goodSettings = `{
@@ -19,7 +21,7 @@ const goodSettings = `{
 }`
 
 // sampleDefault stands in for the composition root's default feed.
-var sampleDefault = domain.Feed{Name: "Default News", URL: "https://example.com/default.xml"}
+var sampleDefault = news.Feed{Name: "Default News", URL: "https://example.com/default.xml"}
 
 func newStore(path string) Settings { return NewSettings(path, sampleDefault) }
 
@@ -52,7 +54,7 @@ func TestSaveFeedKeepsOtherKeys(t *testing.T) {
 	t.Parallel()
 	p := writeFile(t, goodSettings)
 	store := newStore(p)
-	want := domain.Feed{Name: `Two "B"`, URL: "https://example.com/2"}
+	want := news.Feed{Name: `Two "B"`, URL: "https://example.com/2"}
 	if err := store.SaveFeed(want); err != nil {
 		t.Fatalf("SaveFeed: %v", err)
 	}
@@ -145,7 +147,7 @@ func TestSnapshotsRoundTrip(t *testing.T) {
 	at := time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 	snap := domain.Snapshot{
 		Weather: domain.Fresh(domain.Weather{Current: domain.Current{TemperatureC: 7.2}}, at),
-		News:    domain.Fresh([]domain.Headline{{Title: "t", Published: at}}, at),
+		News:    domain.Fresh([]news.Headline{{Title: "t", Published: at}}, at),
 	}
 	if err := store.Save(snap); err != nil {
 		t.Fatalf("Save: %v", err)

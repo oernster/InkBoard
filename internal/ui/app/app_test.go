@@ -13,6 +13,12 @@ import (
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
+
+	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/surface"
+
+	"remarkablepro-common/ui/screens"
 )
 
 var (
@@ -30,14 +36,14 @@ const waitLimit = 5 * time.Second
 // drawn in, read off the frame's own shape.
 type shown struct {
 	kind   string
-	layout domain.Layout
+	layout surface.Layout
 }
 
 // fakeScreen records frames; the test drives taps, turns and closing.
 type fakeScreen struct {
 	mu      sync.Mutex
 	frames  []shown
-	layout  domain.Layout
+	layout  surface.Layout
 	taps    chan image.Point
 	turns   chan struct{}
 	closed  chan struct{}
@@ -54,9 +60,9 @@ func newScreen() *fakeScreen {
 }
 
 func (f *fakeScreen) Show(img *image.RGBA) error {
-	l := domain.LayoutPortrait
+	l := surface.Portrait
 	if img.Rect.Dx() > img.Rect.Dy() {
-		l = domain.LayoutLandscape
+		l = surface.Landscape
 	}
 	f.mu.Lock()
 	f.frames = append(f.frames, shown{kind: string(img.Pix), layout: l})
@@ -65,7 +71,7 @@ func (f *fakeScreen) Show(img *image.RGBA) error {
 	return f.showErr
 }
 
-func (f *fakeScreen) Layout() domain.Layout {
+func (f *fakeScreen) Layout() surface.Layout {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.layout
@@ -73,7 +79,7 @@ func (f *fakeScreen) Layout() domain.Layout {
 
 // turn is the tablet being turned to layout l, as AppLoad reports it. A
 // screen whose wait loop never takes the turn fails the test.
-func (f *fakeScreen) turn(t *testing.T, l domain.Layout) {
+func (f *fakeScreen) turn(t *testing.T, l surface.Layout) {
 	t.Helper()
 	f.mu.Lock()
 	f.layout = l
@@ -90,7 +96,7 @@ func (f *fakeScreen) Taps() <-chan image.Point { return f.taps }
 func (f *fakeScreen) Closed() <-chan struct{}  { return f.closed }
 
 // inPortrait starts the screen held portrait.
-func inPortrait(d *Deps) { d.Screen.(*fakeScreen).layout = domain.LayoutPortrait }
+func inPortrait(d *Deps) { d.Screen.(*fakeScreen).layout = surface.Portrait }
 
 func (f *fakeScreen) wait(t *testing.T) shown {
 	t.Helper()
@@ -124,6 +130,7 @@ func (p fakePainter) frame(kind string) *image.RGBA {
 }
 
 func (p fakePainter) Geometry() layout.Geometry { return p.g }
+func (p fakePainter) Shared() screens.Geometry  { return p.g.Geometry }
 
 func (p fakePainter) Dashboard(v application.DashboardView) *image.RGBA {
 	if p.panicOnDashboard {
@@ -141,7 +148,7 @@ func (p fakePainter) Menu() *image.RGBA { return p.frame(menuFrame) }
 
 // Story frames read "story:<title>:<page>:<note>". Each paragraph is a page
 // in landscape; portrait, being taller, holds two.
-func (p fakePainter) Story(v application.StoryView, page int) *image.RGBA {
+func (p fakePainter) Story(v story.View, page int) *image.RGBA {
 	return p.frame(fmt.Sprintf("story:%s:%d:%s", v.Title, page, v.Note))
 }
 
@@ -149,9 +156,9 @@ func (p fakePainter) Story(v application.StoryView, page int) *image.RGBA {
 func (p fakePainter) Choices(title string, _ []string, marked int) *image.RGBA {
 	return p.frame(fmt.Sprintf("choices:%s:%d", title, marked))
 }
-func (p fakePainter) StoryPages(v application.StoryView) [][]string {
+func (p fakePainter) StoryPages(v story.View) [][]string {
 	n := len(v.Paragraphs)
-	if p.g.Layout == domain.LayoutPortrait {
+	if p.g.Layout == surface.Portrait {
 		n = (n + 1) / 2
 	}
 	return make([][]string, max(n, 1))
@@ -167,10 +174,10 @@ type settingsStore struct {
 	err     error
 	saves   int
 	saveErr error
-	feed    domain.Feed
+	feed    news.Feed
 }
 
-func (f *settingsStore) SaveFeed(feed domain.Feed) error {
+func (f *settingsStore) SaveFeed(feed news.Feed) error {
 	f.feed = feed
 	f.saves++
 	return f.saveErr
@@ -210,9 +217,9 @@ func (l *log) text() string {
 	return strings.Join(l.lines, "\n")
 }
 
-type news struct{}
+type headlines struct{}
 
-func (news) Headlines(context.Context, string) ([]domain.Headline, error) { return nil, errDown }
+func (headlines) Headlines(context.Context, string) ([]news.Headline, error) { return nil, errDown }
 
 type weather struct{}
 
@@ -233,7 +240,7 @@ func (warnings) Warnings(context.Context, string) ([]domain.Warning, error) { re
 func validSettings() domain.Settings {
 	return domain.Settings{Latitude: 1, Longitude: 1, PlaceName: "Sample Town", Zone: time.UTC, WarningRegion: "se",
 		HeadlineCount: 5, RefreshInterval: 15 * time.Minute, LowBatteryPercent: 20,
-		Feed: domain.Feed{Name: "Sample News", URL: "https://example.com/1"}}
+		Feed: news.Feed{Name: "Sample News", URL: "https://example.com/1"}}
 }
 
 type rig struct {
@@ -254,7 +261,7 @@ func start(t *testing.T, st *settingsStore, p fakePainter, bat battery, snap sna
 	ctx, cancel := context.WithCancel(context.Background())
 	r.cancel = cancel
 	r.screen.showErr = showErr
-	refresher := application.NewRefresher(application.Sources{Weather: weather{}, Air: air{}, Warnings: warnings{}, News: news{}}, snap, clock{}, r.log)
+	refresher := application.NewRefresher(application.Sources{Weather: weather{}, Air: air{}, Warnings: warnings{}, News: headlines{}}, snap, clock{}, r.log)
 	d := Deps{Settings: st, Snapshots: snap, Battery: bat, Refresher: refresher, Clock: clock{}, Log: r.log,
 		Painters: Painters{Landscape: p.in(layout.Landscape), Portrait: p.in(layout.Portrait)},
 		Screen:   r.screen, After: func(d time.Duration) <-chan time.Time { r.waits <- d; return r.ticks }}

@@ -6,18 +6,19 @@ import (
 	"strings"
 	"testing"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/ui/layout"
+	"remarkablepro-common/application/story"
+
+	"remarkablepro-common/ui/screens"
 )
 
 // sampleStory is neutral made-up text, long enough for several pages.
-func sampleStory(paragraphs int) application.StoryView {
+func sampleStory(paragraphs int) story.View {
 	var ps []string
 	for i := range paragraphs {
 		ps = append(ps, fmt.Sprintf("Paragraph %d of the sample story. %s", i+1,
 			strings.Repeat("The quick brown fox jumps over the lazy dog near the riverbank. ", 3)))
 	}
-	return application.StoryView{
+	return story.View{
 		Title:      "A sample story with a title long enough to need a second line on the story page of the dashboard",
 		Published:  "09:00, Monday 21 December 2026",
 		Paragraphs: ps,
@@ -35,7 +36,7 @@ func TestStoryPagesMatchGolden(t *testing.T) {
 	golden(t, "story-middle", p.Story(long, 1))
 	golden(t, "story-last", p.Story(long, len(p.StoryPages(long))-1))
 	short := sampleStory(1)
-	short.Note = application.NoFullText + "the page holds no article text"
+	short.Note = story.NoFullText + "the page holds no article text"
 	golden(t, "story-summary", p.Story(short, 0))
 }
 
@@ -65,12 +66,12 @@ func TestStoryButtonsAndPageCountFit(t *testing.T) {
 			size  int
 			bold  bool
 		}{
-			{g.StoryBack.Dx(), StoryBackLabel, layout.StoryButtonPx, true},
-			{g.StoryPrev.Dx(), StoryPrevLabel, layout.StoryButtonPx, true},
-			{g.StoryNext.Dx(), StoryNextLabel, layout.StoryButtonPx, true},
-			{g.StoryPageCount.Dx(), PageCountSample, layout.StoryPx, false},
+			{g.StoryBack.Dx(), StoryBackLabel, screens.StoryButtonPx, true},
+			{g.StoryPrev.Dx(), screens.PrevLabel, screens.StoryButtonPx, true},
+			{g.StoryNext.Dx(), screens.NextLabel, screens.StoryButtonPx, true},
+			{g.StoryPageCount.Dx(), screens.PageCountSample, screens.StoryPx, false},
 		} {
-			if w := c.textWidth(b.label, b.size, b.bold); w >= b.width {
+			if w := c.TextWidth(b.label, b.size, b.bold); w >= b.width {
 				t.Errorf("%s: %q is %d wide in a space %d wide", g.Layout, b.label, w, b.width)
 			}
 		}

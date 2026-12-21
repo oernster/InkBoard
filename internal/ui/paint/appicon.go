@@ -4,6 +4,8 @@ import (
 	"image"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/ui/canvas"
 )
 
 // The launcher icon is the partly-cloudy symbol on a transparent ground. Its
@@ -16,8 +18,8 @@ const (
 
 // Icon draws the AppLoad launcher icon at size by size pixels.
 func (p *Painter) Icon(size int) *image.RGBA {
-	c := canvas{img: image.NewRGBA(image.Rect(0, 0, size, size)), p: p}
+	c := frame{Canvas: canvas.New(p.fonts, size, size), p: p}
 	s := float64(size) * iconFill / iconExtent
 	c.weather(domain.ConditionPartlyCloudy, true, float64(size)/2, float64(size)/2+iconCentreY*s, s)
-	return c.img
+	return c.Img
 }

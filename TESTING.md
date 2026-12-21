@@ -7,6 +7,11 @@ binary reports "ok" having run nothing. `go env GOCACHE` and
 `go env GOTMPDIR` name the folders (an empty `GOTMPDIR` means the system
 temporary folder).
 
+The code shared with the newspaper app (feeds, the story reader, the screen
+client, the canvas and the menu, choice and story screens) is tested in its
+own repository, `remarkablepro-common`, with its own gate; this suite tests
+how the dashboard uses it. Run both after changing the shared module.
+
 ## The gate
 
 ```powershell
@@ -17,8 +22,8 @@ It runs these in order, stopping at the first failure:
 
 1. `gofmt -l` over `cmd`, `internal` and `tests`: nothing may be listed.
 2. `go vet ./...` on this machine.
-3. `go vet ./...` for `linux/arm64`, the tablet, so the Linux-only qtfb
-   client and `KeepStderr` are checked too.
+3. `go vet ./...` for `linux/arm64`, the tablet, so every Linux-only path
+   the dashboard compiles is checked too.
 4. `staticcheck` (fetched through `go run` on first use).
 5. `go test ./...`: every suite.
 6. Coverage of the domain and application layers, failing below the floor
@@ -33,7 +38,7 @@ passed. `build.ps1` runs the gate first and builds nothing if it fails.
 |---|---|---|
 | domain | 100% | pure rules; nothing stops a test reaching every line |
 | application | 100% | every port has a hand-written fake |
-| infrastructure | none | the Linux socket and shared memory cannot run here; error paths such as a failing `fsync` cannot be produced on demand |
+| infrastructure | none | error paths such as a failing `fsync` cannot be produced on demand |
 | ui | none | `paint` and `app` are tested in full on behaviour; `theme` is values; `layout` is tested on its geometry (100% measured) |
 
 The domain and application floors were proved by planting an untested
@@ -45,7 +50,7 @@ function in the domain: the gate failed at 99.5% and named it.
 
 Table tests in `internal/domain` cover every band edge (a value on a bound
 belongs to the lower band), the moon's phase names and lit share, word
-cutting and wrapping, staleness and daylight saving in `Settings.Local`.
+staleness, the warning levels and daylight saving in `Settings.Local`.
 
 ### The use cases hold under failure
 
@@ -57,21 +62,10 @@ in a zone an hour off UTC, so a missed conversion shows.
 ### The adapters read the real formats
 
 `openmeteo` parses responses recorded from the live API (in `testdata`);
-`feeds` parses documents with the structure of the live BBC and Met Office
-feeds. It also holds the built-in catalogue to what the screens can show (every
-address https, no name twice, no more categories or feeds than one screen
-holds); whether each catalogue feed is still live is measured by hand, since
-the suite never touches the network. `article` reads pages built with the
-block structure measured on BBC
-article pages, a page with only plain paragraphs and pages with no article
-(sample text, never a copied story); `filestore` and `sysfs` work in
-temporary folders. `qtfb` proves, for each of AppLoad's four rotation codes,
-where the frame's corners land on the surface (the directions measured on the
-tablet), that the inverse used for taps maps every packed pixel back to its
-frame pixel, that a quarter turn swaps the frame's shape and layout, that a
-frame of the wrong shape or a code outside the four is refused, the RGB565
-packing, that only a size the init message can carry is accepted and that an
-init reply asking for an absurd amount of shared memory is refused.
+`metoffice` parses documents with the structure of the live Met Office
+warnings feed, an empty channel being no warnings; `filestore` and `sysfs`
+work in temporary folders. The feed parser, the catalogue, the story reader
+and the screen client are the shared module's and are proved there.
 
 ### The screen looks as approved
 
@@ -97,11 +91,12 @@ go test ./internal/ui/paint/ -run Golden -update
 
 ### Both layouts fit
 
-`internal/ui/layout` checks each geometry: every panel, menu button, story
-area and choice button inside the frame with none overlapping another; also
-the portrait headline panel holding eight headlines with no warning and six
+`internal/ui/layout` checks each geometry: every panel inside the frame with
+none overlapping another, the menu control inside the footer; also the
+portrait headline panel holding eight headlines with no warning and six
 with one, each block tall enough for a title and two lines of description
-(FR-045).
+(FR-045). The menu buttons, story areas and choice buttons are the shared
+screens' geometry and are checked in the shared module.
 
 ### The run loop never goes quiet
 
@@ -120,14 +115,18 @@ a story, a choice screen and a fault screen) and check that it is drawn
 again in the new layout and that the next tap is read against it; the
 dashboard shows the new layout's own number of headlines and a story keeps
 its page or the last it still has. A turn no wait loop takes fails the test
-after five seconds rather than hanging; removing the turn case from the
-story and the choice loops was each seen to fail.
+after five seconds rather than hanging. The menu, choice and story loops are
+the shared module's `screens.Session`, so these tests drive the shared code
+through the dashboard.
 
 ### The structure holds
 
-`tests/structural` checks layer direction, domain purity, the colour home,
+`tests/structural` runs the shared module's guards (`archtest`) over this
+tree: layer direction across both modules, domain purity, the colour home,
 that no postcode or email address is anywhere in the tree and the file length
-cap. Each check is also run on a planted violation and must fail.
+cap. Each guard is run on a planted violation in the shared module's own
+tests and must fail there; a domain file here importing the shared screen
+client was also seen to fail this suite.
 
 ## What the tests never do
 
@@ -145,8 +144,7 @@ go test -race ./internal/ui/app/
 
 ## Checked by hand
 
-The panel itself, the menu, legibility at arm's length and battery drain are
-checked on the tablet in a real build.
+The dashboard is also checked on the tablet in a real build.
 
 ---
 

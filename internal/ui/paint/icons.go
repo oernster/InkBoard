@@ -7,6 +7,8 @@ import (
 
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/theme"
+
+	"remarkablepro-common/ui/canvas"
 )
 
 // Weather icons are drawn on a grid where one unit is one pixel at scale 1,
@@ -53,10 +55,10 @@ var (
 )
 
 // weather draws the icon for a condition centred on (cx, cy).
-func (c canvas) weather(cond domain.Condition, isDay bool, cx, cy, s float64) {
+func (c frame) weather(cond domain.Condition, isDay bool, cx, cy, s float64) {
 	switch cond {
 	case domain.ConditionUnknown:
-		c.text("?", int(cx), int(cy+unknownScale*s/2), int(unknownScale*s), true, theme.Black, Middle)
+		c.Text("?", int(cx), int(cy+unknownScale*s/2), int(unknownScale*s), true, theme.Black, canvas.Middle)
 		return
 	case domain.ConditionOvercast:
 		c.cloud(cx-30*s, cy-25*s, 0.75*s)
@@ -66,7 +68,7 @@ func (c canvas) weather(cond domain.Condition, isDay bool, cx, cy, s float64) {
 		for i := 0; i < fogLines; i++ {
 			y := cy + (float64(i)-float64(fogLines-1)/2)*fogSpacing*s
 			shift := float64(i%2) * fogSpacing * s
-			c.line(cx-fogHalf*s+shift, y, cx+fogHalf*s-fogSpacing*s+shift, y, fogWidth*s, theme.Cloud)
+			c.Line(cx-fogHalf*s+shift, y, cx+fogHalf*s-fogSpacing*s+shift, y, fogWidth*s, theme.Cloud)
 		}
 		return
 	}
@@ -84,51 +86,51 @@ func (c canvas) weather(cond domain.Condition, isDay bool, cx, cy, s float64) {
 	case domain.ConditionSnow:
 		for i := -1; i <= 1; i++ {
 			x := ccx + float64(i)*dropGap*cs
-			c.disc(x, below+flakeRadius*cs, (flakeRadius+flakeEdge)*cs, theme.Black)
-			c.disc(x, below+flakeRadius*cs, flakeRadius*cs, theme.Snow)
+			c.Disc(x, below+flakeRadius*cs, (flakeRadius+flakeEdge)*cs, theme.Black)
+			c.Disc(x, below+flakeRadius*cs, flakeRadius*cs, theme.Snow)
 		}
 	case domain.ConditionThunder:
 		pts := make([][2]float64, len(boltShape))
 		for i, p := range boltShape {
 			pts[i] = [2]float64{ccx + p[0]*cs, ccy + p[1]*cs}
 		}
-		c.polygon(pts, theme.Lightning)
+		c.Polygon(pts, theme.Lightning)
 		c.outline(pts, flakeEdge*cs, theme.Black)
 	default:
 		n := dropCount[cond]
 		for i := 0; i < n; i++ {
 			x := ccx + (float64(i)-float64(n-1)/2)*dropGap*cs
-			c.line(x, below, x-dropSlant*cs, below+dropLength*cs, dropWidth*cs, theme.Water)
+			c.Line(x, below, x-dropSlant*cs, below+dropLength*cs, dropWidth*cs, theme.Water)
 		}
 	}
 }
 
 // sun draws the sun with its rays by day and a crescent moon by night.
-func (c canvas) sun(cx, cy, r float64, isDay bool) {
+func (c frame) sun(cx, cy, r float64, isDay bool) {
 	if !isDay {
-		c.disc(cx, cy, r, theme.Sun)
-		c.disc(cx+r*(1-nightCut), cy-r*(1-nightCut), r*nightCut, theme.White)
+		c.Disc(cx, cy, r, theme.Sun)
+		c.Disc(cx+r*(1-nightCut), cy-r*(1-nightCut), r*nightCut, theme.White)
 		return
 	}
-	c.disc(cx, cy, r, theme.Sun)
+	c.Disc(cx, cy, r, theme.Sun)
 	scale := r / sunRadius
 	for i := 0; i < rayCount; i++ {
 		a := float64(i) * 2 * math.Pi / rayCount
 		in, out := r+rayInner*scale, r+(rayInner+rayLength)*scale
-		c.line(cx+in*math.Cos(a), cy+in*math.Sin(a), cx+out*math.Cos(a), cy+out*math.Sin(a), rayWidth*scale, theme.Sun)
+		c.Line(cx+in*math.Cos(a), cy+in*math.Sin(a), cx+out*math.Cos(a), cy+out*math.Sin(a), rayWidth*scale, theme.Sun)
 	}
 }
 
 // cloud draws an outlined grey cloud: a black silhouette, then a smaller
 // grey one on top.
-func (c canvas) cloud(cx, cy, s float64) {
+func (c frame) cloud(cx, cy, s float64) {
 	for pass, col := range []color.Color{theme.Black, theme.Cloud} {
 		grow := cloudEdge * s * float64(1-pass)
 		for _, h := range cloudHumps {
-			c.disc(cx+h[0]*s, cy+h[1]*s, h[2]*s+grow, col)
+			c.Disc(cx+h[0]*s, cy+h[1]*s, h[2]*s+grow, col)
 		}
 		b := cloudBase
-		c.polygon([][2]float64{
+		c.Polygon([][2]float64{
 			{cx + b[0]*s, cy + b[1]*s}, {cx + b[2]*s, cy + b[1]*s},
 			{cx + b[2]*s, cy + b[3]*s + grow}, {cx + b[0]*s, cy + b[3]*s + grow},
 		}, col)
@@ -136,15 +138,15 @@ func (c canvas) cloud(cx, cy, s float64) {
 }
 
 // outline strokes a closed polygon.
-func (c canvas) outline(pts [][2]float64, width float64, col color.Color) {
+func (c frame) outline(pts [][2]float64, width float64, col color.Color) {
 	for i := range pts {
 		next := pts[(i+1)%len(pts)]
-		c.line(pts[i][0], pts[i][1], next[0], next[1], width, col)
+		c.Line(pts[i][0], pts[i][1], next[0], next[1], width, col)
 	}
 }
 
 // moon draws the phase pixel by pixel: lit part white, dark part black.
-func (c canvas) moon(cx, cy, r, fraction, edge float64) {
+func (c frame) moon(cx, cy, r, fraction, edge float64) {
 	lit, waxing := domain.MoonLit(fraction)
 	k := 1 - 2*lit
 	box := image.Rect(int(cx-r), int(cy-r), int(cx+r)+1, int(cy+r)+1)
@@ -164,10 +166,10 @@ func (c canvas) moon(cx, cy, r, fraction, edge float64) {
 			if on {
 				col = theme.White
 			}
-			c.img.SetRGBA(x, y, col)
+			c.Img.SetRGBA(x, y, col)
 		}
 	}
-	c.ring(cx, cy, r, edge, theme.Black)
+	c.Ring(cx, cy, r, edge, theme.Black)
 }
 
 // rotate turns a shape about the origin by a compass bearing (0 is up,
@@ -189,19 +191,19 @@ var (
 	dropletRound = [3]float64{0, 14, 22}
 )
 
-func (c canvas) windArrow(bearing, cx, cy float64, col color.Color) {
+func (c frame) windArrow(bearing, cx, cy float64, col color.Color) {
 	pts := rotate(arrowShape, bearing, cx, cy)
-	c.polygon(pts, col)
+	c.Polygon(pts, col)
 	c.outline(pts, arrowEdge, theme.Black)
 }
 
-func (c canvas) droplet(cx, cy float64) {
+func (c frame) droplet(cx, cy float64) {
 	pts := make([][2]float64, len(dropletShape))
 	for i, p := range dropletShape {
 		pts[i] = [2]float64{cx + p[0], cy + p[1]}
 	}
-	c.polygon(pts, theme.Water)
-	c.disc(cx+dropletRound[0], cy+dropletRound[1], dropletRound[2], theme.Water)
+	c.Polygon(pts, theme.Water)
+	c.Disc(cx+dropletRound[0], cy+dropletRound[1], dropletRound[2], theme.Water)
 }
 
 // bezier samples a quadratic curve.
@@ -232,11 +234,11 @@ const (
 	curveSteps = 12
 )
 
-func (c canvas) airFace(b domain.AirBand, cx, cy float64) {
-	c.disc(cx, cy, faceRadius, theme.AirBand(b))
-	c.ring(cx, cy, faceRadius, faceEdge, theme.Black)
-	c.disc(cx-eyeX, cy+eyeY, eyeRadius, theme.Black)
-	c.disc(cx+eyeX, cy+eyeY, eyeRadius, theme.Black)
+func (c frame) airFace(b domain.AirBand, cx, cy float64) {
+	c.Disc(cx, cy, faceRadius, theme.AirBand(b))
+	c.Ring(cx, cy, faceRadius, faceEdge, theme.Black)
+	c.Disc(cx-eyeX, cy+eyeY, eyeRadius, theme.Black)
+	c.Disc(cx+eyeX, cy+eyeY, eyeRadius, theme.Black)
 	bend := mouthBend
 	switch {
 	case b == domain.AirModerate:
@@ -245,5 +247,5 @@ func (c canvas) airFace(b domain.AirBand, cx, cy float64) {
 		bend = -mouthBend
 	}
 	mouth := bezier([2]float64{cx - mouthHalf, cy + mouthY}, [2]float64{cx, cy + mouthY + bend}, [2]float64{cx + mouthHalf, cy + mouthY}, curveSteps)
-	c.polyline(mouth, mouthWidth, func(int) color.Color { return theme.Black })
+	c.Polyline(mouth, mouthWidth, func(int) color.Color { return theme.Black })
 }

@@ -17,6 +17,14 @@ time, so that first run needs the network.
 
 ## Getting the source
 
+The dashboard builds against the shared module, `remarkablepro-common`, which
+`go.mod` reaches through a `replace` directive pointing at
+`../reMarkablePro-common`. Clone both into the same folder:
+
+```powershell
+git clone https://github.com/oernster/reMarkablePro-common.git
+```
+
 ```powershell
 git clone https://github.com/oernster/reMarkablePro-dashboard.git
 ```
@@ -200,11 +208,13 @@ ssh root@<tablet address> "rm -r /home/root/.config/remarkablepro-display /home/
 The launcher icon is drawn by `cmd/genicon` at build time from the same code
 as the dashboard's partly-cloudy icon, 512 by 512 with a transparent ground
 (the size AppLoad's own apps use). DejaVu Sans 2.37 regular and bold are
-embedded from `internal/ui/paint/fonts`, with their licence beside them.
+embedded from the shared module's `ui/canvas/fonts`, with their licence
+beside them.
 
 ## The news feed catalogue
 
-The built-in feeds live in `internal/infrastructure/feeds/catalogue.go`. A
+The built-in feeds live in the shared module, in
+`infrastructure/feeds/catalogue.go`, so the newspaper app lists the same. A
 feed goes in only after it has been measured with the app's own feed parser
 and article reader: its headlines must come with links and the text of its
 first story must be found (FR-042). The catalogue test holds the rest: every

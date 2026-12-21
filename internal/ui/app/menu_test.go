@@ -9,6 +9,11 @@ import (
 
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
+
+	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/surface"
+
+	"remarkablepro-common/ui/screens"
 )
 
 // openMenu taps the menu button and waits for the menu screen.
@@ -27,7 +32,7 @@ func TestMenuClosesTheDashboard(t *testing.T) {
 	r.screen.taps <- image.Pt(0, 0) // not the menu button: ignored
 	openMenu(t, r)
 	r.screen.taps <- image.Pt(0, 0) // not a menu button: ignored
-	r.screen.taps <- centre(geo.MenuClose)
+	r.screen.taps <- centre(geo.Menu[layout.MenuClose])
 	<-r.done
 	text := r.log.text()
 	if !strings.Contains(text, "closed from the menu") || !strings.Contains(text, "battery: down") {
@@ -41,14 +46,14 @@ func TestMenuClosesTheDashboard(t *testing.T) {
 func TestPortraitTapsAreReadAgainstThePortraitGeometry(t *testing.T) {
 	t.Parallel()
 	g := layout.Portrait
-	hs := make([]domain.Headline, domain.MaxHeadlines)
+	hs := make([]news.Headline, domain.MaxHeadlines)
 	for i := range hs {
-		hs[i] = domain.Headline{Title: string(rune('a' + i)), Published: now.Add(-time.Duration(i) * time.Minute)}
+		hs[i] = news.Headline{Title: string(rune('a' + i)), Published: now.Add(-time.Duration(i) * time.Minute)}
 	}
 	snap := snapshots{snap: domain.Snapshot{News: domain.Fresh(hs, now)}}
 	st := &settingsStore{s: validSettings()}
 	r := start(t, st, fakePainter{}, battery{}, snap, nil, inPortrait, func(d *Deps) { d.Articles = articles{} })
-	if got := r.screen.wait(t); got.layout != domain.LayoutPortrait {
+	if got := r.screen.wait(t); got.layout != surface.Portrait {
 		t.Fatalf("held portrait, the dashboard was drawn %s", got.layout)
 	}
 	last := g.HeadlineBlocks(g.NewsPanel(false), len(hs))
@@ -72,13 +77,13 @@ func TestMenuBackAndTimeoutLeaveTheScreenAsItWas(t *testing.T) {
 	r.screen.wait(t)
 	<-r.waits // the first refresh's wait
 	openMenu(t, r)
-	r.screen.taps <- centre(geo.MenuBack)
+	r.screen.taps <- centre(geo.Menu[layout.MenuBack])
 	if got := r.screen.wait(t); got.kind == menuFrame || got.layout != geo.Layout {
 		t.Errorf("after Back: %q in %s", got.kind, got.layout)
 	}
 	openMenu(t, r)
-	if d := <-r.waits; d != MenuTimeout {
-		t.Errorf("menu waits %v, want %v", d, MenuTimeout)
+	if d := <-r.waits; d != screens.MenuTimeout {
+		t.Errorf("menu waits %v, want %v", d, screens.MenuTimeout)
 	}
 	r.ticks <- now // the minute passes with no choice
 	if got := r.screen.wait(t); got.kind == menuFrame || got.layout != geo.Layout {
@@ -102,12 +107,12 @@ func TestFaultScreenMenuGoesBackAndCloses(t *testing.T) {
 	}
 	r.screen.taps <- image.Pt(0, 0)
 	openMenu(t, r)
-	r.screen.taps <- centre(geo.MenuBack)
+	r.screen.taps <- centre(geo.Menu[layout.MenuBack])
 	if got := r.screen.wait(t); !strings.HasPrefix(got.kind, "fault:") {
 		t.Errorf("after Back on a fault screen: %q", got.kind)
 	}
 	openMenu(t, r)
-	r.screen.taps <- centre(geo.MenuClose)
+	r.screen.taps <- centre(geo.Menu[layout.MenuClose])
 	<-r.done
 }
 

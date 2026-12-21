@@ -14,13 +14,14 @@ import (
 	"syscall"
 	"time"
 
+	"remarkablepro-common/infrastructure/article"
+	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/qtfb"
+	"remarkablepro-common/infrastructure/runtime"
 	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/infrastructure/article"
-	"remarkablepro-display/internal/infrastructure/feeds"
 	"remarkablepro-display/internal/infrastructure/filestore"
+	"remarkablepro-display/internal/infrastructure/metoffice"
 	"remarkablepro-display/internal/infrastructure/openmeteo"
-	"remarkablepro-display/internal/infrastructure/qtfb"
-	"remarkablepro-display/internal/infrastructure/runtime"
 	"remarkablepro-display/internal/infrastructure/sysfs"
 	"remarkablepro-display/internal/ui/app"
 	"remarkablepro-display/internal/ui/layout"
@@ -96,7 +97,7 @@ func run() int {
 	refresher := application.NewRefresher(application.Sources{
 		Weather:  weather,
 		Air:      weather,
-		Warnings: feeds.NewMetOffice(httpClient, feeds.MetOfficeRegional),
+		Warnings: metoffice.New(httpClient, metoffice.Regional),
 		News:     feeds.NewNews(httpClient),
 	}, snapshots, clock, log)
 

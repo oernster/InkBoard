@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
 )
 
 var refreshAt = time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
@@ -18,16 +20,16 @@ func testSettings() domain.Settings {
 		Latitude: 51.5, Longitude: -0.1, PlaceName: "Sample Town", Zone: time.UTC,
 		WarningRegion: "se", HeadlineCount: 2, RefreshInterval: 15 * time.Minute,
 		LowBatteryPercent: 20,
-		Feed:              domain.Feed{Name: "Sample News", URL: "https://example.com/news.xml"},
+		Feed:              news.Feed{Name: "Sample News", URL: "https://example.com/news.xml"},
 	}
 }
 
 // otherFeed is a feed to choose in place of testSettings' own.
-var otherFeed = domain.Feed{Name: "Other News", URL: "https://example.org/rss"}
+var otherFeed = news.Feed{Name: "Other News", URL: "https://example.org/rss"}
 
 func TestChooseFeedSavesItAndDropsTheOldHeadlines(t *testing.T) {
 	t.Parallel()
-	snap := domain.Snapshot{News: domain.Fresh([]domain.Headline{{Title: "old"}}, refreshAt)}
+	snap := domain.Snapshot{News: domain.Fresh([]news.Headline{{Title: "old"}}, refreshAt)}
 	store := &fakeSettingsStore{}
 	s, got, err := ChooseFeed(store, testSettings(), snap, otherFeed)
 	if err != nil || s.Feed != otherFeed || store.feed != otherFeed {
@@ -46,7 +48,7 @@ func TestChooseFeedSavesItAndDropsTheOldHeadlines(t *testing.T) {
 func TestRefreshStoresEverySuccess(t *testing.T) {
 	t.Parallel()
 	warnings := &fakeWarnings{ws: []domain.Warning{{Level: domain.WarningYellow, Title: "ice"}}, mu: &sync.Mutex{}}
-	news := fakeNews{hs: []domain.Headline{
+	news := fakeNews{hs: []news.Headline{
 		{Title: "a", Published: refreshAt}, {Title: "b", Published: refreshAt.Add(time.Hour)}, {Title: "c", Published: refreshAt.Add(time.Minute)},
 	}}
 	store := &fakeStore{}
@@ -85,7 +87,7 @@ func TestRefreshKeepsPreviousPanelWhenASourceFails(t *testing.T) {
 		Weather:  domain.Fresh(domain.Weather{Current: domain.Current{TemperatureC: 3}}, earlier),
 		Air:      domain.Fresh(domain.AirQuality{EAQI: 50}, earlier),
 		Warnings: domain.Fresh([]domain.Warning{}, earlier),
-		News:     domain.Fresh([]domain.Headline{{Title: "old"}}, earlier),
+		News:     domain.Fresh([]news.Headline{{Title: "old"}}, earlier),
 	}
 	log := &recordingLog{}
 	r := NewRefresher(Sources{
@@ -129,9 +131,9 @@ func TestRefreshSurvivesAPanickingSourceAndASaveFailure(t *testing.T) {
 
 func TestRefreshKeepsTheMostAnyLayoutShows(t *testing.T) {
 	t.Parallel()
-	var hs []domain.Headline
+	var hs []news.Headline
 	for i := range domain.MaxHeadlines + 2 {
-		hs = append(hs, domain.Headline{Title: "h", Published: refreshAt.Add(time.Duration(i) * time.Minute)})
+		hs = append(hs, news.Headline{Title: "h", Published: refreshAt.Add(time.Duration(i) * time.Minute)})
 	}
 	r := NewRefresher(Sources{
 		Weather: fakeWeather{}, Air: fakeAir{}, News: fakeNews{hs: hs},

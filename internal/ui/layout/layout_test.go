@@ -39,33 +39,6 @@ func TestPanelsFitTheFrameWithoutOverlapping(t *testing.T) {
 	}
 }
 
-func TestMenuAndStoryButtonsFitWithoutOverlapping(t *testing.T) {
-	t.Parallel()
-	for name, g := range layouts {
-		apart(t, name, g, map[string]image.Rectangle{
-			"feeds": g.MenuFeeds, "close": g.MenuClose, "back": g.MenuBack,
-		})
-		apart(t, name, g, map[string]image.Rectangle{
-			"body": g.StoryBody, "back": g.StoryBack, "previous": g.StoryPrev, "next": g.StoryNext, "count": g.StoryPageCount,
-		})
-	}
-}
-
-func TestChoiceButtonsFitWithoutOverlapping(t *testing.T) {
-	t.Parallel()
-	for name, g := range layouts {
-		bs := g.ChoiceButtons(ChoiceSlots + 1)
-		if len(bs) != ChoiceSlots+1 {
-			t.Fatalf("%s: %d buttons for more than a screen holds, want %d", name, len(bs), ChoiceSlots+1)
-		}
-		rs := map[string]image.Rectangle{}
-		for i, b := range bs {
-			rs[string(rune('a'+i))] = b
-		}
-		apart(t, name, g, rs)
-	}
-}
-
 // TestPortraitFillsItsHeadlinePanel is FR-045's acceptance: eight headlines
 // with no warning shown, six with one, each block tall enough for its title
 // and two lines of description.
@@ -110,17 +83,5 @@ func TestLandscapeShowsEveryHeadlineAskedFor(t *testing.T) {
 	}
 	if Portrait.HeadlineBlocks(image.Rect(0, 0, g.Width, 2*Pad), 1) != nil {
 		t.Error("a panel too short for one headline must give no blocks")
-	}
-}
-
-// The tablet turns one fixed surface; each layout is that surface one way
-// round, which is what lets a turn swap between them.
-func TestTheLayoutsAreOneSurfaceTurned(t *testing.T) {
-	t.Parallel()
-	if Portrait.Layout != domain.LayoutPortrait || Landscape.Layout != domain.LayoutLandscape {
-		t.Error("each geometry must name its own layout")
-	}
-	if Portrait.Width != Landscape.Height || Portrait.Height != Landscape.Width {
-		t.Error("portrait must be landscape's surface turned a quarter")
 	}
 }

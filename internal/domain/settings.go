@@ -7,26 +7,21 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/surface"
 )
 
 // ErrInvalidSetting wraps every settings validation failure; the message
 // names the field so the owner can correct it (FR-028).
 var ErrInvalidSetting = errors.New("invalid setting")
 
-// Layout is the shape the dashboard is drawn in. It follows the way the
-// tablet is held (FR-043); nothing chooses or stores it.
-type Layout string
-
-const (
-	LayoutLandscape Layout = "landscape"
-	LayoutPortrait  Layout = "portrait"
-)
-
 // HeadlineLimit is how many headlines the dashboard shows at most in layout
-// l: the owner's count in landscape; in portrait as many as fit (FR-045),
-// which never exceeds MaxHeadlines, the most a refresh keeps.
-func (s Settings) HeadlineLimit(l Layout) int {
-	if l == LayoutPortrait {
+// l, which follows the way the tablet is held (FR-043): the owner's count in
+// landscape; in portrait as many as fit (FR-045), which never exceeds
+// MaxHeadlines, the most a refresh keeps.
+func (s Settings) HeadlineLimit(l surface.Layout) int {
+	if l == surface.Portrait {
 		return MaxHeadlines
 	}
 	return s.HeadlineCount
@@ -57,12 +52,12 @@ type Settings struct {
 	LowBatteryPercent int
 	// Feed is the news feed in use (FR-039); Feeds is the owner's own list,
 	// which may be empty (FR-040).
-	Feed  Feed
-	Feeds []Feed
+	Feed  news.Feed
+	Feeds []news.Feed
 }
 
 // WithFeed returns a copy using another feed.
-func (s Settings) WithFeed(f Feed) Settings {
+func (s Settings) WithFeed(f news.Feed) Settings {
 	s.Feed = f
 	return s
 }
@@ -92,7 +87,7 @@ func (s Settings) Validate() error {
 	if err := s.Feed.Check(); err != nil {
 		return invalid("feed", "%v", err)
 	}
-	if err := CheckFeeds(s.Feeds, 0); err != nil {
+	if err := news.CheckFeeds(s.Feeds, 0); err != nil {
 		return invalid("feeds", "%v", err)
 	}
 	return nil

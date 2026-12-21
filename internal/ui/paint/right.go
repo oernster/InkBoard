@@ -9,6 +9,10 @@ import (
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
 	"remarkablepro-display/internal/ui/theme"
+
+	"remarkablepro-common/domain/text"
+
+	"remarkablepro-common/ui/canvas"
 )
 
 // Offsets inside the other panels, from each panel's top-left corner on
@@ -44,42 +48,42 @@ const (
 	batteryBoltX = 0.5
 )
 
-func (c canvas) air(v application.DashboardView) {
+func (c frame) air(v application.DashboardView) {
 	r, at := c.p.g.Air, c.p.g.AirSpots
-	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Air.Stale))
+	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Air.Stale))
 	a := v.Air
 	if !a.HasData {
 		c.message(r, noAir)
 		return
 	}
 	c.airFace(a.Band, float64(r.Min.X+at.Face.X), float64(r.Min.Y+at.Face.Y))
-	c.text(a.Band.String(), r.Min.X+at.Face.X, r.Min.Y+at.BandY, layout.AirBandPx, false, theme.Black, Middle)
+	c.Text(a.Band.String(), r.Min.X+at.Face.X, r.Min.Y+at.BandY, layout.AirBandPx, false, theme.Black, canvas.Middle)
 	values := [4]string{a.PM25, a.PM10, a.NO2, a.SO2}
 	for i, value := range values {
 		x := r.Min.X + at.Cols[i%len(at.Cols)]
 		y := r.Min.Y + at.Rows[i/len(at.Cols)]
-		c.text(value, x, y, layout.AirValuePx, false, theme.Black, Middle)
-		c.text(airLabels[i], x, y+airLabelDrop, layout.AirLabelPx, false, theme.Black, Middle)
+		c.Text(value, x, y, layout.AirValuePx, false, theme.Black, canvas.Middle)
+		c.Text(airLabels[i], x, y+airLabelDrop, layout.AirLabelPx, false, theme.Black, canvas.Middle)
 	}
 }
 
-func (c canvas) warning(w domain.Warning, stale bool) {
+func (c frame) warning(w domain.Warning, stale bool) {
 	r := c.p.g.Warning
-	c.panel(r, layout.Radius, layout.Border, theme.Warning(w.Level), edge(stale))
+	c.Panel(r, layout.Radius, layout.Border, theme.Warning(w.Level), edge(stale))
 	x, y := float64(r.Min.X), float64(r.Min.Y)
 	c.outline([][2]float64{
 		{x + triLeft, y + triBottom}, {x + triLeft + triWidth/2, y + triTop}, {x + triLeft + triWidth, y + triBottom},
 	}, triEdge, theme.Black)
-	c.text(bang, r.Min.X+triLeft+triWidth/2, r.Min.Y+bangY, layout.BadgePx, true, theme.Black, Middle)
+	c.Text(bang, r.Min.X+triLeft+triWidth/2, r.Min.Y+bangY, layout.BadgePx, true, theme.Black, canvas.Middle)
 	width := r.Max.X - layout.Pad - (r.Min.X + warnTextX)
-	title := domain.FitWords(w.Title, c.fits(width, layout.WarningPx, false))
-	c.text(title, r.Min.X+warnTextX, r.Min.Y+warnTextY, layout.WarningPx, false, theme.Black, Start)
+	title := text.FitWords(w.Title, c.Fits(width, layout.WarningPx, false))
+	c.Text(title, r.Min.X+warnTextX, r.Min.Y+warnTextY, layout.WarningPx, false, theme.Black, canvas.Start)
 }
 
-func (c canvas) news(v application.DashboardView) {
+func (c frame) news(v application.DashboardView) {
 	g := c.p.g
 	r := g.NewsPanel(len(v.Warnings) > 0)
-	c.panel(r, layout.Radius, layout.Border, nil, edge(v.News.Stale))
+	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.News.Stale))
 	hs := v.News.Headlines
 	if !v.News.HasData || len(hs) == 0 {
 		c.message(r, noNews)
@@ -92,12 +96,12 @@ func (c canvas) news(v application.DashboardView) {
 	lines := min(layout.HeadlineDescLines, (blocks[0].Dy()-layout.HeadlinePx-layout.HeadlineDescGap)/layout.SummaryLineH)
 	for i, b := range blocks {
 		h, top, x := hs[i], b.Min.Y, b.Min.X
-		title := domain.FitWords(h.Title, c.fits(width, layout.HeadlinePx, true))
-		c.text(title, x, top+layout.HeadlinePx, layout.HeadlinePx, true, theme.Black, Start)
-		desc := domain.WrapWords(h.Description, c.fits(width, layout.SummaryPx, false), lines)
+		title := text.FitWords(h.Title, c.Fits(width, layout.HeadlinePx, true))
+		c.Text(title, x, top+layout.HeadlinePx, layout.HeadlinePx, true, theme.Black, canvas.Start)
+		desc := text.WrapWords(h.Description, c.Fits(width, layout.SummaryPx, false), lines)
 		for j, line := range desc {
 			y := top + layout.HeadlinePx + layout.HeadlineDescGap + layout.SummaryPx + j*layout.SummaryLineH
-			c.text(line, x, y, layout.SummaryPx, false, theme.Black, Start)
+			c.Text(line, x, y, layout.SummaryPx, false, theme.Black, canvas.Start)
 		}
 	}
 	// A rule down the middle of each gap between columns.
@@ -105,42 +109,42 @@ func (c canvas) news(v application.DashboardView) {
 	for _, b := range blocks {
 		if b.Min.X > inner.Min.X && b.Min.Y == inner.Min.Y {
 			x := b.Min.X - layout.HeadlineColumnGap/2
-			c.fill(image.Rect(x-columnRule/2, inner.Min.Y, x+columnRule/2, inner.Max.Y), theme.Black)
+			c.Fill(image.Rect(x-columnRule/2, inner.Min.Y, x+columnRule/2, inner.Max.Y), theme.Black)
 		}
 	}
 }
 
-func (c canvas) footer(v application.DashboardView) {
+func (c frame) footer(v application.DashboardView) {
 	r := c.p.g.Footer
-	c.panel(r, layout.Radius, layout.Border, nil, theme.Black)
+	c.Panel(r, layout.Radius, layout.Border, nil, theme.Black)
 	updated := color.Color(theme.Black)
 	if v.Stale {
 		updated = theme.Stale
 	}
 	y := r.Min.Y + footerTextY
-	c.text(v.Updated, r.Min.X+layout.Pad, y, layout.UpdatedPx, false, updated, Start)
-	c.text(v.Battery.Text, c.batteryTextEnd(), y, layout.UpdatedPx, false, theme.Black, End)
+	c.Text(v.Updated, r.Min.X+layout.Pad, y, layout.UpdatedPx, false, updated, canvas.Start)
+	c.Text(v.Battery.Text, c.batteryTextEnd(), y, layout.UpdatedPx, false, theme.Black, canvas.End)
 	c.battery(v.Battery, c.batteryBox(v.Battery.Text))
-	c.text(v.Credits, r.Min.X+layout.Pad, r.Max.Y-creditsUp, layout.CreditsPx, false, theme.Black, Start)
+	c.Text(v.Credits, r.Min.X+layout.Pad, r.Max.Y-creditsUp, layout.CreditsPx, false, theme.Black, canvas.Start)
 	c.menuButton()
 }
 
 // batteryTextEnd is where the battery percentage ends, just left of the menu
 // button.
-func (c canvas) batteryTextEnd() int { return c.p.g.MenuControl.Min.X - batteryGap }
+func (c frame) batteryTextEnd() int { return c.p.g.MenuControl.Min.X - batteryGap }
 
 // batteryBox is the battery body's rectangle for a given percentage text:
 // the drawing sits left of the text, its nub between them.
-func (c canvas) batteryBox(text string) image.Rectangle {
-	textStart := c.batteryTextEnd() - c.textWidth(text, layout.UpdatedPx, false)
+func (c frame) batteryBox(text string) image.Rectangle {
+	textStart := c.batteryTextEnd() - c.TextWidth(text, layout.UpdatedPx, false)
 	top := c.p.g.Footer.Min.Y + batteryTop
 	return image.Rect(textStart-batteryGap-nubW-batteryW, top, textStart-batteryGap-nubW, top+batteryH)
 }
 
-func (c canvas) battery(b application.BatteryView, body image.Rectangle) {
-	c.panel(body, batteryInset, batteryEdge, nil, theme.Black)
+func (c frame) battery(b application.BatteryView, body image.Rectangle) {
+	c.Panel(body, batteryInset, batteryEdge, nil, theme.Black)
 	mid := body.Min.Y + body.Dy()/2
-	c.fill(image.Rect(body.Max.X, mid-nubH/2, body.Max.X+nubW, mid+nubH/2), theme.Black)
+	c.Fill(image.Rect(body.Max.X, mid-nubH/2, body.Max.X+nubW, mid+nubH/2), theme.Black)
 	if !b.Known {
 		return
 	}
@@ -150,19 +154,12 @@ func (c canvas) battery(b application.BatteryView, body image.Rectangle) {
 		col = theme.BatteryLow
 	}
 	inner.Max.X = inner.Min.X + int(math.Round(float64(inner.Dx())*b.Fraction))
-	c.fill(inner, col)
+	c.Fill(inner, col)
 	if b.Charging {
 		cx, cy := float64(body.Min.X)+float64(body.Dx())*batteryBoltX, float64(mid)
 		h := float64(body.Dy()) / 2
-		c.polygon([][2]float64{{cx + h/3, cy - h}, {cx - h/2, cy + h/6}, {cx, cy + h/6}, {cx - h/3, cy + h}, {cx + h/2, cy - h/6}, {cx, cy - h/6}}, theme.Black)
+		c.Polygon([][2]float64{{cx + h/3, cy - h}, {cx - h/2, cy + h/6}, {cx, cy + h/6}, {cx - h/3, cy + h}, {cx + h/2, cy - h/6}, {cx, cy - h/6}}, theme.Black)
 	}
-}
-
-// newFrame starts a white frame the size of the painter's layout.
-func (p *Painter) newFrame() canvas {
-	c := canvas{img: image.NewRGBA(image.Rect(0, 0, p.g.Width, p.g.Height)), p: p}
-	c.fill(c.img.Bounds(), theme.White)
-	return c
 }
 
 // Dashboard draws the whole screen.
@@ -178,7 +175,7 @@ func (p *Painter) Dashboard(v application.DashboardView) *image.RGBA {
 	}
 	c.news(v)
 	c.footer(v)
-	return c.img
+	return c.Img
 }
 
 // Fault draws a screen that states a problem in words, so a failure is never
@@ -187,20 +184,20 @@ func (p *Painter) Dashboard(v application.DashboardView) *image.RGBA {
 func (p *Painter) Fault(title, detail string) *image.RGBA {
 	c := p.newFrame()
 	mid := p.g.Width / 2
-	c.text(title, mid, faultTitleY, layout.FaultTitlePx, true, theme.Black, Middle)
+	c.Text(title, mid, faultTitleY, layout.FaultTitlePx, true, theme.Black, canvas.Middle)
 	width := p.g.Width - 2*faultMargin
 	lineH := int(math.Ceil(layout.FaultTextPx * layout.LineSpacing))
-	lines := domain.WrapWords(detail, c.fits(width, layout.FaultTextPx, false), faultMaxLines)
+	lines := text.WrapWords(detail, c.Fits(width, layout.FaultTextPx, false), faultMaxLines)
 	lines = append(append(lines, ""), c.fitAdvice(width)...)
 	for i, line := range lines {
-		c.text(line, mid, faultTextY+i*lineH, layout.FaultTextPx, false, theme.Black, Middle)
+		c.Text(line, mid, faultTextY+i*lineH, layout.FaultTextPx, false, theme.Black, canvas.Middle)
 	}
 	c.menuButton()
-	return c.img
+	return c.Img
 }
 
 // fitAdvice is the fault screen's advice, wrapped to width: one line in
 // landscape, two in portrait's narrower frame.
-func (c canvas) fitAdvice(width int) []string {
-	return domain.WrapWords(faultAdvice, c.fits(width, layout.FaultTextPx, false), faultAdviceLines)
+func (c frame) fitAdvice(width int) []string {
+	return text.WrapWords(faultAdvice, c.Fits(width, layout.FaultTextPx, false), faultAdviceLines)
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +11,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/testkit"
 )
 
 func settings(t *testing.T) domain.Settings {
@@ -21,19 +22,6 @@ func settings(t *testing.T) domain.Settings {
 		t.Fatalf("zone: %v", err)
 	}
 	return domain.Settings{Latitude: 51.5074, Longitude: -0.1278, Zone: zone}
-}
-
-// serve answers every request with a recorded file and remembers the query.
-func serve(t *testing.T, status int, body string) (*httptest.Server, *string) {
-	t.Helper()
-	var query string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		query = r.URL.RawQuery
-		w.WriteHeader(status)
-		_, _ = w.Write([]byte(body))
-	}))
-	t.Cleanup(srv.Close)
-	return srv, &query
 }
 
 func fixture(t *testing.T, name string) string {
@@ -47,14 +35,14 @@ func fixture(t *testing.T, name string) string {
 
 func TestWeatherParsesARecordedResponse(t *testing.T) {
 	t.Parallel()
-	srv, query := serve(t, http.StatusOK, fixture(t, "forecast.json"))
+	srv, asked := testkit.Serve(t, http.StatusOK, fixture(t, "forecast.json"))
 	w, err := New(srv.Client(), srv.URL, srv.URL).Weather(context.Background(), settings(t))
 	if err != nil {
 		t.Fatalf("Weather: %v", err)
 	}
 	for _, want := range []string{"timeformat=unixtime", "wind_speed_unit=kmh", "timezone=Europe%2FLondon", "moon_phase", "latitude=51.5074"} {
-		if !strings.Contains(*query, want) {
-			t.Errorf("query %q lacks %q", *query, want)
+		if !strings.Contains(asked.RawQuery, want) {
+			t.Errorf("query %q lacks %q", asked.RawQuery, want)
 		}
 	}
 	// Values read from the recorded file (2026-12-21, central London).
@@ -78,7 +66,7 @@ func TestWeatherParsesARecordedResponse(t *testing.T) {
 func TestWeatherRejectsMismatchedArrays(t *testing.T) {
 	t.Parallel()
 	body := `{"current":{"time":1},"hourly":{"time":[1,2],"temperature_2m":[1],"precipitation_probability":[1,2]},"daily":{}}`
-	srv, _ := serve(t, http.StatusOK, body)
+	srv, _ := testkit.Serve(t, http.StatusOK, body)
 	_, err := New(srv.Client(), srv.URL, srv.URL).Weather(context.Background(), settings(t))
 	if !errors.Is(err, ErrMalformed) {
 		t.Errorf("err = %v, want ErrMalformed", err)
@@ -89,7 +77,7 @@ func TestWeatherToleratesNullRainAndUV(t *testing.T) {
 	t.Parallel()
 	body := `{"current":{"time":1},"hourly":{"time":[1],"temperature_2m":[5],"precipitation_probability":[null]},
 	"daily":{"time":[1],"weather_code":[0],"temperature_2m_max":[1],"temperature_2m_min":[0],"sunrise":[1],"sunset":[2],"uv_index_max":[null],"moon_phase":[0.1]}}`
-	srv, _ := serve(t, http.StatusOK, body)
+	srv, _ := testkit.Serve(t, http.StatusOK, body)
 	w, err := New(srv.Client(), srv.URL, srv.URL).Weather(context.Background(), settings(t))
 	if err != nil || w.Hours[0].RainChancePercent != 0 || w.Days[0].UVMax != 0 {
 		t.Errorf("w %+v err %v", w, err)
@@ -98,13 +86,13 @@ func TestWeatherToleratesNullRainAndUV(t *testing.T) {
 
 func TestAirParsesARecordedResponse(t *testing.T) {
 	t.Parallel()
-	srv, query := serve(t, http.StatusOK, fixture(t, "air.json"))
+	srv, asked := testkit.Serve(t, http.StatusOK, fixture(t, "air.json"))
 	a, err := New(srv.Client(), srv.URL, srv.URL).Air(context.Background(), settings(t))
 	if err != nil {
 		t.Fatalf("Air: %v", err)
 	}
-	if !strings.Contains(*query, "european_aqi") {
-		t.Errorf("query %q", *query)
+	if !strings.Contains(asked.RawQuery, "european_aqi") {
+		t.Errorf("query %q", asked.RawQuery)
 	}
 	if a.EAQI != 24 || a.PM25 != 3.9 || a.PM10 != 5.2 || a.NitrogenDioxide != 12.7 || a.SulphurDioxide != 1.3 {
 		t.Errorf("air %+v", a)
@@ -113,7 +101,7 @@ func TestAirParsesARecordedResponse(t *testing.T) {
 
 func TestAirWithoutCurrentIsMalformed(t *testing.T) {
 	t.Parallel()
-	srv, _ := serve(t, http.StatusOK, `{}`)
+	srv, _ := testkit.Serve(t, http.StatusOK, `{}`)
 	if _, err := New(srv.Client(), srv.URL, srv.URL).Air(context.Background(), settings(t)); !errors.Is(err, ErrMalformed) {
 		t.Errorf("err = %v", err)
 	}
@@ -121,7 +109,7 @@ func TestAirWithoutCurrentIsMalformed(t *testing.T) {
 
 func TestFailuresAreReportedNotPanicked(t *testing.T) {
 	t.Parallel()
-	srv, _ := serve(t, http.StatusBadRequest, `{"error":true}`)
+	srv, _ := testkit.Serve(t, http.StatusBadRequest, `{"error":true}`)
 	c := New(srv.Client(), srv.URL, srv.URL)
 	if _, err := c.Weather(context.Background(), settings(t)); err == nil || !strings.Contains(err.Error(), "400") {
 		t.Errorf("status error = %v", err)
@@ -129,7 +117,7 @@ func TestFailuresAreReportedNotPanicked(t *testing.T) {
 	if _, err := c.Air(context.Background(), settings(t)); err == nil {
 		t.Error("air status error not reported")
 	}
-	bad, _ := serve(t, http.StatusOK, `not json`)
+	bad, _ := testkit.Serve(t, http.StatusOK, `not json`)
 	if _, err := New(bad.Client(), bad.URL, bad.URL).Weather(context.Background(), settings(t)); !errors.Is(err, ErrMalformed) {
 		t.Errorf("bad json err = %v", err)
 	}

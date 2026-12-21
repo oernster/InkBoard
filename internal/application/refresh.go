@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"remarkablepro-display/internal/domain"
+
+	"remarkablepro-common/domain/news"
 )
 
 // SourceTimeout bounds each source's fetch (NFR-NET-002).
@@ -73,7 +75,7 @@ func (r Refresher) Refresh(ctx context.Context, s domain.Settings, prev domain.S
 		return r.keep(err, &mu, func(at time.Time) {
 			// The most any layout shows is kept; the view trims it to the
 			// layout's own limit (FR-045).
-			next.News = domain.Fresh(domain.NewestFirst(hs, domain.MaxHeadlines), at)
+			next.News = domain.Fresh(news.NewestFirst(hs, domain.MaxHeadlines), at)
 		})
 	})
 	wg.Wait()
@@ -99,9 +101,9 @@ func (r Refresher) keep(err error, mu *sync.Mutex, store func(time.Time)) error 
 // headlines are dropped from the snapshot so they are never shown under the
 // new feed's name; the caller refreshes at once. On a failed save the choice
 // still applies for this run and the error is returned.
-func ChooseFeed(store SettingsStore, s domain.Settings, snap domain.Snapshot, f domain.Feed) (domain.Settings, domain.Snapshot, error) {
+func ChooseFeed(store SettingsStore, s domain.Settings, snap domain.Snapshot, f news.Feed) (domain.Settings, domain.Snapshot, error) {
 	chosen := s.WithFeed(f)
-	snap.News = domain.Panel[[]domain.Headline]{}
+	snap.News = domain.Panel[[]news.Headline]{}
 	if err := store.SaveFeed(f); err != nil {
 		return chosen, snap, fmt.Errorf("saving the feed: %w", err)
 	}

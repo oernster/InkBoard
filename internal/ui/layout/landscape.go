@@ -3,7 +3,8 @@ package layout
 import (
 	"image"
 
-	"remarkablepro-display/internal/domain"
+	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/ui/screens"
 )
 
 // Landscape is the layout of LAYOUT-MOCKUP.svg: 2160 by 1620, the weather in
@@ -12,12 +13,8 @@ import (
 var Landscape = landscape()
 
 func landscape() Geometry {
-	const (
-		width, height = 2160, 1620
-		storyBarTop   = 1420
-	)
 	g := Geometry{
-		Layout: domain.LayoutLandscape, Width: width, Height: height,
+		Geometry: screens.For(surface.Landscape, MenuButtons),
 		Header:   rect(24, 24, 1276, 150),
 		Current:  rect(24, 194, 1276, 426),
 		Chart:    rect(24, 640, 1276, 560),
@@ -29,15 +26,7 @@ func landscape() Geometry {
 		AirSpots: AirSpots{Face: image.Pt(156, 146), BandY: 326, Cols: [2]int{436, 666}, Rows: [2]int{116, 266}},
 
 		NewsColumns: 1,
-		choice:      choiceGrid{columns: 2, w: 1000, h: 190, colGap: 40, rowGap: 40},
 	}
-	g.NewsWithoutWarning = image.Rect(g.News.Min.X, g.Warning.Min.Y, g.News.Max.X, g.News.Max.Y)
-	g.menuButtons()
-
-	g.StoryBody = image.Rect(storyMargin, storyBodyTop, width-storyMargin, storyBarTop-storyGap)
-	g.StoryBack = rect(storyMargin/2, storyBarTop, storyBackW, storyBarH)
-	g.StoryNext = rect(width-storyMargin/2-storyTurnW, storyBarTop, storyTurnW, storyBarH)
-	g.StoryPrev = rect(g.StoryNext.Min.X-storyGap-storyTurnW, storyBarTop, storyTurnW, storyBarH)
-	g.StoryPageCount = image.Rect(g.StoryBack.Max.X, storyBarTop, g.StoryPrev.Min.X, storyBarTop+storyBarH)
+	g.finish()
 	return g
 }
