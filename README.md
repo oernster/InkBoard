@@ -1,5 +1,11 @@
 # reMarkable Paper Pro dashboard
 
+![The dashboard in landscape, drawn from sample data](internal/ui/paint/testdata/dashboard.png)
+
+*Drawn by the app's own painter from sample data; the test suite checks the
+real screen against this picture pixel by pixel, so it cannot drift from what
+the tablet shows.*
+
 A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
 temperature and rain outlook, five days ahead, air quality, Met Office
 warnings, news headlines and the tablet's battery, refreshed every 15
