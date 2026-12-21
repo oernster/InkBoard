@@ -8,49 +8,18 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"time"
 
 	"remarkablepro-display/internal/domain"
 
 	"remarkablepro-common/domain/news"
+	"remarkablepro-common/infrastructure/atomic"
 )
 
 const (
-	dirMode  = 0o755
-	fileMode = 0o644
 	// SnapshotFormat versions the cache file; another version is discarded.
 	SnapshotFormat = 1
 )
-
-// writeAtomic writes through a temporary file in the same directory and
-// renames it into place.
-func writeAtomic(path string, data []byte) error {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, dirMode); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(dir, filepath.Base(path)+".*.tmp")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Sync(); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	if err := os.Chmod(tmp.Name(), fileMode); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
-}
 
 // Settings implements the application's SettingsStore.
 type Settings struct {
@@ -175,7 +144,7 @@ func (s Settings) saveKey(key string, value any) error {
 	if err != nil {
 		return err
 	}
-	return writeAtomic(s.path, append(out, '\n'))
+	return atomic.Write(s.path, append(out, '\n'))
 }
 
 // Snapshots implements the application's SnapshotStore.
@@ -215,5 +184,5 @@ func (s Snapshots) Save(snap domain.Snapshot) error {
 	if err != nil {
 		return err
 	}
-	return writeAtomic(s.path, out)
+	return atomic.Write(s.path, out)
 }

@@ -66,8 +66,9 @@ in a zone an hour off UTC, so a missed conversion shows.
 `openmeteo` parses responses recorded from the live API (in `testdata`);
 `metoffice` parses documents with the structure of the live Met Office
 warnings feed, an empty channel being no warnings; `filestore` and `sysfs`
-work in temporary folders. The feed parser, the catalogue, the story reader
-and the screen client are the shared module's and are proved there.
+work in temporary folders. The feed parser, the catalogue, the story reader,
+the screen client and the atomic write are the shared module's and are
+proved there.
 
 ### The screen looks as approved
 

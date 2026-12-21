@@ -176,12 +176,3 @@ func TestSnapshotsRejectBrokenOrForeignCache(t *testing.T) {
 		t.Error("a directory in place of the cache must be an error")
 	}
 }
-
-func TestWriteAtomicFailsWhereNoDirectoryCanExist(t *testing.T) {
-	t.Parallel()
-	file := filepath.Join(t.TempDir(), "plain")
-	_ = os.WriteFile(file, nil, 0o644)
-	if err := writeAtomic(filepath.Join(file, "child.json"), []byte("x")); err == nil {
-		t.Error("writing beneath a file must fail")
-	}
-}
