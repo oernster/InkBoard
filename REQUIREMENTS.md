@@ -355,9 +355,13 @@ The dashboard shall carry a catalogue of UK and international news feeds in
 seven categories: Top stories, UK, World, Technology, Science, Sport and
 Business. A feed is included only when, measured, its headlines are read
 with links and the article reader finds the text of its first story.
-Acceptance: the 18 feeds measured on 2026-12-21 are listed under their
+Acceptance: the 26 feeds measured on 2026-12-21 are listed under their
 categories; each is a named https address, no name repeats within a
-category and no list holds more than one screen can show.
+category and no list holds more than one screen can show. Amendment
+(2026-12-21, from the newspaper's amendment 3): eight feeds joined the 18
+first listed, the front pages of The Guardian, The Independent and NPR
+among them; each publisher in the catalogue with "My feeds" fits one list
+screen, as the newspaper's sources screen lists them.
 
 **FR-041 Feed attribution** (Must; added 2026-12-21)
 The credits line shall name the news feed in use.
