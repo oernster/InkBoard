@@ -67,7 +67,10 @@ const (
 	rainScale               = 0.5
 	rainBarShare            = 0.7
 	hourLabelUp, legendUp   = 50, 15
-	dayNameY                = 80
+	// legendGap is the least room between the line's key (at the plot's left)
+	// and the bars' key (at its right).
+	legendGap = 40
+	dayNameY  = 80
 	// dayIconScale is the icon's size when the day name and temperatures
 	// are dayIconSpan apart, as on LAYOUT-MOCKUP.svg; a shorter panel
 	// shrinks it in proportion so it clears both.
@@ -80,6 +83,8 @@ const (
 
 const (
 	rainLegend   = "bars: chance of rain"
+	lineLegend   = "line: temperature (°C)"
+	timeLegend   = "Time"
 	noWeather    = "Weather: no data yet"
 	noOutlook    = "No hourly forecast"
 	unitCelsius  = "°C"
@@ -263,14 +268,23 @@ func (c frame) chart(v application.DashboardView) {
 		bar := float64(h.RainChancePercent) / percentScale * (bottom - top) * rainScale
 		half := step * rainBarShare / 2
 		c.Fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
-		if h.Label != "" {
+		if h.Label != "" && c.overPlot(h.Label, x, left) {
 			c.Text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.Middle)
 		}
 	}
 	c.Polyline(pts, curveWidth, func(i int) color.Color {
 		return theme.Temperature((w.Hours[i-1].TemperatureC + w.Hours[i].TemperatureC) / 2)
 	})
+	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
+	c.Text(lineLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.Purple, canvas.Start)
 	c.Text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, canvas.End)
+}
+
+// overPlot is whether an hour's label centred on x starts at or after the
+// plot's left, so it stays clear of "Time" in the margin; the first hour's
+// can reach into it and is then left off (FR-013 amendment 1).
+func (c frame) overPlot(label string, x, left float64) bool {
+	return x-float64(c.TextWidth(label, layout.AxisPx, false))/2 >= left
 }
 
 func (c frame) forecast(v application.DashboardView) {

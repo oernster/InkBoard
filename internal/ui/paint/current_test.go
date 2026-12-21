@@ -3,6 +3,7 @@ package paint
 import (
 	"image"
 	"image/color"
+	"inkboard/internal/application"
 	"testing"
 
 	"inkboard/internal/domain"
@@ -100,6 +101,65 @@ func TestWeatherIconsStayWithinTheirReach(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+// TestTheChartsKeysNameBothAndKeepApart checks, in both layouts, that the
+// line's key at the plot's left and the bars' key at its right leave at
+// least legendGap between them (FR-013 amendment 1).
+func TestTheChartsKeysNameBothAndKeepApart(t *testing.T) {
+	for _, g := range layouts {
+		p := painterIn(t, g)
+		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		r := g.Chart
+		lineEnd := r.Min.X + plotLeft + c.TextWidth(lineLegend, layout.AxisPx, false)
+		rainStart := r.Max.X - plotRight - c.TextWidth(rainLegend, layout.AxisPx, false)
+		if rainStart-lineEnd < legendGap {
+			t.Errorf("%v: the line's key ends at %d, %d px from the bars' key at %d", g.Layout, lineEnd, rainStart-lineEnd, rainStart)
+		}
+	}
+}
+
+// coldestAxis is colder than any temperature recorded in the UK, so a label
+// for it is the widest the axis is likely to draw.
+const coldestAxis = -40
+
+// TestTheChartsSideNamesItsUnitsInsideItsMargin checks, in both layouts,
+// that the widest temperature label and "Time" fit between the panel's
+// border and the plot, "Time" ending before the plot starts (FR-013
+// amendment 1).
+func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
+	for _, g := range layouts {
+		p := painterIn(t, g)
+		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		r := g.Chart
+		for _, s := range []string{application.AxisLabel(coldestAxis), timeLegend} {
+			if start := r.Min.X + axisLabelX - c.TextWidth(s, layout.AxisPx, false); start <= r.Min.X+layout.Border {
+				t.Errorf("%v: %q starts at %d, on the border ending %d", g.Layout, s, start, r.Min.X+layout.Border)
+			}
+		}
+		if axisLabelX >= plotLeft {
+			t.Errorf("%v: the margin's labels end at %d, inside the plot from %d", g.Layout, axisLabelX, plotLeft)
+		}
+	}
+}
+
+// TestAnHourLabelReachingTheMarginIsLeftOff checks the first hour's label,
+// which reaches into the margin in both layouts, is left off while the
+// label three hours on is drawn.
+func TestAnHourLabelReachingTheMarginIsLeftOff(t *testing.T) {
+	for _, g := range layouts {
+		p := painterIn(t, g)
+		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		r := g.Chart
+		left := float64(r.Min.X + plotLeft)
+		step := float64(r.Max.X-plotRight-r.Min.X-plotLeft) / float64(application.OutlookHours)
+		if c.overPlot("15:00", left+step/2, left) {
+			t.Errorf("%v: the first hour's label is drawn into the margin", g.Layout)
+		}
+		if !c.overPlot("18:00", left+step*(float64(application.OutlookLabelStep)+0.5), left) {
+			t.Errorf("%v: the label three hours on is left off", g.Layout)
 		}
 	}
 }

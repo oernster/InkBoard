@@ -123,12 +123,12 @@ func TestTemperatureAxisSpansTheOutlook(t *testing.T) {
 		return strings.Join(out, " ")
 	}
 	wide := ComposeView(viewSettings(), surface.Landscape, fullSnapshot(viewNow), domain.Battery{}, nil, viewNow).Weather.Axis
-	if got := labels(wide); got != "0° 7° 14° 21° 28°" {
+	if got := labels(wide); got != "0°C 7°C 14°C 21°C 28°C" {
 		t.Errorf("2 to 25 degrees: %s", got)
 	}
 	narrow := temperatureAxis([]HourView{{TemperatureC: 3.4}, {TemperatureC: -0.2}})
 	// -1 to 3 would leave 3.4 above the top line, so the step widens to 2.
-	if got := labels(narrow); got != "-2° 0° 2° 4° 6°" {
+	if got := labels(narrow); got != "-2°C 0°C 2°C 4°C 6°C" {
 		t.Errorf("narrow: %s", got)
 	}
 	if temperatureAxis(nil) != nil {

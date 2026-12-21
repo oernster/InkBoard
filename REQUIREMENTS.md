@@ -216,6 +216,15 @@ reading. The quarter points 0.25 and 0.75 are inferred.
 The dashboard shall draw the hourly temperature for the next 24 hours as a
 line, coloured from blue (cold) to red (warm), with a labelled °C axis and
 hour labels.
+Amendment 1 (2026-12-21, asked for by the owner): the chart shall name what
+it shows. Its key shall read "line: temperature (°C)" in purple at the
+plot's left beside "bars: chance of rain" at its right; each axis label
+shall carry its unit ("12°C"); "Time" shall stand in the margin level
+with the hour labels, which stay over the plot, so the first hour's label
+is left off when it would reach into the margin. Without these it was not
+clear what the line or the numbers down the side measured.
+Acceptance: in both layouts the two keys leave at least 40 px between them;
+"-40°C" and "Time" fit between the panel's border and the plot.
 
 **FR-014 Rain chance** (Should)
 The dashboard shall draw the hourly precipitation probability for the next

@@ -214,7 +214,7 @@ func temperatureAxis(hours []HourView) []AxisTick {
 	ticks := make([]AxisTick, AxisTicks)
 	for i := range ticks {
 		value := start + float64(i)*step
-		ticks[i] = AxisTick{Value: value, Label: degrees(value)}
+		ticks[i] = AxisTick{Value: value, Label: AxisLabel(value)}
 	}
 	return ticks
 }
@@ -276,6 +276,10 @@ func composeBattery(b domain.Battery, err error, lowPercent int) BatteryView {
 }
 
 func degrees(c float64) string { return fmt.Sprintf("%d°", roundInt(c)) }
+
+// AxisLabel is the temperature axis's label for c, with its unit, since the
+// chart's side names no other (FR-013 amendment 1).
+func AxisLabel(c float64) string { return degrees(c) + "C" }
 
 func oneDecimal(x float64) string { return fmt.Sprintf("%.1f", x) }
 
