@@ -40,7 +40,9 @@ func sampleWeather() domain.Weather {
 			UVMax: 0.6, MoonPhase: 0.4,
 		})
 	}
-	start := time.Date(2026, 12, 21, 7, 0, 0, 0, time.UTC)
+	// From two hours before local midnight, so yesterday's last hours are
+	// there to be left out of today's outlook.
+	start := localMidnight(21).Add(-2 * time.Hour)
 	for h := 0; h < 30; h++ {
 		w.Hours = append(w.Hours, domain.Hour{Time: start.Add(time.Duration(h) * time.Hour), TemperatureC: float64(h), RainChancePercent: h})
 	}
@@ -101,21 +103,34 @@ func TestComposeViewFormatsEveryPanel(t *testing.T) {
 	}
 }
 
-func TestComposeViewForecastStartsTomorrowAndOutlookAtThisHour(t *testing.T) {
+// TestTheOutlookIsTheLocalDay composes the view half an hour after local
+// midnight, while UTC is still on the day before: the outlook holds the
+// new local day's hours, from its midnight (FR-013 amendment 6).
+func TestTheOutlookIsTheLocalDay(t *testing.T) {
+	t.Parallel()
+	// In UTC, as a clock reading need not carry the dashboard's zone.
+	justAfter := localMidnight(22).Add(30 * time.Minute).UTC()
+	v := ComposeView(viewSettings(), surface.Landscape, fullSnapshot(justAfter), domain.Battery{}, nil, justAfter)
+	if len(v.Weather.Hours) == 0 || v.Weather.Hours[0].Label != "00:00" || len(v.Weather.Hours) >= OutlookHours {
+		t.Errorf("outlook just after local midnight: %+v", v.Weather.Hours)
+	}
+}
+
+func TestComposeViewForecastStartsTomorrowAndOutlookAtMidnight(t *testing.T) {
 	t.Parallel()
 	v := ComposeView(viewSettings(), surface.Landscape, fullSnapshot(viewNow), domain.Battery{}, nil, viewNow)
 	if len(v.Weather.Days) != ForecastDays || v.Weather.Days[0].Name != "Tue" || v.Weather.Days[0].Max != "10°C" || v.Weather.Days[0].Min != "0°C" {
 		t.Errorf("days %+v", v.Weather.Days)
 	}
 	if len(v.Weather.Hours) != OutlookHours || v.Weather.Hours[0].Temperature != 2 {
-		t.Fatalf("outlook must start at 09:00 UTC and hold %d hours: %+v", OutlookHours, v.Weather.Hours)
+		t.Fatalf("outlook must start at local midnight and hold %d hours: %+v", OutlookHours, v.Weather.Hours)
 	}
-	// 09:00 UTC is 10:00 local; every hour carries its local time and hour.
-	if h := v.Weather.Hours[0]; h.Label != "10:00" || h.Hour != 10 {
+	// The outlook runs from 00:00 to 23:00 local, though it is 10:30 local.
+	if h := v.Weather.Hours[0]; h.Label != "00:00" || h.Hour != 0 {
 		t.Errorf("first hour %+v", h)
 	}
-	if h := v.Weather.Hours[2]; h.Label != "12:00" || h.Hour != 12 {
-		t.Errorf("third hour %+v", h)
+	if h := v.Weather.Hours[OutlookHours-1]; h.Label != "23:00" || h.Hour != 23 {
+		t.Errorf("last hour %+v", h)
 	}
 }
 

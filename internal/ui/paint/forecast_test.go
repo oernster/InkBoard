@@ -12,8 +12,11 @@ import (
 
 // TestForecastTemperaturesFitWithTheirUnits holds the forecast row with each
 // value carrying its unit (FR-015 amendment 1): the widest likely values
-// in either system fit between a column's middle and its edge, at no less
-// than DayTempMinPx, in both layouts; values that fit stay at DayTempPx.
+// in either system fit at no less than DayTempMinPx, side by side between
+// a column's middle and its edge in landscape, stacked across the narrow
+// column beside portrait's air quality (FR-015 amendment 2); values that
+// fit stay at DayTempPx side by side. A stacked pair stays inside the panel,
+// below the day's name.
 func TestForecastTemperaturesFitWithTheirUnits(t *testing.T) {
 	wide := []application.DayView{{Max: "104°F", Min: "-10°F"}, {Max: "-12°C", Min: "-20°C"}}
 	narrow := []application.DayView{{Max: "8°", Min: "2°"}}
@@ -24,8 +27,24 @@ func TestForecastTemperaturesFitWithTheirUnits(t *testing.T) {
 		if right := left + colW*application.ForecastDays; left <= g.Forecast.Min.X+layout.Border || right >= g.Forecast.Max.X-layout.Border {
 			t.Errorf("%v: columns %d to %d reach the border of %v", g.Layout, left, right, g.Forecast)
 		}
+		size, stacked := c.dayTemps(wide, colW)
+		if stacked != (g.Layout == layout.Portrait.Layout) {
+			t.Errorf("%v: stacked %v", g.Layout, stacked)
+		}
 		room := colW/2 - dayTempGap - dayTempEdge
-		size := c.dayTempSize(wide, colW)
+		if stacked {
+			room = colW - 2*dayTempEdge
+			r := g.Forecast
+			ascent, descent := c.TextHeight(size, false)
+			_, nameDescent := c.TextHeight(layout.DayNamePx, false)
+			tempY := r.Max.Y - dayTempUp
+			if top := tempY - stackStep(size) - ascent; top <= r.Min.Y+dayNameY+nameDescent {
+				t.Errorf("%v: the stacked maximum's top %d meets the day name", g.Layout, top)
+			}
+			if foot := tempY + descent; foot >= r.Max.Y-layout.Border {
+				t.Errorf("%v: the stacked minimum ends at %d, past the panel", g.Layout, foot)
+			}
+		}
 		if size < layout.DayTempMinPx {
 			t.Errorf("%v: shrank to %d px, below %d", g.Layout, size, layout.DayTempMinPx)
 		}
@@ -36,8 +55,8 @@ func TestForecastTemperaturesFitWithTheirUnits(t *testing.T) {
 				}
 			}
 		}
-		if got := c.dayTempSize(narrow, colW); got != layout.DayTempPx {
-			t.Errorf("%v: values that fit drawn at %d px, want %d", g.Layout, got, layout.DayTempPx)
+		if got, stacked := c.dayTemps(narrow, colW); got != layout.DayTempPx || stacked {
+			t.Errorf("%v: values that fit drawn at %d px, stacked %v; want %d side by side", g.Layout, got, stacked, layout.DayTempPx)
 		}
 	}
 }

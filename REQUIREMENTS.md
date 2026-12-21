@@ -200,6 +200,19 @@ band (white on red and purple, as the band's name). The fixed 64 by 52 px
 "UV" badge with 30 px text looked smaller than "Low" beside it.
 Acceptance: in both layouts, for every band, the two badges share their
 top and height.
+Amendment 3 (2026-12-21, asked for by the owner): the maximum, the minimum
+and the UV move into a list down the right of the temperature, one to a
+line: "Max", "Min", then the "UV" badge with the index, then the band's
+badge. The temperature shrinks as far as it must for the list to end short
+of the weather icon and of the widest condition's name, never below the
+readings' 36 px; its unit shrinks and rises with it. The panel is 360 high
+instead of 426, its rows no longer stacked beneath the temperature; the
+height it frees goes to the chart.
+Acceptance: in both layouts and both units, for temperatures from "-50" to
+"104" and every band at an index of 11, the temperature, its unit and the
+list end short of the icon and the widest condition; one pixel larger would
+not; every row lies inside the panel, clear of the next, with both badges
+one height.
 
 **FR-011 Sun times** (Must)
 The dashboard shall display today's sunrise and sunset in local 24-hour time.
@@ -260,6 +273,18 @@ dashboard is drawn on, through its scaled view.
 Acceptance: landscape labels every two hours and portrait every three; no
 smaller spacing would fit; both layouts keep the keys and the scale inside
 their rules.
+
+Amendment 6 (2026-12-21, asked by the owner): the chart shall show today,
+from local midnight to the last hour before the next, rather than the next
+24 hours from now; the day the clocks change shows its 23 or 25 hours.
+Midnight's label "00:00" is drawn, "Time" ending far enough short of the
+plot for it to keep 20 px clear; the hours are read in the place's own
+zone, so just after local midnight the chart starts afresh even where UTC
+is still on the day before. In portrait the chart spans the panel's width
+(FR-044 Amendment 1), so both layouts label every two hours.
+Acceptance: the outlook's first hour is "00:00" and its last "23:00";
+half an hour after local midnight, with UTC still on the day before, it
+starts at "00:00"; both layouts draw "00:00" 20 px or more after "Time".
 
 **FR-014 Rain chance** (Should)
 The dashboard shall draw the hourly precipitation probability for the next
@@ -407,6 +432,11 @@ dashboard" shall read "Close" with the app's name from its AppLoad
 manifest, "Close InkBoard"; it closes the app as before.
 Acceptance: the menu shows "Close InkBoard" and every label fits its button
 in both layouts.
+Amendment 8 (2026-12-21, asked for by the owner): About shall show the
+version, "Version 1.0.0", above "by Oliver Ernster", read from the `VERSION`
+file built into the app, which holds the only copy of it.
+Acceptance: About shows "Version" with the text of `VERSION`; with no
+version it shows none and the author line comes first.
 
 **FR-034 Story page** (Must; added 2026-12-21)
 When the owner taps a headline on the dashboard, the dashboard shall show
@@ -515,6 +545,13 @@ conditions need the full width (the readings for "UV 11 Very high" and a
 "-20°C" temperature do not fit 960 px), so the air quality panel moved beside
 the chart and the forecast shrank from 300 to 290 px; PORTRAIT-MOCKUP.svg
 shows the amended layout.
+Amendment 1 (2026-12-21, asked for by the owner): the forecast and the
+chart change places: the forecast sits beside the air quality, both 360
+high; the chart spans the width beneath them, 396 high, so its hours
+have room to be labelled every two (FR-013 Amendment 6). The current
+conditions shrink to 360 high (FR-010 Amendment 3). PORTRAIT-MOCKUP.svg
+predates this amendment.
+Acceptance: inspection of the portrait goldens; no two panels overlap.
 
 **FR-045 Portrait headlines** (Must; added 2026-12-21)
 While the layout is portrait, the dashboard shall show as many headlines as
@@ -725,6 +762,16 @@ keep clear of its border; a day's two values sit 8 px apart and 16 px from
 the next day's. This amends NFR-LEGIBLE-001 for the forecast's values only.
 Acceptance (measured on the goldens): the sample forecast draws at 52 px
 in both layouts; "104°F" and "-20°C" fit their column at no less than 36 px.
+
+FR-015 Amendment 2 (asked for by the owner, with FR-044 Amendment 1): where
+even 36 px will not fit a day's two values side by side, the maximum stands
+above the minimum, centred in the column, both at the largest size up to
+52 px at which the widest fits the whole column. Portrait's forecast beside
+the air quality is such a case; landscape keeps the values side by side.
+Acceptance: in portrait "104°F" and "-20°C" stack, fit their column at no
+less than 36 px and stay inside the panel below the day's name; in
+landscape they stay side by side; values that fit side by side stay at
+52 px.
 
 This amends NFR-UNITS-001: the units are the owner's choice; mm, µg/m³ and
 24-hour time stay as they were in both. It also amends FR-004 (the unit

@@ -48,7 +48,9 @@ func sampleSnapshot(headlines int, warnings bool) domain.Snapshot {
 			rain = h * 8
 		}
 		temp := 6 + 3*float64((h%12)-6)/6
-		w.Hours = append(w.Hours, domain.Hour{Time: sampleAt.Truncate(time.Hour).Add(time.Duration(h) * time.Hour), TemperatureC: temp, RainChancePercent: rain})
+		// From the day's midnight, as Open-Meteo's hourly series runs.
+		midnight := time.Date(sampleAt.Year(), sampleAt.Month(), sampleAt.Day(), 0, 0, 0, 0, sampleAt.Location())
+		w.Hours = append(w.Hours, domain.Hour{Time: midnight.Add(time.Duration(h) * time.Hour), TemperatureC: temp, RainChancePercent: rain})
 	}
 	var hs []news.Headline
 	for i := 0; i < headlines; i++ {
@@ -77,7 +79,7 @@ func painter(t *testing.T) *Painter { return painterIn(t, layout.Landscape) }
 // reads them.
 func appAbout(t *testing.T) screens.About {
 	t.Helper()
-	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
+	info, err := screens.NewInfo(screens.Files{Manifest: inkboard.Manifest, Logo: inkboard.Logo, Subtitle: inkboard.Subtitle, Version: inkboard.Version, Licence: inkboard.Licence, Address: inkboard.LicenceAddress})
 	if err != nil {
 		t.Fatal(err)
 	}

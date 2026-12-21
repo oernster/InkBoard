@@ -251,12 +251,14 @@ func splitDays(s domain.Settings, days []domain.Day, now time.Time) (*domain.Day
 	return nil, nil
 }
 
-// outlook keeps the hours from the current hour onwards, at most a day's worth.
+// outlook keeps today's hours, local midnight to midnight (FR-013
+// amendment 6): OutlookHours of them, one fewer or more on the day the
+// clocks change.
 func outlook(s domain.Settings, u unitSystem, hours []domain.Hour, now time.Time) []HourView {
-	from := now.Truncate(time.Hour)
+	today := s.Local(now).Format(time.DateOnly)
 	var out []HourView
 	for _, h := range hours {
-		if h.Time.Before(from) || len(out) == OutlookHours {
+		if s.Local(h.Time).Format(time.DateOnly) != today {
 			continue
 		}
 		hv := HourView{Temperature: u.temperature(h.TemperatureC), RainChancePercent: h.RainChancePercent}

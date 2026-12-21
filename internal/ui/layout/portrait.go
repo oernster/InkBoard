@@ -8,18 +8,20 @@ import (
 )
 
 // Portrait is the layout of PORTRAIT-MOCKUP.svg: 1620 by 2160, the panels
-// stacked full width with the air quality beside the chart, then the
-// headlines in two columns filling what is left (FR-044, FR-045).
+// stacked full width with the air quality beside the forecast, then the
+// chart across the whole width so its hours have room, then the
+// headlines in two columns filling what is left (FR-044, FR-045,
+// FR-044 amendment 1).
 var Portrait = portrait()
 
 func portrait() Geometry {
 	g := Geometry{
 		Geometry: screens.For(surface.Portrait, MenuButtons),
 		Header:   rect(24, 24, 1572, 150),
-		Current:  rect(24, 194, 1572, 426),
-		Chart:    rect(24, 640, 960, 400),
-		Air:      rect(1004, 640, 592, 400),
-		Forecast: rect(24, 1060, 1572, 290),
+		Current:  rect(24, 194, 1572, 360),
+		Forecast: rect(24, 574, 960, 360),
+		Air:      rect(1004, 574, 592, 360),
+		Chart:    rect(24, 954, 1572, 396),
 		Warning:  rect(24, 1370, 1572, 110),
 		News:     rect(24, 1500, 1572, 494),
 		Footer:   rect(24, 2014, 1572, 122),

@@ -23,6 +23,12 @@ var Logo []byte
 //go:embed LICENSE
 var Licence string
 
+// Version is the VERSION file's text: the one place the app's version is
+// written, read here by About and the log alike.
+//
+//go:embed VERSION
+var Version string
+
 // Subtitle is the line About shows under the app's name.
 const Subtitle = "Your world at a glance"
 

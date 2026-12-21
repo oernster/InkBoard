@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -31,10 +32,6 @@ import (
 	"remarkablepro-common/infrastructure/runtime"
 	"remarkablepro-common/ui/screens"
 )
-
-// version is set at build time from the VERSION file (-ldflags -X); -X can
-// only reach a var.
-var version = "0.0.0-dev"
 
 const (
 	appName      = "inkboard"
@@ -64,7 +61,7 @@ func run() int {
 	if err := log.KeepStderr(); err != nil {
 		log.Printf("keeping stderr: %v", err)
 	}
-	log.Printf("%s %s starting", appName, version)
+	log.Printf("%s %s starting", appName, strings.TrimSpace(inkboard.Version))
 
 	// Without the key there is no window to say anything in, so the log is
 	// the only place this can be read.
@@ -83,7 +80,7 @@ func run() int {
 		return 1
 	}
 	defer screen.Close()
-	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
+	info, err := screens.NewInfo(screens.Files{Manifest: inkboard.Manifest, Logo: inkboard.Logo, Subtitle: inkboard.Subtitle, Version: inkboard.Version, Licence: inkboard.Licence, Address: inkboard.LicenceAddress})
 	if err != nil {
 		log.Printf("about: %v", err)
 	}

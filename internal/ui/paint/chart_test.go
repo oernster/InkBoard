@@ -51,15 +51,15 @@ func TestTheRainScaleFitsTheRightMargin(t *testing.T) {
 // labelled with the widest clock time, across both layouts' plots: the
 // labels drawn fall every n-th clock hour and keep at least hourLabelGap
 // apart, while every smaller spacing dividing a day would run two together
-// (FR-013 amendment 5). Measured with HourPx: landscape labels every two
-// hours, portrait every three.
+// (FR-013 amendment 5). Measured with HourPx: every two hours in both
+// layouts, portrait's chart spanning its width (FR-044 amendment 1).
 func TestHourLabelsAreEvenAndAsManyAsFit(t *testing.T) {
 	const firstHour = 14
 	hours := make([]application.HourView, application.OutlookHours)
 	for i := range hours {
 		hours[i] = application.HourView{Label: "00:00", Hour: (firstHour + i) % hoursPerDay}
 	}
-	want := map[surface.Layout]int{layout.Landscape.Layout: 2, layout.Portrait.Layout: 3}
+	want := map[surface.Layout]int{layout.Landscape.Layout: 2, layout.Portrait.Layout: 2}
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()

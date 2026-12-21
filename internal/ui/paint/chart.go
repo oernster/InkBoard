@@ -63,7 +63,7 @@ func (c frame) chart(v application.DashboardView) {
 		}
 	}
 	c.Polyline(pts, curveWidth, func(int) color.Color { return theme.TemperatureLine })
-	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.HourPx, false, theme.Black, canvas.End)
+	c.Text(timeLegend, r.Min.X+timeLegendX, r.Max.Y-hourLabelUp, layout.HourPx, false, theme.Black, canvas.End)
 	c.SolidText(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.ScalePx, scaleStyle, theme.TemperatureLine, canvas.Start)
 	c.SolidText(rainLegend, rainKeyEnd(r), r.Max.Y-legendUp, layout.ScalePx, scaleStyle, theme.RainBar, canvas.End)
 }
@@ -125,7 +125,7 @@ func (c frame) hoursApart(hours []application.HourView, left, step float64, ever
 	lastEnd, fits := math.Inf(-1), true
 	for i, h := range hours {
 		x := left + step*(float64(i)+0.5)
-		if h.Hour%every != 0 || !c.overPlot(h.Label, x, left) {
+		if h.Hour%every != 0 || !c.clearOfTime(h.Label, x, left) {
 			continue
 		}
 		half := float64(c.TextWidth(h.Label, layout.HourPx, false)) / 2
@@ -137,9 +137,11 @@ func (c frame) hoursApart(hours []application.HourView, left, step float64, ever
 	return shown, fits
 }
 
-// overPlot is whether an hour's label centred on x starts at or after the
-// plot's left, so it stays clear of "Time" in the margin; the first hour's
-// can reach into it and is then left off (FR-013 amendment 1).
-func (c frame) overPlot(label string, x, left float64) bool {
-	return x-float64(c.TextWidth(label, layout.HourPx, false))/2 >= left
+// clearOfTime is whether an hour's label centred on x starts at least
+// hourLabelGap after "Time", which ends timeLegendX into the panel whose
+// plot starts at left: so midnight's label, reaching a little into the
+// margin, is drawn (FR-013 amendment 6) while a wider one is left off.
+func (c frame) clearOfTime(label string, x, left float64) bool {
+	timeEnd := left - plotLeft + timeLegendX
+	return x-float64(c.TextWidth(label, layout.HourPx, false))/2 >= timeEnd+hourLabelGap
 }

@@ -14,72 +14,107 @@ import (
 	"remarkablepro-common/ui/canvas"
 )
 
-// TestTheTemperatureClearsTheWeatherIcon holds the temperature and its unit
-// clear of the widest weather icon in both layouts, a cold "-20" included,
-// without shrinking a temperature that already fits.
-func TestTheTemperatureClearsTheWeatherIcon(t *testing.T) {
-	fits := []string{"7", "35"}
+// widestCondition is the longest condition name at its size.
+func widestCondition(c frame) string {
+	widest := ""
+	// ConditionThunder is the last condition the domain declares.
+	for cond := domain.ConditionUnknown; cond <= domain.ConditionThunder; cond++ {
+		if c.TextWidth(cond.String(), layout.ConditionPx, false) > c.TextWidth(widest, layout.ConditionPx, false) {
+			widest = cond.String()
+		}
+	}
+	return widest
+}
+
+// listCases are the lists the panel must hold: the widest maximum and
+// minimum with each UV band at a two-figure index, then no list at all.
+func listCases() [][]listRow {
+	var out [][]listRow
+	for b := domain.UVLow; b <= domain.UVExtreme; b++ {
+		out = append(out, listRows(application.WeatherView{Max: "104°", Min: "-30°", UVIndex: "11", UVBand: b}))
+	}
+	return append(out, nil)
+}
+
+// TestTheTemperatureAndItsListClearTheWeatherIcon holds the temperature,
+// its unit and the list after it short of the weather icon and of the
+// widest condition's name, in both layouts and units, with cold and hot
+// temperatures and every list; the temperature shrinks only as far as it
+// must (FR-010 amendment 3).
+func TestTheTemperatureAndItsListClearTheWeatherIcon(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()
 		r := g.Current
+		limit := c.beforeIcon(r, widestCondition(c))
+		// The limit, worked out apart from beforeIcon: short of the icon and
+		// of the widest condition's name, centred under it.
+		named := conditionX(r) - c.TextWidth(widestCondition(c), layout.ConditionPx, false)/2
+		if limit+iconClearance > min(iconLeft(r), named) {
+			t.Errorf("%v: the list may reach %d, into the icon at %d or the condition at %d", g.Layout, limit, iconLeft(r), named)
+		}
 		for _, u := range domain.AllUnits() {
 			mark := application.TemperatureUnit(u)
-			unit := c.TextWidth(mark, layout.UnitPx, false)
-			for _, temp := range append([]string{"-5", "-20", "-50", "104"}, fits...) {
-				size := c.temperatureSize(r, temp, mark)
-				end := r.Min.X + tempX + c.TextWidth(temp, size, true) + unitGap + unit
-				if end+iconClearance > iconLeft(r) {
-					t.Errorf("%v: %q%s at %d px ends at %d, into the icon at %d", r, temp, mark, size, end, iconLeft(r))
-				}
-			}
-		}
-		if g.Current == layout.Landscape.Current {
-			for _, temp := range fits {
-				if size := c.temperatureSize(r, temp, application.TemperatureUnit(domain.Metric)); size != layout.TemperaturePx {
-					t.Errorf("%q shrank to %d px though it fits at %d", temp, size, layout.TemperaturePx)
+			for _, rows := range listCases() {
+				listW := c.listWidth(rows)
+				for _, temp := range []string{"-5", "-20", "-50", "104", "7", "35"} {
+					size := c.temperatureSize(r, temp, mark, listW, limit)
+					ends := func(px int) int {
+						end := r.Min.X + tempX + c.TextWidth(temp, px, true) + unitGap + c.TextWidth(mark, unitSize(px), false)
+						if listW > 0 {
+							end += listGap + listW
+						}
+						return end
+					}
+					if ends(size) > limit {
+						t.Errorf("%v: %q%s at %d px with its list ends at %d, past %d", g.Layout, temp, mark, size, ends(size), limit)
+					}
+					if size < layout.TemperaturePx && ends(size+1) <= limit {
+						t.Errorf("%v: %q%s shrank to %d px though %d fits", g.Layout, temp, mark, size, size+1)
+					}
 				}
 			}
 		}
 	}
 }
 
-// TestTheUVRowFitsItsPanel puts the UV row after the widest maximum and
-// minimum (then after none) with every band: the row stays inside the
-// current conditions panel, its band's badge follows the index, it sits
-// below the pressure and the condition ends above both it and the maximum.
-func TestTheUVRowFitsItsPanel(t *testing.T) {
-	const index = "11"
+// TestTheListFitsItsPanel draws each list's rows from the widest place they
+// can start: every row stays inside the current conditions panel, clear of
+// the next, with both badges one height; the readings and the condition fit
+// the panel too.
+func TestTheListFitsItsPanel(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()
 		r := g.Current
-		inside := image.Rect(r.Min.X+layout.Border, r.Min.Y+layout.Border, r.Max.X-placeInset, r.Max.Y-layout.Border)
+		inside := r.Inset(layout.Border)
 		ascent, descent := c.TextHeight(layout.MaxMinPx, false)
-		y := r.Min.Y + maxMinY
-		conditionFoot := r.Min.Y + conditionY + descent
-		if top := y - ascent; conditionFoot >= top {
-			t.Errorf("%v: the condition ends at %d, into the maximum from %d", r, conditionFoot, top)
+		for _, rows := range listCases() {
+			x := c.beforeIcon(r, widestCondition(c)) - c.listWidth(rows)
+			var last image.Rectangle
+			for i, row := range rows {
+				y := r.Min.Y + listTopY + i*listStep
+				box := image.Rect(x, y-ascent, x+c.rowWidth(row), y+descent)
+				if row.pill {
+					box = c.pillAt(x, y, row.text)
+					box.Max.X = x + c.rowWidth(row)
+					if box.Dy() != c.pillAt(0, 0, labelUV).Dy() {
+						t.Errorf("%v: %q's badge is %d high", g.Layout, row.text, box.Dy())
+					}
+				}
+				if !box.In(inside) {
+					t.Errorf("%v: row %q %v leaves the panel %v", g.Layout, row.text, box, inside)
+				}
+				if i > 0 && box.Min.Y <= last.Max.Y {
+					t.Errorf("%v: row %q from %d meets the row above ending %d", g.Layout, row.text, box.Min.Y, last.Max.Y)
+				}
+				last = box
+			}
 		}
-		for _, mm := range [][2]string{{"-20°", "-30°"}, {"", ""}} {
-			for b := domain.UVLow; b <= domain.UVExtreme; b++ {
-				badge, indexX, named := c.uvRow(c.uvStart(mm[0], mm[1], r), y, index, b.String())
-				row := badge.Union(named)
-				if !row.In(inside) {
-					t.Errorf("%v, %q: row %v is not inside %v", r, b, row, inside)
-				}
-				if after := indexX + c.TextWidth(index, layout.MaxMinPx, false); named.Min.X <= after {
-					t.Errorf("%v, %q: badge starts at %d, on the index ending %d", r, b, named.Min.X, after)
-				}
-				if foot := r.Min.Y + pressureY + descent; row.Min.Y <= foot {
-					t.Errorf("%v, %q: row top %d reaches the pressure ending %d", r, b, row.Min.Y, foot)
-				}
-				if badge.Min.Y != named.Min.Y || badge.Dy() != named.Dy() {
-					t.Errorf("%v, %q: the UV badge %v and the band's %v differ in height or top", r, b, badge, named)
-				}
-				if row.Min.Y <= conditionFoot {
-					t.Errorf("%v, %q: row top %d reaches the condition ending %d", r, b, row.Min.Y, conditionFoot)
-				}
+		_, readingDescent := c.TextHeight(layout.ConditionPx, false)
+		for name, baseline := range map[string]int{"pressure": pressureY, "condition": conditionY} {
+			if foot := r.Min.Y + baseline + readingDescent; foot >= inside.Max.Y {
+				t.Errorf("%v: the %s ends at %d, past the panel's %d", g.Layout, name, foot, inside.Max.Y)
 			}
 		}
 	}
@@ -147,7 +182,11 @@ func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
 			if s == timeLegend {
 				st, px = canvas.Sans, layout.HourPx
 			}
-			if start := r.Min.X + axisLabelX - c.StyledWidth(s, px, st); start <= r.Min.X+layout.Border {
+			end := axisLabelX
+			if s == timeLegend {
+				end = timeLegendX
+			}
+			if start := r.Min.X + end - c.StyledWidth(s, px, st); start <= r.Min.X+layout.Border {
 				t.Errorf("%v: %q starts at %d, on the border ending %d", g.Layout, s, start, r.Min.X+layout.Border)
 			}
 		}
@@ -157,21 +196,25 @@ func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
 	}
 }
 
-// TestAnHourLabelReachingTheMarginIsLeftOff checks the first hour's label,
-// which reaches into the margin in both layouts, is left off while the
-// next hour's label is drawn.
-func TestAnHourLabelReachingTheMarginIsLeftOff(t *testing.T) {
+// TestMidnightIsLabelledClearOfTime checks midnight's label, the first
+// hour's, is drawn in both layouts and starts hourLabelGap after "Time",
+// while a label too wide to keep that gap is left off (FR-013 amendment 6).
+func TestMidnightIsLabelledClearOfTime(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()
 		r := g.Chart
 		left := float64(r.Min.X + plotLeft)
 		step := float64(r.Max.X-plotRight-r.Min.X-plotLeft) / float64(application.OutlookHours)
-		if c.overPlot("15:00", left+step/2, left) {
-			t.Errorf("%v: the first hour's label is drawn into the margin", g.Layout)
+		if !c.clearOfTime("00:00", left+step/2, left) {
+			t.Errorf("%v: midnight's label is left off", g.Layout)
 		}
-		if !c.overPlot("16:00", left+step*(1+0.5), left) {
-			t.Errorf("%v: the next hour's label is left off", g.Layout)
+		half := float64(c.TextWidth("00:00", layout.HourPx, false)) / 2
+		if gap := left + step/2 - half - (float64(r.Min.X) + timeLegendX); gap < hourLabelGap {
+			t.Errorf("%v: midnight's label starts %.0f px after Time", g.Layout, gap)
+		}
+		if c.clearOfTime("00:00:00:00", left+step/2, left) {
+			t.Errorf("%v: a label too wide for the gap is drawn", g.Layout)
 		}
 	}
 }

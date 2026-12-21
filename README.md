@@ -4,12 +4,12 @@
 
 ![The dashboard in landscape, drawn from live data for London](docs/inkboard-landscape.png)
 
-*Live weather, air quality and BBC Technology headlines for London, drawn
+*Live weather, air quality and BBC Science headlines for London, drawn
 by the app's own painter with `cmd/screenshot`. A computer has no tablet
 battery, so the battery reads as unknown.*
 
-A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
-temperature and rain outlook, five days ahead, air quality, weather
+A colour dashboard for the reMarkable Paper Pro: today's weather, today's
+hourly temperature and rain from midnight, five days ahead, air quality, weather
 warnings in the UK and the US, news headlines and the tablet's battery, refreshed every 15
 minutes. It runs as an AppLoad app and fills the screen whichever way the
 tablet is held, switching between its landscape and portrait layouts as the
@@ -39,15 +39,19 @@ figures, an indoor sensor or a ticking clock: none are offered.
   every panel is drawn a little smaller beneath it so the whole layout
   still fits the screen.
 - Current conditions: temperature, condition, wind with its direction,
-  humidity, pressure and UV, with today's high and low.
+  humidity and pressure, with today's high, low and UV listed down the
+  right of the temperature.
 - Metric (°C, km/h, hPa) or imperial (°F, mph, inHg) units, chosen from
   the menu.
 - Sunrise, sunset and the moon's phase.
-- A 24-hour temperature line over bars for the chance of rain, with a key
+- Today's temperature, midnight to midnight, as a line over bars for the
+  chance of rain, with a key
   naming each in its own colour, the temperature scale down the left, the
-  chance of rain in percent down the right and the hours along the foot.
+  chance of rain in percent down the right and every other hour along the
+  foot.
   Each scale and key is drawn in the colour of what it measures.
-- Five days ahead, each high and low with its unit.
+- Five days ahead, each high and low with its unit. In portrait the five
+  days sit beside the air quality and the chart spans the full width.
 - The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
 - The first active weather warning: from the Met Office for a place in the
   UK, from the National Weather Service for one in the US; elsewhere none.
@@ -60,7 +64,7 @@ figures, an indoor sensor or a ticking clock: none are offered.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
 - A menu button at the bottom right offers four choices: change the news
-  feed; About (the logo, the author and the open-source credits); the
+  feed; About (the logo, the version, the author and the open-source credits); the
   licence; Close InkBoard. Feeds are chosen by category from a built-in
   catalogue of UK and international feeds (Top stories, UK, World,
   Technology, Science, Sport, Business), plus any of your own listed in the

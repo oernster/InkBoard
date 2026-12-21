@@ -143,7 +143,7 @@ runs its `deploy-app.ps1`. In order, it:
 2. Reads `VERSION`.
 3. Empties `build\inkboard`.
 4. Builds `cmd/inkboard` for `linux/arm64` with `CGO_ENABLED=0`,
-   `-trimpath` and `-ldflags "-s -w -X main.version=<VERSION>"` into
+   `-trimpath` and `-ldflags "-s -w"` into
    `build\inkboard\inkboard`.
 5. Scales the logo into the launcher icon with `cmd/genicon`, writing
    `build\inkboard\icon.png`.
@@ -280,9 +280,9 @@ shows.
 
 ## Versioning
 
-`VERSION` holds the only version. The binary receives it through
-`-ldflags -X` against `var version` in `cmd/inkboard/main.go` (`-X` cannot
-reach a `const`); the build also writes it into the manifest.
+`VERSION` holds the only version. `files.go` embeds it, so About, the
+log's first line and a `go run` all read the same file with no build
+step between; the build also writes it into the manifest.
 
 ## Cutting a release
 

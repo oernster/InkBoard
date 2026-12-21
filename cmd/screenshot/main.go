@@ -52,7 +52,7 @@ func run(settingsPath, out string) error {
 	}
 	defer os.RemoveAll(scratch)
 
-	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
+	info, err := screens.NewInfo(screens.Files{Manifest: inkboard.Manifest, Logo: inkboard.Logo, Subtitle: inkboard.Subtitle, Version: inkboard.Version, Licence: inkboard.Licence, Address: inkboard.LicenceAddress})
 	if err != nil {
 		return fmt.Errorf("about: %w", err)
 	}
