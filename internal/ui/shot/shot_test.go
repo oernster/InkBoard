@@ -24,8 +24,8 @@ func (down) Weather(context.Context, domain.Settings) (domain.Weather, error) {
 func (down) Air(context.Context, domain.Settings) (domain.AirQuality, error) {
 	return domain.AirQuality{}, errDown
 }
-func (down) Warnings(context.Context, string) ([]domain.Warning, error) { return nil, errDown }
-func (down) Headlines(context.Context, string) ([]news.Headline, error) { return nil, errDown }
+func (down) Warnings(context.Context, domain.Settings) ([]domain.Warning, error) { return nil, errDown }
+func (down) Headlines(context.Context, string) ([]news.Headline, error)          { return nil, errDown }
 
 type store struct{}
 

@@ -161,7 +161,9 @@ func (air) Air(context.Context, domain.Settings) (domain.AirQuality, error) {
 
 type warnings struct{}
 
-func (warnings) Warnings(context.Context, string) ([]domain.Warning, error) { return nil, errDown }
+func (warnings) Warnings(context.Context, domain.Settings) ([]domain.Warning, error) {
+	return nil, errDown
+}
 
 func validSettings() domain.Settings {
 	return domain.Settings{Latitude: 1, Longitude: 1, PlaceName: "Sample Town", Zone: time.UTC, WarningRegion: "se",

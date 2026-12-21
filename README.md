@@ -9,8 +9,8 @@ by the app's own painter with `cmd/screenshot`. A computer has no tablet
 battery, so the battery reads as unknown.*
 
 A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
-temperature and rain outlook, five days ahead, air quality, Met Office
-warnings, news headlines and the tablet's battery, refreshed every 15
+temperature and rain outlook, five days ahead, air quality, weather
+warnings in the UK and the US, news headlines and the tablet's battery, refreshed every 15
 minutes. It runs as an AppLoad app and fills the screen whichever way the
 tablet is held, switching between its landscape and portrait layouts as the
 tablet turns.
@@ -45,7 +45,8 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
   foot.
 - Five days ahead.
 - The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
-- The first active Met Office warning for the configured region.
+- The first active weather warning: from the Met Office for a place in the
+  UK, from the National Weather Service for one in the US; elsewhere none.
 - Five to eight headlines from the news feed in use (BBC top stories until
   another is chosen), newest first; in portrait, as many as fit in two
   columns: eight, six while a warning is shown. Tap one to read the whole
@@ -63,7 +64,11 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 
 ## What it does not do
 
-- It does not ask where you are: the place is set in a settings file.
+- It does not ask where you are: the place is set in a settings file. A
+  command run on a computer fills it in from a postcode, a place name or
+  coordinates (DEVELOPMENT.md shows how); the tablet itself never looks a
+  place up.
+- It does not show warnings outside the UK and the US.
 - It does not work offline: it shows the last data it had, marked stale.
 - It does not keep history: only the latest answer from each source.
 
@@ -118,7 +123,8 @@ the settings file, updating, the log and removing it again.
 | Language | Go, no CGO, one static `linux/arm64` binary |
 | Screen | AppLoad's qtfb window, RGB565 |
 | Drawing | `golang.org/x/image` (vector shapes, OpenType text), DejaVu Sans |
-| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, BBC News RSS and the story pages and pictures it links to |
+| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, National Weather Service alerts, BBC News RSS and the story pages and pictures it links to |
+| Place lookup (on a computer) | postcodes.io, Zippopotam.us, Open-Meteo geocoding |
 | Story pages | `golang.org/x/net/html` |
 
 ## Build and test
@@ -141,7 +147,8 @@ the settings file, updating, the log and removing it again.
 ## Data and credits
 
 Weather and air quality: Open-Meteo.com (CC BY 4.0), with air quality from
-CAMS. Warnings: Met Office. Headlines: the publisher of the feed in use, named on
+CAMS. Warnings: the Met Office in the UK, the National Weather Service in the
+US. Headlines: the publisher of the feed in use, named on
 the screen's credit line beside the others.
 
 Font: DejaVu Sans, under the licence in

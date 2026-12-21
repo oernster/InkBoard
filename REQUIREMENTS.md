@@ -527,7 +527,7 @@ Acceptance: in both layouts the panels start below the banner and fit the
 screen; tapping a headline just inside its corner opens it; tapping the
 menu button opens the menu; a tap on the banner opens nothing.
 
-### Place lookup and US warnings (proposed 2026-12-21, asked for by the owner)
+### Place lookup and US warnings (approved 2026-12-21, asked for by the owner)
 
 Reason: the owner asked for a place to be found by software rather than by
 reading lists of codes: a UK or US postcode, any country's postcode, a
@@ -536,7 +536,10 @@ runs on a computer before deploying, never on the tablet; every lookup ends
 in coordinates, from which the rest follows; readings stay metric
 everywhere (NFR-UNITS-001 unchanged); air quality keeps the European index
 everywhere. Services measured on 2026-12-21 with public sample places
-(SW1A 1AA, 10001, 10115, Paris): see 3.3.
+(the Westminster postcode of Buckingham Palace, 10001, 10115, Paris): see
+3.3. A UK postcode is not written in this repository, where the structural
+guard refuses one as possible personal data; the measured answers are
+recorded in `internal/infrastructure/postcodesio/testdata`.
 
 **FR-049 Place lookup command** (Must)
 When the owner runs `cmd/place` with one of these (a postcode with its
@@ -548,7 +551,7 @@ postcodes.io; any other country's postcode at Zippopotam.us; a place name
 at Open-Meteo's geocoding. The place's own name is written as `placeName`;
 `-label` replaces it.
 Acceptance (measured answers):
-- Given `-country gb -postcode "SW1A 1AA"`, the file holds latitude
+- Given `-country gb` with Buckingham Palace's postcode, the file holds latitude
   51.50101, longitude -0.141563, placeName "Westminster", timeZone
   "Europe/London", warnings "metoffice", warningRegion "se".
 - Given `-country us -postcode 10001`, the file holds 40.7484, -73.9967,
@@ -557,6 +560,13 @@ Acceptance (measured answers):
   "Berlin", "Europe/Berlin", warnings "none".
 - Given `-lat 48.85 -lon 2.35 -label Paris`, the file holds those
   coordinates, "Paris", "Europe/Paris", warnings "none".
+
+Amendment 1 (2026-12-21, found while building it): coordinates name no
+place, so `-label` is required with them; `-country gb` or `-country us`
+beside them chooses that country's warnings; without it there are none.
+The file is written in one step, so a lookup that fails part way writes
+nothing. Measured with the built command: `-lat 48.3336 -lon -110.8655
+-country us -label "Chouteau, Montana"` wrote "America/Denver" and "nws".
 
 **FR-049a Lookup that finds several places** (Must)
 If a place name or postcode matches more than one place, then the command
@@ -586,7 +596,7 @@ warnings. A UK place given by name or coordinates gets its region from the
 nearest postcode (postcodes.io reverse lookup). England's regions, Wales and
 Northern Ireland map from postcodes.io's region and country; Scotland's six
 regions from its council area (OQ-PLACE-1).
-Acceptance: SW1A 1AA (region London) gives "se"; a place in Wales gives "wl";
+Acceptance: Buckingham Palace's postcode (region London) gives "se"; a place in Wales gives "wl";
 10001 gives "nws".
 
 **FR-052 US warnings** (Must)
@@ -598,6 +608,16 @@ Severe amber, Extreme red, Unknown grey; "NWS" on the strip's border
 Office.
 Acceptance: an alert of severity Severe draws an amber strip with its
 headline; an empty answer draws none.
+
+Amendment 1 (2026-12-21, found while building it): the strip's text is the
+alert's event ("Snow Squall Warning"), not its headline, which runs to a
+sentence ("Extreme Cold Watch issued December 21 at 8:47AM PST until
+December 23 at 9:00AM PST by NWS San Francisco CA", measured) and would
+never fit. Only alerts whose status is "Actual" are shown; an exercise or a
+test is left out.
+Acceptance (measured with the built screenshot command on 2026-12-21): a
+point under a Severe "Snow Squall Warning" in Montana drew an amber strip
+reading "Snow Squall Warning" with "NWS" on its border and in the credits.
 
 **FR-053 Warnings setting** (Must; amends FR-027)
 The settings file shall take `warnings` as "metoffice", "nws" or "none";
@@ -613,6 +633,9 @@ Scottish council areas fall in each of the Met Office's six Scottish
 regions. To be read from a Met Office source and recorded with it, not
 written from memory; until then a Scottish place is refused with a message
 asking for `-region`.
+Status (2026-12-21): open. The refusal lists the six Scottish regions with
+their names, as read from the Met Office's list of regional feeds, so the
+owner can choose one; `-region` takes it.
 
 This amends NFR-PRIV-001: the tablet also sends its coordinates to the
 National Weather Service when the settings name it. The lookup sends the

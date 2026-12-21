@@ -52,20 +52,29 @@ function in the domain: the gate failed at 99.5% and named it.
 
 Table tests in `internal/domain` cover every band edge (a value on a bound
 belongs to the lower band), the moon's phase names and lit share, word
-staleness, the warning levels and daylight saving in `Settings.Local`.
+staleness, the warning levels from a title or a US severity, the Met
+Office region for each measured postcodes.io region and country, the
+warnings each country gets and daylight saving in `Settings.Local`.
 
 ### The use cases hold under failure
 
 `internal/application` drives `Refresh` with fakes that fail, panic or fail
 to save: a failed source keeps its old panel and time; a panicking source is
 recovered; a save failure is logged. `ComposeView` is checked field by field
-in a zone an hour off UTC, so a missed conversion shows.
+in a zone an hour off UTC, so a missed conversion shows. `WarningsBy` and
+the credits are checked for each warnings provider. `place.Find` runs the
+requirements' worked examples against fakes answering what the services
+answered for the same public sample places, plus every refusal: several
+matches, a pick out of range, a name too long, a Scottish place without a
+region.
 
 ### The adapters read the real formats
 
 `openmeteo` parses responses recorded from the live API (in `testdata`);
 `metoffice` parses documents with the structure of the live Met Office
-warnings feed, an empty channel being no warnings; `filestore` and `sysfs`
+warnings feed, an empty channel being no warnings; `nws`, `postcodesio`,
+`zippopotam` and the place search parse answers with the shape measured
+from each live service, a 404 reading as no such place; `filestore` and `sysfs`
 work in temporary folders. The feed parser, the catalogue, the story reader,
 the screen client and the atomic write are the shared module's and are
 proved there.

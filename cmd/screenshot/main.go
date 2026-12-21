@@ -20,6 +20,7 @@ import (
 	"inkboard/internal/application"
 	"inkboard/internal/infrastructure/filestore"
 	"inkboard/internal/infrastructure/metoffice"
+	"inkboard/internal/infrastructure/nws"
 	"inkboard/internal/infrastructure/openmeteo"
 	"inkboard/internal/ui/shot"
 	"remarkablepro-common/infrastructure/feeds"
@@ -51,19 +52,23 @@ func run(settingsPath, out string) error {
 	}
 	defer os.RemoveAll(scratch)
 
-	httpClient := &http.Client{Timeout: application.SourceTimeout}
-	weather := openmeteo.New(httpClient, openmeteo.ForecastURL, openmeteo.AirURL)
-	clock := runtime.SystemClock{}
-	refresher := application.NewRefresher(application.Sources{
-		Weather:  weather,
-		Air:      weather,
-		Warnings: metoffice.New(httpClient, metoffice.Regional),
-		News:     feeds.NewNews(httpClient),
-	}, filestore.NewSnapshots(filepath.Join(scratch, "snapshot.json")), clock, log.Default())
 	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
 	if err != nil {
 		return fmt.Errorf("about: %w", err)
 	}
+	httpClient := &http.Client{Timeout: application.SourceTimeout}
+	weather := openmeteo.New(httpClient, openmeteo.ForecastURL, openmeteo.AirURL)
+	clock := runtime.SystemClock{}
+	refresher := application.NewRefresher(application.Sources{
+		Weather: weather,
+		Air:     weather,
+		Warnings: application.WarningsBy{
+			MetOffice: metoffice.New(httpClient, metoffice.Regional),
+			// The National Weather Service asks every caller to name itself.
+			NWS: nws.New(httpClient, nws.AlertsURL, info.About.Title),
+		},
+		News: feeds.NewNews(httpClient),
+	}, filestore.NewSnapshots(filepath.Join(scratch, "snapshot.json")), clock, log.Default())
 	shots, err := shot.Draw(context.Background(), s, refresher, clock.Now(), info.About)
 	if err != nil {
 		return err

@@ -72,10 +72,10 @@ func (c frame) air(v application.DashboardView) {
 	}
 }
 
-func (c frame) warning(w domain.Warning, stale bool) {
+func (c frame) warning(w domain.Warning, stale bool, source string) {
 	r := c.p.g.Warning
 	c.Panel(r, layout.Radius, layout.Border, theme.Warning(w.Level), edge(stale))
-	c.sourceName(r, application.WarningCredit)
+	c.sourceName(r, source)
 	x, y := float64(r.Min.X), float64(r.Min.Y)
 	c.outline([][2]float64{
 		{x + triLeft, y + triBottom}, {x + triLeft + triWidth/2, y + triTop}, {x + triLeft + triWidth, y + triBottom},
@@ -200,7 +200,7 @@ func (p *Painter) Dashboard(v application.DashboardView) *image.RGBA {
 	c.forecast(v)
 	c.air(v)
 	if len(v.Warnings) > 0 {
-		c.warning(v.Warnings[0], v.WarningsStale)
+		c.warning(v.Warnings[0], v.WarningsStale, v.WarningSource)
 	}
 	c.news(v)
 	c.footer(v)

@@ -26,9 +26,10 @@ func New(client *http.Client, base string) MetOffice {
 	return MetOffice{client: client, base: base}
 }
 
-// Warnings returns the region's active warnings; an empty channel is none.
-func (m MetOffice) Warnings(ctx context.Context, region string) ([]domain.Warning, error) {
-	items, err := feeds.Fetch(ctx, m.client, m.base+region)
+// Warnings returns the active warnings for the settings' region; an empty
+// channel is none.
+func (m MetOffice) Warnings(ctx context.Context, s domain.Settings) ([]domain.Warning, error) {
+	items, err := feeds.Fetch(ctx, m.client, m.base+s.WarningRegion)
 	if err != nil {
 		return nil, err
 	}

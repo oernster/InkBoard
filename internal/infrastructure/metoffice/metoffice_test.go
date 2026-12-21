@@ -2,6 +2,7 @@ package metoffice
 
 import (
 	"context"
+	"inkboard/internal/domain"
 	"net/http"
 	"testing"
 
@@ -23,7 +24,7 @@ const emptyWarningsDoc = `<?xml version="1.0" encoding="UTF-8"?>
 func TestWarnings(t *testing.T) {
 	t.Parallel()
 	srv, asked := testkit.Serve(t, http.StatusOK, warningsDoc)
-	ws, err := New(srv.Client(), srv.URL+"/Region/").Warnings(context.Background(), "se")
+	ws, err := New(srv.Client(), srv.URL+"/Region/").Warnings(context.Background(), domain.Settings{WarningRegion: "se"})
 	if err != nil {
 		t.Fatalf("Warnings: %v", err)
 	}
@@ -38,7 +39,7 @@ func TestWarnings(t *testing.T) {
 func TestAnEmptyChannelIsNoWarnings(t *testing.T) {
 	t.Parallel()
 	srv, _ := testkit.Serve(t, http.StatusOK, emptyWarningsDoc)
-	ws, err := New(srv.Client(), srv.URL+"/").Warnings(context.Background(), "se")
+	ws, err := New(srv.Client(), srv.URL+"/").Warnings(context.Background(), domain.Settings{WarningRegion: "se"})
 	if err != nil || ws == nil || len(ws) != 0 {
 		t.Errorf("ws %v err %v; want an empty, non-nil slice", ws, err)
 	}
@@ -47,7 +48,7 @@ func TestAnEmptyChannelIsNoWarnings(t *testing.T) {
 func TestAFailedFetchIsReported(t *testing.T) {
 	t.Parallel()
 	notFound, _ := testkit.Serve(t, http.StatusNotFound, "")
-	if _, err := New(notFound.Client(), notFound.URL+"/").Warnings(context.Background(), "se"); err == nil {
+	if _, err := New(notFound.Client(), notFound.URL+"/").Warnings(context.Background(), domain.Settings{WarningRegion: "se"}); err == nil {
 		t.Error("warnings 404 not reported")
 	}
 }

@@ -107,10 +107,12 @@ func TestSettingsErrorsNameTheFileAndField(t *testing.T) {
 		"unknown zone":  strings.Replace(goodSettings, "Europe/London", "Mars/Olympus", 1),
 		"empty zone":    strings.Replace(goodSettings, "Europe/London", "", 1),
 		"invalid value": strings.Replace(goodSettings, `"headlineCount": 6`, `"headlineCount": 99`, 1),
+		"no region":     strings.Replace(goodSettings, `"warningRegion": "se",`, "", 1),
+		"bad warnings":  strings.Replace(goodSettings, `"comment"`, `"warnings": "bbc", "comment"`, 1),
 	}
 	fields := map[string]string{
 		"missing field": "headlineCount", "unknown zone": "timeZone", "empty zone": "timeZone",
-		"invalid value": "headlineCount",
+		"invalid value": "headlineCount", "no region": "warningRegion", "bad warnings": "warnings",
 	}
 	for name, content := range cases {
 		p := writeFile(t, content)
@@ -171,5 +173,34 @@ func TestSnapshotsRejectBrokenOrForeignCache(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := NewSnapshots(dir).Load(); err == nil {
 		t.Error("a directory in place of the cache must be an error")
+	}
+}
+
+// TestSavePlaceWritesWhereAndKeepsTheRest writes a US place over the sample
+// file; it reloads with NWS warnings and no region needed (FR-049, FR-053).
+func TestSavePlaceWritesWhereAndKeepsTheRest(t *testing.T) {
+	t.Parallel()
+	p := writeFile(t, goodSettings)
+	want := domain.Place{Latitude: 40.7484, Longitude: -73.9967, Name: "New York City", Zone: "America/New_York", Warnings: domain.ProviderNWS}
+	if err := newStore(p).SavePlace(want); err != nil {
+		t.Fatal(err)
+	}
+	s, err := newStore(p).Load()
+	if err != nil || s.Latitude != want.Latitude || s.PlaceName != want.Name || s.Zone.String() != want.Zone ||
+		s.Warnings != domain.ProviderNWS || s.HeadlineCount != 6 {
+		t.Fatalf("reloaded %+v, %v", s, err)
+	}
+	if raw, _ := os.ReadFile(p); !strings.Contains(string(raw), "kept on rewrite") {
+		t.Error("unknown key was dropped")
+	}
+}
+
+// TestAFileWithoutWarningsMeansTheMetOffice loads the sample file, written
+// before the warnings key existed.
+func TestAFileWithoutWarningsMeansTheMetOffice(t *testing.T) {
+	t.Parallel()
+	s, err := newStore(writeFile(t, goodSettings)).Load()
+	if err != nil || s.Warnings != domain.ProviderMetOffice || s.WarningRegion != "se" {
+		t.Fatalf("%+v, %v", s, err)
 	}
 }

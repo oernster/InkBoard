@@ -18,6 +18,7 @@ import (
 	"inkboard/internal/application"
 	"inkboard/internal/infrastructure/filestore"
 	"inkboard/internal/infrastructure/metoffice"
+	"inkboard/internal/infrastructure/nws"
 	"inkboard/internal/infrastructure/openmeteo"
 	"inkboard/internal/infrastructure/sysfs"
 	"inkboard/internal/ui/app"
@@ -102,10 +103,14 @@ func run() int {
 	snapshots := filestore.NewSnapshots(filepath.Join(cacheDir, cacheFile))
 	clock := runtime.SystemClock{}
 	refresher := application.NewRefresher(application.Sources{
-		Weather:  weather,
-		Air:      weather,
-		Warnings: metoffice.New(httpClient, metoffice.Regional),
-		News:     feeds.NewNews(httpClient),
+		Weather: weather,
+		Air:     weather,
+		Warnings: application.WarningsBy{
+			MetOffice: metoffice.New(httpClient, metoffice.Regional),
+			// The National Weather Service asks every caller to name itself.
+			NWS: nws.New(httpClient, nws.AlertsURL, info.About.Title),
+		},
+		News: feeds.NewNews(httpClient),
 	}, snapshots, clock, log)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)

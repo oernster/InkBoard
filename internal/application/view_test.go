@@ -77,7 +77,7 @@ func TestComposeViewFormatsEveryPanel(t *testing.T) {
 		"updated":  {v.Updated, "Updated 10:30"},
 		"feed":     {v.News.Feed, "Sample News"},
 		"battery":  {v.Battery.Text, "97%"},
-		"credits":  {v.Credits, CreditsPrefix + "Sample News"},
+		"credits":  {v.Credits, CreditsPrefix + WarningCredit + ", Sample News"},
 	}
 	for name, c := range checks {
 		if c[0] != c[1] {

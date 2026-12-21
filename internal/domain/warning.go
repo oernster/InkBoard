@@ -28,3 +28,18 @@ func WarningLevelFromTitle(title string) WarningLevel {
 	}
 	return WarningUnknown
 }
+
+// severityLevels maps a US National Weather Service alert's severity to the
+// strip's level (FR-052).
+var severityLevels = map[string]WarningLevel{
+	"Minor":    WarningYellow,
+	"Moderate": WarningYellow,
+	"Severe":   WarningAmber,
+	"Extreme":  WarningRed,
+}
+
+// WarningLevelFromSeverity reads the level from a US alert's severity: Minor
+// and Moderate yellow, Severe amber, Extreme red, anything else unknown.
+func WarningLevelFromSeverity(severity string) WarningLevel {
+	return severityLevels[severity]
+}

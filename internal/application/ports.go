@@ -21,9 +21,10 @@ type AirSource interface {
 	Air(ctx context.Context, s domain.Settings) (domain.AirQuality, error)
 }
 
-// WarningSource fetches active warnings for a region; none is an empty slice.
+// WarningSource fetches the active warnings for the configured place; none
+// is an empty slice.
 type WarningSource interface {
-	Warnings(ctx context.Context, region string) ([]domain.Warning, error)
+	Warnings(ctx context.Context, s domain.Settings) ([]domain.Warning, error)
 }
 
 // NewsSource fetches the headlines of the news feed at url (FR-018).

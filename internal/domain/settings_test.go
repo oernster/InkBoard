@@ -45,6 +45,19 @@ func TestValidateAcceptsValidSettings(t *testing.T) {
 	}
 }
 
+// TestOnlyTheMetOfficeNeedsARegion validates a place with US warnings and
+// one with none, each without a region (FR-053).
+func TestOnlyTheMetOfficeNeedsARegion(t *testing.T) {
+	t.Parallel()
+	for _, p := range []WarningProvider{ProviderNWS, ProviderNone} {
+		s := validSettings()
+		s.Warnings, s.WarningRegion = p, ""
+		if err := s.Validate(); err != nil {
+			t.Errorf("%v without a region: %v", p, err)
+		}
+	}
+}
+
 func TestValidateNamesTheBadField(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -56,7 +69,7 @@ func TestValidateNamesTheBadField(t *testing.T) {
 		{"longitude", func(s *Settings) { s.Longitude = 181 }},
 		{"longitude", func(s *Settings) { s.Longitude = -181 }},
 		{"placeName", func(s *Settings) { s.PlaceName = "  " }},
-		{"placeName", func(s *Settings) { s.PlaceName = strings.Repeat("x", maxPlaceNameLength+1) }},
+		{"placeName", func(s *Settings) { s.PlaceName = strings.Repeat("x", MaxPlaceName+1) }},
 		{"timeZone", func(s *Settings) { s.Zone = nil }},
 		{"warningRegion", func(s *Settings) { s.WarningRegion = "" }},
 		{"warningRegion", func(s *Settings) { s.WarningRegion = "SE" }},

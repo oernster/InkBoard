@@ -41,9 +41,9 @@ type fakeWarnings struct {
 	mu     *sync.Mutex
 }
 
-func (f *fakeWarnings) Warnings(_ context.Context, region string) ([]domain.Warning, error) {
+func (f *fakeWarnings) Warnings(_ context.Context, s domain.Settings) ([]domain.Warning, error) {
 	f.mu.Lock()
-	f.region = region
+	f.region = s.WarningRegion
 	f.mu.Unlock()
 	return f.ws, f.err
 }

@@ -62,16 +62,17 @@ ssh root@<tablet address> "uname -m"
 ## The settings file
 
 Copy [settings.example.json](settings.example.json) somewhere outside the
-repository and fill in your own place. Your location belongs only in that
-file and on the tablet, never in the repository (`settings.json` is in
-`.gitignore`).
+repository, then fill in your own place with the place lookup below. Your
+location belongs only in that file and on the tablet, never in the
+repository (`settings.json` is in `.gitignore`).
 
 | Key | Meaning |
 |---|---|
 | `latitude`, `longitude` | decimal degrees |
 | `placeName` | shown on the screen, up to 40 characters |
 | `timeZone` | an IANA zone such as `Europe/London` |
-| `warningRegion` | the Met Office warnings region code as used in its regional RSS address, lower case (for example `se`) |
+| `warnings` | optional: where warnings come from, `metoffice`, `nws` (the US National Weather Service) or `none`; left out, `metoffice` |
+| `warningRegion` | for `metoffice` only: the Met Office warnings region code as used in its regional RSS address, lower case (for example `se`) |
 | `headlineCount` | 5 to 8; the landscape layout shows this many, the portrait layout as many as fit |
 | `refreshMinutes` | 10 to 60 |
 | `lowBatteryPercent` | 0 to 100 |
@@ -82,11 +83,46 @@ There is no setting for the layout or the angle: both follow the way the
 tablet is held. A `rotation` or `layout` key left by an earlier version is
 ignored.
 
-A UK postcode's coordinates can be read from postcodes.io:
+### Finding your place
+
+`cmd/place` looks a place up on the computer and writes `latitude`,
+`longitude`, `placeName`, `timeZone`, `warnings` and `warningRegion` into
+the settings file, keeping every other key. Give it one of a postcode
+with its country, a place name or coordinates:
 
 ```powershell
-(Invoke-RestMethod https://api.postcodes.io/postcodes/<postcode>).result | Select-Object latitude, longitude
+go run ./cmd/place -settings <path to your settings.json> -country gb -postcode "<postcode>"
 ```
+
+```powershell
+go run ./cmd/place -settings <path to your settings.json> -country us -postcode <ZIP code>
+```
+
+```powershell
+go run ./cmd/place -settings <path to your settings.json> -name "<town>"
+```
+
+```powershell
+go run ./cmd/place -settings <path to your settings.json> -lat <latitude> -lon <longitude> -label "<name to show>"
+```
+
+- A UK postcode is read from postcodes.io; another country's (`-country`
+  takes its two-letter code, such as `de` or `fr`) from Zippopotam.us; a
+  name from Open-Meteo's place search. The time zone comes from
+  Open-Meteo for the coordinates found.
+- Warnings follow the country: the Met Office and its region in the UK,
+  the National Weather Service in the US, none elsewhere. Coordinates
+  carry no country, so add `-country gb` or `-country us` to them for
+  warnings.
+- When several places match, they are listed by number; nothing is
+  written; run it again with `-pick <number>`.
+- `-label` replaces the name found; the screen takes up to 40 characters.
+- A place in Scotland needs its Met Office region with `-region`: the
+  command lists the six to choose from.
+- Nothing is written unless the lookup succeeds. The postcode or name
+  typed goes to those services from the computer, once; the tablet sends
+  only its coordinates, to Open-Meteo (also to the National Weather
+  Service for a US place).
 
 A wrong or missing value does not stop the app: the screen names the
 setting and the file instead of showing weather.

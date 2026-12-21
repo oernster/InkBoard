@@ -23,12 +23,15 @@ const (
 	// The sources of the weather panels, the air-quality panel and the
 	// warning panel, each named on its panel's border (FR-047) and in the
 	// credits; the news panel names the feed in use (FR-046).
-	WeatherCredit = "Open-Meteo"
-	AirCredit     = "CAMS"
-	WarningCredit = "Met Office"
-	// CreditsPrefix starts the credits line; the news feed in use ends it
-	// (FR-026, FR-041). Open-Meteo's licence asks for its address and terms.
-	CreditsPrefix  = "Data: " + WeatherCredit + ".com (CC BY 4.0), " + AirCredit + ", " + WarningCredit + ", "
+	WeatherCredit   = "Open-Meteo"
+	AirCredit       = "CAMS"
+	WarningCredit   = "Met Office"
+	USWarningCredit = "NWS"
+	// CreditsPrefix starts the credits line; the warnings' source follows
+	// when there is one, then the news feed in use ends it (FR-026,
+	// FR-041). Open-Meteo's licence asks for its address and terms.
+	CreditsPrefix  = "Data: " + WeatherCredit + ".com (CC BY 4.0), " + AirCredit + ", "
+	creditsBetween = ", "
 	unknownBattery = "-%"
 	// UpdatedPrefix and NotUpdated are the two forms of the footer's update
 	// line and ClockSample its widest time, the shared stamp package's; the
@@ -46,6 +49,9 @@ type DashboardView struct {
 	Weather   WeatherView
 	Air       AirView
 	Warnings  []domain.Warning
+	// WarningSource names where the warnings come from, on the strip's
+	// border (FR-047, FR-052).
+	WarningSource string
 	// WarningsStale is true when the warnings shown are older than two
 	// cycles (FR-023).
 	WarningsStale bool
@@ -153,7 +159,8 @@ func ComposeView(s domain.Settings, l surface.Layout, snap domain.Snapshot, batt
 		WarningsStale: snap.Warnings.Stale(now, s.RefreshInterval),
 		Stale:         snap.AnyStale(now, s.RefreshInterval),
 		Battery:       composeBattery(battery, batteryErr, s.LowBatteryPercent),
-		Credits:       CreditsPrefix + s.Feed.Name,
+		WarningSource: warningCredits[s.Warnings],
+		Credits:       credits(s),
 	}
 	v.Updated = stamp.Updated(s.Local, snap.LastUpdate())
 	return v
@@ -284,3 +291,19 @@ func AxisLabel(c float64) string { return degrees(c) + "C" }
 func oneDecimal(x float64) string { return fmt.Sprintf("%.1f", x) }
 
 func roundInt(x float64) int { return int(math.Round(x)) }
+
+// warningCredits names each warnings provider; none has no name.
+var warningCredits = map[domain.WarningProvider]string{
+	domain.ProviderMetOffice: WarningCredit,
+	domain.ProviderNWS:       USWarningCredit,
+}
+
+// credits is the footer's credits line: the warnings' source is named only
+// when the settings have one (FR-026, FR-052).
+func credits(s domain.Settings) string {
+	out := CreditsPrefix
+	if name := warningCredits[s.Warnings]; name != "" {
+		out += name + creditsBetween
+	}
+	return out + s.Feed.Name
+}

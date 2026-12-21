@@ -5,24 +5,20 @@ package openmeteo
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strconv"
 	"time"
 
 	"inkboard/internal/domain"
+
+	"remarkablepro-common/infrastructure/webjson"
 )
 
 // Default endpoints; tests substitute an httptest server.
 const (
-	ForecastURL = "https://api.open-meteo.com/v1/forecast"
-	AirURL      = "https://air-quality-api.open-meteo.com/v1/air-quality"
-	// MaxBody caps a response before it is parsed; a forecast is about 5 KB.
-	MaxBody      = 1 << 20
+	ForecastURL  = "https://api.open-meteo.com/v1/forecast"
+	AirURL       = "https://air-quality-api.open-meteo.com/v1/air-quality"
 	forecastDays = 7
 	coordDigits  = 4
 )
@@ -34,8 +30,11 @@ const (
 	airFields     = "european_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide"
 )
 
+// service names Open-Meteo in its errors.
+const service = "Open-Meteo"
+
 // ErrMalformed reports a response whose shape cannot be trusted.
-var ErrMalformed = errors.New("malformed Open-Meteo response")
+var ErrMalformed = webjson.ErrMalformed
 
 // Client implements the application's WeatherSource and AirSource.
 type Client struct {
@@ -79,7 +78,7 @@ type forecastBody struct {
 
 // Weather fetches current conditions, the hourly outlook and daily forecast.
 func (c Client) Weather(ctx context.Context, s domain.Settings) (domain.Weather, error) {
-	q := place(s)
+	q := at(s)
 	q.Set("current", currentFields)
 	q.Set("hourly", hourlyFields)
 	q.Set("daily", dailyFields)
@@ -137,7 +136,7 @@ type airBody struct {
 
 // Air fetches the current European Air Quality Index and pollutants.
 func (c Client) Air(ctx context.Context, s domain.Settings) (domain.AirQuality, error) {
-	q := place(s)
+	q := at(s)
 	q.Set("current", airFields)
 	var b airBody
 	if err := c.get(ctx, c.airURL, q, &b); err != nil {
@@ -150,30 +149,10 @@ func (c Client) Air(ctx context.Context, s domain.Settings) (domain.AirQuality, 
 	return domain.AirQuality{EAQI: a.EAQI, PM25: a.PM25, PM10: a.PM10, NitrogenDioxide: a.NO2, SulphurDioxide: a.SO2}, nil
 }
 
-func place(s domain.Settings) url.Values {
-	q := url.Values{}
-	q.Set("latitude", strconv.FormatFloat(s.Latitude, 'f', coordDigits, 64))
-	q.Set("longitude", strconv.FormatFloat(s.Longitude, 'f', coordDigits, 64))
-	return q
-}
+func at(s domain.Settings) url.Values { return coords(s.Latitude, s.Longitude) }
 
 func (c Client) get(ctx context.Context, base string, q url.Values, into any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"?"+q.Encode(), nil)
-	if err != nil {
-		return err
-	}
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("open-meteo: HTTP %d", resp.StatusCode)
-	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, MaxBody)).Decode(into); err != nil {
-		return fmt.Errorf("%w: %v", ErrMalformed, err)
-	}
-	return nil
+	return webjson.Get(ctx, c.http, service, base+"?"+q.Encode(), nil, into)
 }
 
 func unix(sec int64) time.Time { return time.Unix(sec, 0).UTC() }

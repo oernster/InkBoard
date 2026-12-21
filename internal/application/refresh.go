@@ -67,7 +67,7 @@ func (r Refresher) Refresh(ctx context.Context, s domain.Settings, prev domain.S
 		return r.keep(err, &mu, func(at time.Time) { next.Air = domain.Fresh(a, at) })
 	})
 	run("warnings", func(c context.Context) error {
-		ws, err := r.sources.Warnings.Warnings(c, s.WarningRegion)
+		ws, err := r.sources.Warnings.Warnings(c, s)
 		return r.keep(err, &mu, func(at time.Time) { next.Warnings = domain.Fresh(ws, at) })
 	})
 	run("news", func(c context.Context) error {

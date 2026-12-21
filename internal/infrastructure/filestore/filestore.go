@@ -41,6 +41,7 @@ type settingsFile struct {
 	PlaceName         *string       `json:"placeName"`
 	TimeZone          *string       `json:"timeZone"`
 	WarningRegion     *string       `json:"warningRegion"`
+	Warnings          *string       `json:"warnings"`
 	HeadlineCount     *int          `json:"headlineCount"`
 	RefreshMinutes    *int          `json:"refreshMinutes"`
 	LowBatteryPercent *int          `json:"lowBatteryPercent"`
@@ -79,7 +80,7 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 		present bool
 	}{
 		{"latitude", f.Latitude != nil}, {"longitude", f.Longitude != nil}, {"placeName", f.PlaceName != nil},
-		{"timeZone", f.TimeZone != nil}, {"warningRegion", f.WarningRegion != nil},
+		{"timeZone", f.TimeZone != nil},
 		{"headlineCount", f.HeadlineCount != nil}, {"refreshMinutes", f.RefreshMinutes != nil},
 		{"lowBatteryPercent", f.LowBatteryPercent != nil},
 	}
@@ -92,12 +93,38 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 	if err != nil || *f.TimeZone == "" {
 		return domain.Settings{}, fmt.Errorf("%w timeZone: unknown zone %q", domain.ErrInvalidSetting, *f.TimeZone)
 	}
+	warnings, err := f.warnings()
+	if err != nil {
+		return domain.Settings{}, err
+	}
 	return domain.Settings{
 		Latitude: *f.Latitude, Longitude: *f.Longitude, PlaceName: *f.PlaceName, Zone: zone,
-		WarningRegion: *f.WarningRegion, HeadlineCount: *f.HeadlineCount,
+		WarningRegion: deref(f.WarningRegion), Warnings: warnings, HeadlineCount: *f.HeadlineCount,
 		RefreshInterval:   time.Duration(*f.RefreshMinutes) * time.Minute,
 		LowBatteryPercent: *f.LowBatteryPercent,
 	}, nil
+}
+
+// warnings is where warnings come from: missing means the Met Office, as
+// every file had before the choice existed (FR-053).
+func (f settingsFile) warnings() (domain.WarningProvider, error) {
+	if f.Warnings == nil {
+		return domain.ProviderMetOffice, nil
+	}
+	p, ok := domain.ParseWarningProvider(*f.Warnings)
+	if !ok {
+		return p, fmt.Errorf("%w warnings: %q is not one of %s, %s or %s", domain.ErrInvalidSetting, *f.Warnings,
+			domain.ProviderMetOffice, domain.ProviderNWS, domain.ProviderNone)
+	}
+	return p, nil
+}
+
+// deref is a missing optional string as empty.
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
 // feeds is the feed in use and the owner's own list, with the defaults.
@@ -115,6 +142,15 @@ func (f settingsFile) feeds(fallback news.Feed) (news.Feed, []news.Feed) {
 // SaveFeed rewrites only the feed in use, keeping every other key as written.
 func (s Settings) SaveFeed(f news.Feed) error {
 	return jsonkey.Set(s.path, "feed", feeds.EntryOf(f))
+}
+
+// SavePlace writes where the dashboard is, in one step, keeping every other
+// key as written; a file not there yet is made (FR-049).
+func (s Settings) SavePlace(p domain.Place) error {
+	return jsonkey.SetAll(s.path, map[string]any{
+		"latitude": p.Latitude, "longitude": p.Longitude, "placeName": p.Name,
+		"timeZone": p.Zone, "warnings": p.Warnings.String(), "warningRegion": p.Region,
+	})
 }
 
 // Snapshots implements the application's SnapshotStore.
