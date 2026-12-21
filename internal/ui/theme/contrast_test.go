@@ -20,13 +20,14 @@ func TestContrastMatchesWCAG(t *testing.T) {
 	}
 }
 
-// TestUVBandWordsReadOnTheirBadges holds the owner's choice: black on the
-// light UV colours, white on the dark, each clearing the large-text minimum.
+// TestUVBandWordsReadOnTheirBadges holds the owner's choice: whichever of
+// black and white contrasts more, each clearing the large-text minimum. On
+// the pure hues only purple takes white.
 func TestUVBandWordsReadOnTheirBadges(t *testing.T) {
 	want := []struct {
 		band domain.UVBand
 		text string
-	}{{domain.UVLow, "black"}, {domain.UVModerate, "black"}, {domain.UVHigh, "black"}, {domain.UVVeryHigh, "white"}, {domain.UVExtreme, "white"}}
+	}{{domain.UVLow, "black"}, {domain.UVModerate, "black"}, {domain.UVHigh, "black"}, {domain.UVVeryHigh, "black"}, {domain.UVExtreme, "white"}}
 	for _, w := range want {
 		bg := UVBand(w.band)
 		got := "black"

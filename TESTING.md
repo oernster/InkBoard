@@ -89,9 +89,10 @@ panel's border (FR-046) and each other panel's source on its own (FR-047);
 the images failed when those labels were first drawn. The current
 conditions panel is also checked at its extremes: a cold temperature ends
 clear of the widest weather icon, which is itself checked against the reach
-the layout allows; every UV band's badge stays inside the panel; the readings
-column keeps its six lines apart with the wind from each quarter; each band's
-text colour clears the large-text contrast minimum. Each check was seen to
+the layout allows; the UV row beside the maximum and minimum stays inside the
+panel for every band, after the widest maximum and minimum and after none,
+clear of the index, the pressure and the condition; each band's text colour
+clears the large-text contrast minimum. Each check was seen to
 fail with its rule broken. A test was seen to fail with the label left
 undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage

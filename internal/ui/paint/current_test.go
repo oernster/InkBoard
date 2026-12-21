@@ -5,12 +5,10 @@ import (
 	"image/color"
 	"testing"
 
-	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
 	"remarkablepro-display/internal/ui/theme"
 
-	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/ui/canvas"
 )
 
@@ -41,64 +39,39 @@ func TestTheTemperatureClearsTheWeatherIcon(t *testing.T) {
 	}
 }
 
-// TestTheUVBandBadgeStaysInItsPanel holds every band's badge inside the
-// current conditions panel in both layouts, clear of the right-hand inset
-// the place name keeps.
-func TestTheUVBandBadgeStaysInItsPanel(t *testing.T) {
+// TestTheUVRowFitsItsPanel puts the UV row after the widest maximum and
+// minimum (then after none) with every band: the row stays inside the
+// current conditions panel, its band's badge follows the index, it sits
+// below the pressure and the condition ends above both it and the maximum.
+func TestTheUVRowFitsItsPanel(t *testing.T) {
+	const index = "11"
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Current
 		inside := image.Rect(r.Min.X+layout.Border, r.Min.Y+layout.Border, r.Max.X-placeInset, r.Max.Y-layout.Border)
-		for b := domain.UVLow; b <= domain.UVExtreme; b++ {
-			if box := c.uvBandBox(r, b.String()); !box.In(inside) {
-				t.Errorf("%v: %q badge %v is not inside %v", r, b, box, inside)
-			}
+		ascent, descent := c.TextHeight(layout.MaxMinPx, false)
+		y := r.Min.Y + maxMinY
+		conditionFoot := r.Min.Y + conditionY + descent
+		if top := y - ascent; conditionFoot >= top {
+			t.Errorf("%v: the condition ends at %d, into the maximum from %d", r, conditionFoot, top)
 		}
-	}
-}
-
-// columnLines is how many separate lines of ink the readings column of the
-// current conditions panel shows: any two of its rows touching merge. It
-// stops short of the panel's rounded corners, which would count as a line.
-func columnLines(img image.Image, r image.Rectangle) int {
-	x0, x1 := r.Max.X-readingsFromRight-readingIcon, r.Max.X-int(layout.Radius)
-	white := color.RGBAModel.Convert(theme.White)
-	lines, inLine := 0, false
-	for y := r.Min.Y + layout.Border; y < r.Max.Y-layout.Border; y++ {
-		ink := false
-		for x := x0; x < x1 && !ink; x++ {
-			ink = img.At(x, y) != white
-		}
-		if ink && !inLine {
-			lines++
-		}
-		inLine = ink
-	}
-	return lines
-}
-
-// TestTheReadingsColumnKeepsItsLinesApart draws the current conditions with
-// every reading present, an extreme UV and the wind from each quarter; it
-// finds the place, wind, humidity, pressure, UV and UV band lines apart.
-func TestTheReadingsColumnKeepsItsLinesApart(t *testing.T) {
-	const want = 6
-	for _, g := range []struct {
-		geo layout.Geometry
-		l   surface.Layout
-	}{{layout.Landscape, surface.Landscape}, {layout.Portrait, surface.Portrait}} {
-		p := painterIn(t, g.geo)
-		for _, from := range []float64{0, 90, 180, 270} {
-			snap := sampleSnapshot(6, false)
-			w := snap.Weather.Value
-			w.Current.WindFromDegrees = from
-			for i := range w.Days {
-				w.Days[i].UVMax = 11
-			}
-			snap.Weather = domain.Fresh(w, sampleAt)
-			v := application.ComposeView(sampleSettings(), g.l, snap, domain.Battery{Percent: 100}, nil, sampleAt)
-			if got := columnLines(p.Dashboard(v), g.geo.Current); got != want {
-				t.Errorf("%v, wind from %v: %d lines in the readings column, want %d", g.geo.Current, from, got, want)
+		for _, mm := range [][2]string{{"-20°", "-30°"}, {"", ""}} {
+			for b := domain.UVLow; b <= domain.UVExtreme; b++ {
+				badge, indexX, named := c.uvRow(c.uvStart(mm[0], mm[1], r), y, index, b.String())
+				row := badge.Union(named)
+				if !row.In(inside) {
+					t.Errorf("%v, %q: row %v is not inside %v", r, b, row, inside)
+				}
+				if after := indexX + c.TextWidth(index, layout.MaxMinPx, false); named.Min.X <= after {
+					t.Errorf("%v, %q: badge starts at %d, on the index ending %d", r, b, named.Min.X, after)
+				}
+				if foot := r.Min.Y + pressureY + descent; row.Min.Y <= foot {
+					t.Errorf("%v, %q: row top %d reaches the pressure ending %d", r, b, row.Min.Y, foot)
+				}
+				if row.Min.Y <= conditionFoot {
+					t.Errorf("%v, %q: row top %d reaches the condition ending %d", r, b, row.Min.Y, conditionFoot)
+				}
 			}
 		}
 	}

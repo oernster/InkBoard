@@ -182,6 +182,17 @@ Acceptance: in both layouts every band's badge lies inside the current
 conditions panel; with a UV of 11 and the wind from each quarter, the readings
 column shows its six lines apart; each band's text clears WCAG 2's 3:1 minimum
 for large text.
+Amendment 1 (2026-12-21, after the baseline, chosen by the owner): the UV
+reading moves out of the readings column onto the maximum and minimum's line,
+after the minimum: the "UV" badge, the index and the band's badge on one row,
+so the band's name reads as the index's. On a line of its own it was not clear
+what "Low" described. The condition sits higher and the maximum and minimum a
+little lower than on LAYOUT-MOCKUP.svg to make the room; the readings column
+keeps the mock-up's spacing. This replaces the line of its own above.
+Acceptance: in both layouts, after the widest maximum and minimum and after
+none, every band's row lies inside the current conditions panel, its band's
+badge starts after the index and the row sits below the pressure and the
+condition; each band's text clears WCAG 2's 3:1 minimum for large text.
 
 **FR-011 Sun times** (Must)
 The dashboard shall display today's sunrise and sunset in local 24-hour time.
@@ -211,6 +222,12 @@ a colour weather icon and the maximum and minimum temperature in °C.
 The dashboard shall display the current EAQI as a face icon coloured by band
 (good and fair green, moderate amber, poor and worse red) with the band name,
 plus PM2.5, PM10, NO2 and SO2 in µg/m³.
+Amendment 2 (2026-12-21, after the baseline, chosen by the owner): the
+smiling face for good and fair is yellow rather than green, so it reads as
+joyful; the mock-up's green looked gloomy to the owner. Moderate stays amber;
+poor and worse stay red.
+Acceptance: good and fair draw the face in the theme's yellow, moderate in
+amber and poor, very poor and extremely poor in red.
 
 **FR-017 Weather warnings** (Should)
 While the configured Met Office region has at least one active warning, the
@@ -457,6 +474,7 @@ the same sources, built from the same names.
 | NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling, in either layout | Screenshot on the tablet |
 | NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable); descriptions, axis labels and the footer may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
 | NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
+| NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black, white and the chart's pale rain bars aside | Inspection of the theme; owner compares the tablet |
 | NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |
 | NFR-NET-002 | Each request times out after 20 seconds | Test against a stalled server |
 | NFR-RATE-001 | Requests stay below 5% of the Open-Meteo free limit of 10,000 per day | Arithmetic: 96 cycles × 2 requests = 192 |
@@ -465,6 +483,15 @@ the same sources, built from the same names.
 | NFR-LOG-001 | Every failed request is logged with source, time and reason to a log file under `/home`, capped in size | Planted failure, then read the log |
 | NFR-RECOVER-001 | Closing and reopening the dashboard shows the cached data within 5 seconds, before the first new fetch completes | Stopwatch on the tablet |
 | NFR-PRIV-001 | No data leaves the tablet beyond the location coordinates sent to Open-Meteo | Code review of every request |
+
+Amendment 3 (2026-12-21, after the baseline, chosen by the owner) adds
+NFR-COLOUR-002. The owner saw the dashboard in muted greys on the tablet,
+while the probe card had shown every colour vivid. The probe drew pure hues;
+the theme had taken LAYOUT-MOCKUP.svg's darker shades (green 2e9d3a, for
+one). The shared red moves with it, so the newspaper's icon and the feed
+screen's note change too. Under FR-010's contrast rule the "Very high" badge
+now takes black text, which contrasts more with pure red than white does;
+only purple keeps white.
 
 ### 3.3 External interfaces
 

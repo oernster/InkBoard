@@ -17,21 +17,23 @@ import (
 // layouts, the offset is measured from the edge it keeps to (the ...FromRight
 // and ...Up names), so landscape keeps its mock-up positions exactly.
 const (
-	dateX, dateY       = 32, 100
-	sunFromRight       = 300
-	sunRadiusSmall     = 16
-	sunHorizon         = 20
-	sunTextGap         = 30
-	sunriseY, sunsetY  = 48, 108
-	sunTextDrop        = 16
-	moonFromRight      = 66
-	moonRadius         = 44
-	moonEdge           = 4
-	tempX, tempY       = 24, 276
-	unitGap, unitY     = 8, 106
-	maxMinX, maxMinY   = 32, 390
+	dateX, dateY      = 32, 100
+	sunFromRight      = 300
+	sunRadiusSmall    = 16
+	sunHorizon        = 20
+	sunTextGap        = 30
+	sunriseY, sunsetY = 48, 108
+	sunTextDrop       = 16
+	moonFromRight     = 66
+	moonRadius        = 44
+	moonEdge          = 4
+	tempX, tempY      = 24, 276
+	unitGap, unitY    = 8, 106
+	// The maximum and minimum sit a little lower than on the mock-up while
+	// the condition sits higher: the UV row shares their line (FR-010).
+	maxMinX, maxMinY   = 32, 396
 	maxMinGap          = 32
-	iconY, conditionY  = 150, 346
+	iconY, conditionY  = 150, 322
 	iconBeforeReadings = 220
 	// iconReach is the farthest a full-size weather icon reaches left of
 	// its centre: Mainly clear and Showers by day, measured 2026-12-21 and
@@ -39,32 +41,33 @@ const (
 	iconReach = 134
 	// iconClearance is the white kept between the temperature's unit and
 	// the weather icon.
-	iconClearance           = 16
-	conditionBeforeReadings = 235
-	placeInset, placeY      = 24, 52
-	readingsFromRight       = 320
-	readingIcon             = 24
-	readingValue            = 80
-	readingUnitGap          = 12
-	windY, windTextY        = 102, 124
-	// The readings below the wind sit closer than on the mock-up, so the UV
-	// band's name has a line of its own beneath the index (FR-010).
-	humidityY, humidityTextY = 187, 212
-	pressureY                = 272
-	badgeY, badgeW, badgeH   = 282, 64, 52
+	iconClearance            = 16
+	conditionBeforeReadings  = 235
+	placeInset, placeY       = 24, 52
+	readingsFromRight        = 320
+	readingIcon              = 24
+	readingValue             = 80
+	readingUnitGap           = 12
+	windY, windTextY         = 102, 124
+	humidityY, humidityTextY = 201, 226
+	pressureY                = 306
+	badgeW, badgeH           = 64, 52
 	badgeRadius              = 8
-	uvTextY                  = 328
-	bandGap                  = 10
-	bandPadX, bandPadY       = 12, 4
-	plotLeft, plotRight      = 116, 30
-	plotTop, plotBottomUp    = 62, 98
-	axisLabelX, axisLabelUp  = 96, 10
-	gridDash, gridWidth      = 8, 2
-	curveWidth               = 10
-	rainScale                = 0.5
-	rainBarShare             = 0.7
-	hourLabelUp, legendUp    = 50, 15
-	dayNameY                 = 80
+	// The UV row follows the minimum after uvRowGap; its badge's top is
+	// uvBadgeRise above the line's baseline and its band's name follows
+	// the index after uvGap.
+	uvRowGap, uvBadgeRise   = 40, 46
+	uvGap                   = 24
+	bandPadX, bandPadY      = 12, 4
+	plotLeft, plotRight     = 116, 30
+	plotTop, plotBottomUp   = 62, 98
+	axisLabelX, axisLabelUp = 96, 10
+	gridDash, gridWidth     = 8, 2
+	curveWidth              = 10
+	rainScale               = 0.5
+	rainBarShare            = 0.7
+	hourLabelUp, legendUp   = 50, 15
+	dayNameY                = 80
 	// dayIconScale is the icon's size when the day name and temperatures
 	// are dayIconSpan apart, as on LAYOUT-MOCKUP.svg; a shorter panel
 	// shrinks it in proportion so it clears both.
@@ -178,24 +181,41 @@ func (c frame) current(v application.DashboardView) {
 	if w.UVIndex == "" {
 		return
 	}
-	badge := image.Rect(x, r.Min.Y+badgeY, x+badgeW, r.Min.Y+badgeY+badgeH)
-	c.Polygon(canvas.RoundRectPoints(badge, badgeRadius), theme.UVBand(w.UVBand))
-	c.Text(labelUV, badge.Min.X+badgeW/2, badge.Max.Y-(badgeH-layout.BadgePx)/2, layout.BadgePx, true, theme.Black, canvas.Middle)
-	c.Text(w.UVIndex, x+readingValue, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, canvas.Start)
-	box := c.uvBandBox(r, w.UVBand.String())
+	y := r.Min.Y + maxMinY
+	badge, indexX, named := c.uvRow(c.uvStart(w.Max, w.Min, r), y, w.UVIndex, w.UVBand.String())
 	bg := theme.UVBand(w.UVBand)
-	c.Polygon(canvas.RoundRectPoints(box, badgeRadius), bg)
+	c.Polygon(canvas.RoundRectPoints(badge, badgeRadius), bg)
+	c.Text(labelUV, badge.Min.X+badgeW/2, badge.Max.Y-(badgeH-layout.BadgePx)/2, layout.BadgePx, true, theme.Black, canvas.Middle)
+	c.Text(w.UVIndex, indexX, y, layout.MaxMinPx, false, theme.Black, canvas.Start)
+	c.Polygon(canvas.RoundRectPoints(named, badgeRadius), bg)
 	ascent, _ := c.TextHeight(layout.MaxMinPx, false)
-	c.Text(w.UVBand.String(), box.Min.X+bandPadX, box.Min.Y+bandPadY+ascent, layout.MaxMinPx, false, theme.On(bg), canvas.Start)
+	c.Text(w.UVBand.String(), named.Min.X+bandPadX, named.Min.Y+bandPadY+ascent, layout.MaxMinPx, false, theme.On(bg), canvas.Start)
 }
 
-// uvBandBox is the badge in r that names the UV band, at the reading size
-// on a line of its own under the index: beside it, "Moderate" or "Very
-// high" would run out of the column.
-func (c frame) uvBandBox(r image.Rectangle, band string) image.Rectangle {
-	x, top := r.Max.X-readingsFromRight, r.Min.Y+badgeY+badgeH+bandGap
+// uvStart is where the UV row starts in r: after the minimum, else where
+// the maximum would be when there is none.
+func (c frame) uvStart(maxText, minText string, r image.Rectangle) int {
+	x := r.Min.X + maxMinX
+	if maxText == "" {
+		return x
+	}
+	x += c.TextWidth(labelMax+maxText, layout.MaxMinPx, false) + maxMinGap
+	return x + c.TextWidth(labelMin+minText, layout.MaxMinPx, false) + uvRowGap
+}
+
+// uvRow is where the UV row's parts sit when it starts at x on the line
+// whose baseline is y: the "UV" badge, the index's start and the badge
+// naming the band, all on one row so the name reads as the index's
+// (FR-010).
+func (c frame) uvRow(x, y int, index, band string) (badge image.Rectangle, indexX int, named image.Rectangle) {
+	badge = image.Rect(x, y-uvBadgeRise, x+badgeW, y-uvBadgeRise+badgeH)
+	indexX = x + readingValue
 	ascent, descent := c.TextHeight(layout.MaxMinPx, false)
-	return image.Rect(x, top, x+c.TextWidth(band, layout.MaxMinPx, false)+2*bandPadX, top+ascent+descent+2*bandPadY)
+	h := ascent + descent + 2*bandPadY
+	left := indexX + c.TextWidth(index, layout.MaxMinPx, false) + uvGap
+	top := badge.Min.Y + badgeH/2 - h/2
+	named = image.Rect(left, top, left+c.TextWidth(band, layout.MaxMinPx, false)+2*bandPadX, top+h)
+	return badge, indexX, named
 }
 
 // reading draws a value with its unit beside it in smaller type.
