@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InkBoard: your world at a glance, on a reMarkable Paper Pro</title>
+  <meta name="description" content="InkBoard turns a reMarkable Paper Pro into a colour dashboard: weather, today's temperature and rain, five days ahead, air quality, weather warnings, news headlines and the battery, refreshed every 15 minutes.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="InkBoard">
+  <meta property="og:title" content="InkBoard: your world at a glance">
+  <meta property="og:description" content="A colour dashboard for the reMarkable Paper Pro: weather, air quality, warnings, headlines and the battery, refreshed every 15 minutes. Free and open source.">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "InkBoard",
+    "operatingSystem": "reMarkable Paper Pro (developer mode, xovi and AppLoad)",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "A colour dashboard for the reMarkable Paper Pro: today's weather, today's hourly temperature and rain, five days ahead, air quality, weather warnings in the UK and the US, news headlines and the tablet's battery.",
+    "codeRepository": "https://github.com/oernster/InkBoard",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    "author": {"@type": "Person", "name": "Oliver Ernster", "url": "https://github.com/oernster"}
+  }
+  </script>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
+<script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="./">
+    <img src="inkboard-512.png" alt="InkBoard icon">
+    <span>InkBoard</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link" href="#what">What it shows</a>
+    <a class="nav-link" href="#install">Install</a>
+    <a class="nav-link" href="#docs">Documents</a>
+    <a class="btn-primary" href="https://github.com/oernster/InkBoard"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <img class="hero-icon fade" src="inkboard-512.png" width="168" height="168" alt="InkBoard app icon" fetchpriority="high" decoding="async">
+  <p class="wordmark fade">InkBoard</p>
+  <p class="wordmark-gloss fade">Your world at a glance.</p>
+  <div class="badge fade"><span class="badge-dot"></span>Free for the reMarkable Paper Pro</div>
+  <h1 class="fade d1">A colour dashboard<br><span class="accent">for the shelf.</span></h1>
+  <p class="hero-desc fade d2">
+    InkBoard turns a reMarkable Paper Pro into an <strong>always-on information panel</strong>:
+    today's weather, the day's temperature and rain from midnight, five days ahead, air quality,
+    weather warnings, news headlines and the battery, <strong>refreshed every 15 minutes</strong>.
+    It fills the screen whichever way the tablet is held.
+  </p>
+  <div class="hero-cta fade d3">
+    <a class="btn-primary" href="#install">How to install it</a>
+    <a class="btn-secondary" href="https://github.com/oernster/InkBoard">Source on GitHub</a>
+  </div>
+  <div class="hero-shot fade d3">
+    <div class="shot">
+      <img src="inkboard-landscape.png" width="2160" height="1620" alt="InkBoard in landscape, drawn from live data for London: the current temperature with today's high, low and UV beside it, sunrise, sunset and the moon, five days ahead, the European Air Quality Index, today's temperature over the chance of rain from midnight, BBC Science headlines and the battery.">
+    </div>
+    <p class="shot-caption">Live data for London, drawn by the app's own painter. A computer has no tablet battery, so it reads as unknown.</p>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-value">15 min</div><div class="stat-label">Between refreshes</div></div>
+    <div class="stat"><div class="stat-value">Both ways</div><div class="stat-label">Landscape and portrait</div></div>
+    <div class="stat"><div class="stat-value">32 feeds</div><div class="stat-label">From 11 publishers</div></div>
+    <div class="stat"><div class="stat-value">UK and US</div><div class="stat-label">Weather warnings</div></div>
+    <div class="stat"><div class="stat-value">Free</div><div class="stat-label">Open source, GPL-3.0</div></div>
+    <div class="stat"><div class="stat-value">No account</div><div class="stat-label">Public data only</div></div>
+  </div>
+</div>
+
+<section class="section" id="what">
+  <div class="section-label">What it shows</div>
+  <h2 class="section-title">One screen,<br>read from across the room.</h2>
+  <div class="features-grid">
+    <div class="feat">
+      <h3>Weather now</h3>
+      <p>Temperature, condition, wind with its direction, humidity and pressure, with today's high,
+      low and UV listed beside the temperature. Metric or imperial units, chosen from the menu.</p>
+    </div>
+    <div class="feat">
+      <h3>Today, hour by hour</h3>
+      <p>The day's temperature from midnight to midnight as a line over bars for the chance of rain,
+      each scale drawn in the colour of what it measures.</p>
+    </div>
+    <div class="feat">
+      <h3>Five days ahead</h3>
+      <p>Each day's high and low with its unit, plus sunrise, sunset and the moon's phase.</p>
+    </div>
+    <div class="feat">
+      <h3>Air quality</h3>
+      <p>The European Air Quality Index with PM2.5, PM10, NO2 and SO2.</p>
+    </div>
+    <div class="feat">
+      <h3>Weather warnings</h3>
+      <p>The first active warning: from the Met Office for a place in the UK, from the National
+      Weather Service for one in the US.</p>
+    </div>
+    <div class="feat">
+      <h3>Headlines you can read</h3>
+      <p>Headlines from the feed in use, chosen by category from 32 UK and international feeds or
+      your own. Tap one to read the whole story with its pictures, a page at a time.</p>
+    </div>
+  </div>
+</section>
+
+<div class="split-band">
+  <section class="section">
+    <div class="section-label">Worth knowing first</div>
+    <h2 class="section-title">What it does not do.</h2>
+    <div class="features-grid pairs">
+      <div class="feat">
+        <h3>It does not ask where you are</h3>
+        <p>The place is set in a settings file. A command run on a computer fills it in from a
+        postcode, a place name or coordinates; the tablet never looks a place up.</p>
+      </div>
+      <div class="feat">
+        <h3>It needs developer mode</h3>
+        <p>It runs as an AppLoad app on xovi, which needs the tablet in developer mode. Turning that
+        on erases the tablet.</p>
+      </div>
+      <div class="feat">
+        <h3>It does not work offline</h3>
+        <p>Without a connection it shows the last data it had, with the time in red.</p>
+      </div>
+      <div class="feat">
+        <h3>It keeps no history</h3>
+        <p>Only the latest answer from each source is kept.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="section" id="install">
+  <div class="section-label">Install</div>
+  <h2 class="section-title">Built from source,<br>copied over SSH.</h2>
+  <p class="section-sub">There is no packaged download. The deployment guide, in outline:</p>
+  <ol class="steps">
+    <li>Turn on <strong>developer mode</strong> on the tablet (<strong>this erases it</strong>),
+      connect over USB at <code class="inline">10.11.99.1</code> with the root password from its
+      settings, add an SSH key and turn on SSH over Wi-Fi with
+      <code class="inline">rm-ssh-over-wlan on</code>.</li>
+    <li>Install <strong>xovi</strong> and <strong>AppLoad</strong>.</li>
+    <li>With Go 1.26 installed, clone the repository and run its build and deploy scripts. The
+      shared module, reMarkablePro-common, is fetched beside it the first time.</li>
+    <li>Open AppLoad on the tablet and start InkBoard.</li>
+  </ol>
+  <div class="code-block">
+    <div class="code-block-head">PowerShell</div>
+<pre>git clone https://github.com/oernster/InkBoard.git
+Set-Location InkBoard
+.\build.ps1
+.\deploy.ps1 -Tablet &lt;tablet address&gt; -SettingsFile &lt;path to your settings.json&gt;</pre>
+  </div>
+  <div class="prose" style="margin-top:1.75rem;">
+    <p>Every step and menu is in the shared module's
+    <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md">SETUP.md</a>;
+    the settings file, updating, the log and removing it again are in
+    <a href="https://github.com/oernster/InkBoard/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
+  </div>
+</section>
+
+<div class="split-band">
+  <section class="section" id="docs">
+    <div class="section-label">Documents</div>
+    <h2 class="section-title">Everything else is on GitHub.</h2>
+    <div class="features-grid pairs">
+      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/README.md"><h3>README</h3><p>What it does, who it is for, where it keeps things and its data sources.</p></a>
+      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/DEVELOPMENT.md"><h3>DEVELOPMENT</h3><p>Tools, building, deploying, the settings file and the log.</p></a>
+      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/ARCHITECTURE.md"><h3>ARCHITECTURE</h3><p>The layers, the invariants and how failures are handled.</p></a>
+      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/TESTING.md"><h3>TESTING</h3><p>The gate and what each suite proves.</p></a>
+      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/REQUIREMENTS.md"><h3>REQUIREMENTS</h3><p>What it must do, rule by rule.</p></a>
+      <a class="feat doc-card" href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md"><h3>SETUP</h3><p>Preparing the tablet: developer mode, SSH, xovi and AppLoad.</p></a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <a class="footer-brand" href="./">
+        <img src="inkboard-512.png" alt="InkBoard">
+        <span>InkBoard</span>
+      </a>
+      <nav class="footer-links">
+        <a href="https://github.com/oernster/InkBoard"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
+        <a href="https://github.com/oernster/Inkquirer">Inkquirer, the newspaper</a>
+        <a href="https://github.com/oernster/InkBoard/blob/main/LICENSE">Licence (GPL-3.0)</a>
+        <a href="https://ernster.dev">More of my work</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>Weather and air quality from Open-Meteo.com (CC BY 4.0), with air quality from CAMS;
+      warnings from the Met Office and the National Weather Service; headlines from the publisher
+      of the feed in use. Free and open source under GPL-3.0.
+      A commercial licence for my own code is also available, separately from the open-source licence: see
+      <a href="https://ernster.dev/commercial-licensing.html">commercial licensing</a>.
+      &copy; Oliver Ernster</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

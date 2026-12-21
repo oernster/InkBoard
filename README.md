@@ -29,8 +29,7 @@ want the tablet to sit on a shelf as an always-on information panel.
 
 ## Who it is not for
 
-Anyone without developer mode: AppLoad needs it. Anyone wanting finance
-figures, an indoor sensor or a ticking clock: none are offered.
+Anyone without developer mode: AppLoad needs it.
 
 ## What it does
 
@@ -66,8 +65,9 @@ figures, an indoor sensor or a ticking clock: none are offered.
 - A menu button at the bottom right offers four choices: change the news
   feed; About (the logo, the version, the author and the open-source credits); the
   licence; Close InkBoard. Feeds are chosen by category from a built-in
-  catalogue of UK and international feeds (Top stories, UK, World,
-  Technology, Science, Sport, Business), plus any of your own listed in the
+  catalogue of 32 UK and international feeds from 11 publishers (Top
+  stories, UK, World, Technology, Science, Environment, Sport, Business),
+  plus any of your own listed in the
   settings file. There is no typed search.
 
 ## What it does not do
