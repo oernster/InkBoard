@@ -82,12 +82,16 @@ func run() int {
 		return 1
 	}
 	defer screen.Close()
-	landscape, err := paint.New(layout.Landscape)
+	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
+	if err != nil {
+		log.Printf("about: %v", err)
+	}
+	landscape, err := paint.New(layout.Landscape, info.About.Title)
 	if err != nil {
 		log.Printf("%v", err)
 		return 1
 	}
-	portrait, err := paint.New(layout.Portrait)
+	portrait, err := paint.New(layout.Portrait, info.About.Title)
 	if err != nil {
 		log.Printf("%v", err)
 		return 1
@@ -104,10 +108,6 @@ func run() int {
 		News:     feeds.NewNews(httpClient),
 	}, snapshots, clock, log)
 
-	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
-	if err != nil {
-		log.Printf("about: %v", err)
-	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	app.New(app.Deps{

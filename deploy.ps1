@@ -1,5 +1,5 @@
 # Copies build\inkboard to the tablet's AppLoad folder over SSH; uploads a
-# settings file only when -SettingsFile names one. Close the dashboard on
+# settings file only when -SettingsFile names one. Close InkBoard on
 # the tablet first. The steps are the shared module's deploy-app.ps1.
 param(
     [Parameter(Mandatory)][string]$Tablet,

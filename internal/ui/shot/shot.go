@@ -34,7 +34,7 @@ func Draw(ctx context.Context, s domain.Settings, r application.Refresher, now t
 		name string
 		g    layout.Geometry
 	}{{"dashboard-landscape.png", layout.Landscape}, {"dashboard-portrait.png", layout.Portrait}} {
-		p, err := paint.New(l.g)
+		p, err := paint.New(l.g, "") // a shot draws no menu, so needs no name
 		if err != nil {
 			return nil, err
 		}

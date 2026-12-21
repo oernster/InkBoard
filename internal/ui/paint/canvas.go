@@ -17,16 +17,18 @@ type Painter struct {
 	g       layout.Geometry
 	fonts   *canvas.Fonts
 	screens *screens.Painter
+	name    string // the app's, for the Close button
 }
 
-// New parses the embedded fonts for a painter drawing in g. A failure is a
-// build defect, since the font files are part of the binary.
-func New(g layout.Geometry) (*Painter, error) {
+// New parses the embedded fonts for a painter drawing in g, its menu's
+// Close button naming the app called name. A failure is a build defect,
+// since the font files are part of the binary.
+func New(g layout.Geometry, name string) (*Painter, error) {
 	fonts, err := canvas.NewFonts()
 	if err != nil {
 		return nil, err
 	}
-	return &Painter{g: g, fonts: fonts, screens: screens.NewPainter(g.Geometry, fonts)}, nil
+	return &Painter{g: g, fonts: fonts, screens: screens.NewPainter(g.Geometry, fonts), name: name}, nil
 }
 
 // Geometry is the layout this painter draws in, which taps on its frames are

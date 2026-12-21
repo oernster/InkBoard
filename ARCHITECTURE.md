@@ -176,7 +176,7 @@ timer (interval from settings)
 ```
 
 A tap on the menu button (its drawing plus a 24 px margin) shows the menu.
-"Close the dashboard" ends the loop, after which `main` sends AppLoad the terminate message;
+"Close InkBoard" ends the loop, after which `main` sends AppLoad the terminate message;
 "Back" or a minute without a choice redraws the dashboard as it was. "About"
 shows the app's name, logo, author and open source credits; "Licence" shows
 the licence page by page (FR-033 amendment 5); Back on either shows the menu

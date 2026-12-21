@@ -2,6 +2,7 @@ package paint
 
 import (
 	"image"
+	"slices"
 
 	"inkboard/internal/ui/layout"
 	"remarkablepro-common/ui/screens"
@@ -11,22 +12,29 @@ import (
 // wording.
 const (
 	MenuFeedsLabel = "Change news feed"
-	MenuCloseLabel = "Close the dashboard"
 	MenuBackLabel  = screens.BackLabel
 )
 
-// menuLabels are the menu's buttons in their places.
-var menuLabels = []string{
+// menuButtons are the menu's buttons in their places; Close is named by
+// menuLabels.
+var menuButtons = []string{
 	layout.MenuFeeds: MenuFeedsLabel, layout.MenuAbout: screens.AboutLabel, layout.MenuLicence: screens.LicenceLabel,
-	layout.MenuClose: MenuCloseLabel, layout.MenuBack: MenuBackLabel,
+	layout.MenuBack: MenuBackLabel,
+}
+
+// menuLabels are the menu's buttons in their places, Close naming the app.
+func (p *Painter) menuLabels() []string {
+	labels := slices.Clone(menuButtons)
+	labels[layout.MenuClose] = screens.CloseLabel(p.name)
+	return labels
 }
 
 // menuButton draws the corner control that opens the menu.
 func (c frame) menuButton() { screens.MenuControl(c.Canvas, c.p.g.MenuControl) }
 
 // Menu draws the menu screen: change the news feed, About, Licence, close
-// the dashboard or go back, each a button far larger than a fingertip.
-func (p *Painter) Menu() *image.RGBA { return p.screens.Menu(menuLabels) }
+// the app or go back, each a button far larger than a fingertip.
+func (p *Painter) Menu() *image.RGBA { return p.screens.Menu(p.menuLabels()) }
 
 // About draws the About screen (FR-033 amendment 5).
 func (p *Painter) About(a screens.About) *image.RGBA { return p.screens.About(a) }

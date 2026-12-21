@@ -367,6 +367,11 @@ its icon. About shall show "Your world at a glance" under the name.
 Acceptance: AppLoad lists InkBoard with the logo; About shows "InkBoard"
 with "Your world at a glance" between it and the logo; the settings chosen
 before the rename still apply after it.
+Amendment 7 (2026-12-21, asked for by the owner): the menu's "Close the
+dashboard" shall read "Close" with the app's name from its AppLoad
+manifest, "Close InkBoard"; it closes the app as before.
+Acceptance: the menu shows "Close InkBoard" and every label fits its button
+in both layouts.
 
 **FR-034 Story page** (Must; added 2026-12-21)
 When the owner taps a headline on the dashboard, the dashboard shall show

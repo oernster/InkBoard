@@ -2,6 +2,7 @@ package paint
 
 import (
 	"image"
+	"inkboard"
 	"os"
 	"testing"
 	"time"
@@ -72,9 +73,19 @@ var layouts = []layout.Geometry{layout.Landscape, layout.Portrait}
 
 func painter(t *testing.T) *Painter { return painterIn(t, layout.Landscape) }
 
+// appName is the app's name from its own manifest, as main reads it.
+func appName(t *testing.T) string {
+	t.Helper()
+	name, err := screens.AppName(inkboard.Manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return name
+}
+
 func painterIn(t *testing.T, g layout.Geometry) *Painter {
 	t.Helper()
-	p, err := New(g)
+	p, err := New(g, appName(t))
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -117,10 +128,10 @@ func TestFooterTextClearsTheWidestBattery(t *testing.T) {
 func TestMenuMatchesGoldenAndEveryLabelFitsItsButton(t *testing.T) {
 	testkit.Golden(t, "menu", painter(t).Menu())
 	for _, g := range layouts {
-		c := painterIn(t, g).newFrame()
-		for label, r := range map[string]image.Rectangle{
-			MenuFeedsLabel: g.Menu[layout.MenuFeeds], MenuCloseLabel: g.Menu[layout.MenuClose], MenuBackLabel: g.Menu[layout.MenuBack],
-		} {
+		p := painterIn(t, g)
+		c := p.newFrame()
+		for i, label := range p.menuLabels() {
+			r := g.Menu[i]
 			if w := c.TextWidth(label, screens.MenuPx, true); w > r.Dx()-2*layout.Pad {
 				t.Errorf("%s: %q is %d wide in a %d button", g.Layout, label, w, r.Dx())
 			}

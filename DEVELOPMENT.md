@@ -123,7 +123,7 @@ Check it worked by the exit code, not the text:
 ## Deploying
 
 A running binary cannot be replaced, so close the dashboard first, either
-from its own menu (Close the dashboard) or over SSH:
+from its own menu (Close InkBoard) or over SSH:
 
 ```powershell
 ssh root@<tablet address> 'pidof inkboard && kill $(pidof inkboard) || echo not running'
@@ -163,7 +163,7 @@ Then open AppLoad on the tablet and start InkBoard.
 
 ## Updating
 
-Close the dashboard, build, deploy without `-SettingsFile`, start it again.
+Close InkBoard, build, deploy without `-SettingsFile`, start it again.
 The settings and the cached data stay where they are, so the screen comes back
 with the last good data before the first refresh lands.
 
