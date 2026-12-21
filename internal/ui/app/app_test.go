@@ -26,7 +26,7 @@ var (
 	errDown = errors.New("down")
 	// geo is the layout the tests' screen starts in.
 	geo     = layout.Landscape
-	menuTap = image.Pt(geo.MenuControl.Min.X+1, geo.MenuControl.Min.Y+1)
+	menuTap = geo.OnScreen(image.Pt(geo.MenuControl.Min.X+1, geo.MenuControl.Min.Y+1))
 	now     = time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 )
 

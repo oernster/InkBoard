@@ -58,14 +58,14 @@ func TestPortraitTapsAreReadAgainstThePortraitGeometry(t *testing.T) {
 		t.Fatalf("held portrait, the dashboard was drawn %s", got.Layout)
 	}
 	last := g.HeadlineBlocks(g.NewsPanel(false), len(hs))
-	r.screen.Tap(centre(last[len(last)-1]))
+	r.screen.Tap(g.OnScreen(centre(last[len(last)-1])))
 	if got := r.screen.Wait(t); !strings.HasPrefix(got.Kind, "story:h:0:") {
 		t.Fatalf("tapping the last portrait headline showed %q", got.Kind)
 	}
 	r.screen.Wait(t)
 	r.screen.Tap(centre(g.StoryBack))
 	r.screen.Wait(t)
-	r.screen.Tap(image.Pt(g.MenuControl.Min.X+1, g.MenuControl.Min.Y+1))
+	r.screen.Tap(g.OnScreen(image.Pt(g.MenuControl.Min.X+1, g.MenuControl.Min.Y+1)))
 	if got := r.screen.Wait(t); got.Kind != menuFrame {
 		t.Errorf("the portrait corner showed %q, want the menu", got.Kind)
 	}

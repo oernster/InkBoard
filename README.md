@@ -4,9 +4,9 @@
 
 ![The dashboard in landscape, drawn from live data for London](docs/inkboard-landscape.png)
 
-*Live weather, air quality and BBC headlines for London, drawn by the app's
-own painter with `cmd/screenshot`. A computer has no tablet battery, so the
-battery reads as unknown.*
+*Live weather, air quality and BBC Technology headlines for London, drawn
+by the app's own painter with `cmd/screenshot`. A computer has no tablet
+battery, so the battery reads as unknown.*
 
 A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
 temperature and rain outlook, five days ahead, air quality, Met Office
@@ -34,10 +34,15 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 
 ## What it does
 
+- A banner across the top naming the app, InkBoard, with its subtitle;
+  every panel is drawn a little smaller beneath it so the whole layout
+  still fits the screen.
 - Current conditions: temperature, condition, wind in km/h with its
   direction, humidity, pressure and UV, with today's high and low.
 - Sunrise, sunset and the moon's phase.
-- A 24-hour temperature curve with the chance of rain.
+- A 24-hour temperature line over bars for the chance of rain, with a key
+  naming each in its own colour, °C on the side and the hours along the
+  foot.
 - Five days ahead.
 - The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
 - The first active Met Office warning for the configured region.
@@ -49,8 +54,9 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
   dashboard.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
-- A menu button at the bottom right changes the news feed or closes the
-  dashboard. Feeds are chosen by category from a built-in
+- A menu button at the bottom right offers four choices: change the news
+  feed; About (the logo, the author and the open-source credits); the
+  licence; Close InkBoard. Feeds are chosen by category from a built-in
   catalogue of UK and international feeds (Top stories, UK, World,
   Technology, Science, Sport, Business), plus any of your own listed in the
   settings file. There is no typed search.

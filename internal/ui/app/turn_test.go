@@ -43,7 +43,7 @@ func TestATurnRedrawsTheDashboardWithTheLayoutsOwnHeadlines(t *testing.T) {
 		t.Errorf("portrait drew %d headlines, want %d", drawn, domain.MaxHeadlines)
 	}
 	p := layout.Portrait
-	r.screen.Tap(centre(p.MenuControl))
+	r.screen.Tap(p.OnScreen(centre(p.MenuControl)))
 	expectIn(t, r, menuFrame, surface.Portrait)
 }
 

@@ -13,6 +13,7 @@ import (
 	"inkboard/internal/domain"
 	"inkboard/internal/ui/layout"
 	"inkboard/internal/ui/paint"
+	"remarkablepro-common/ui/screens"
 )
 
 // Shot is one picture and the file name it is saved under.
@@ -26,15 +27,16 @@ type Shot struct {
 var errNoBattery = errors.New("no tablet battery on a computer")
 
 // Draw fetches every source once for the place in s, then paints the result
-// in the landscape layout and the portrait one, in that order.
-func Draw(ctx context.Context, s domain.Settings, r application.Refresher, now time.Time) ([]Shot, error) {
+// in the landscape layout and the portrait one, in that order, under the
+// banner about describes.
+func Draw(ctx context.Context, s domain.Settings, r application.Refresher, now time.Time, about screens.About) ([]Shot, error) {
 	snap := r.Refresh(ctx, s, domain.Snapshot{})
 	var out []Shot
 	for _, l := range []struct {
 		name string
 		g    layout.Geometry
-	}{{"dashboard-landscape.png", layout.Landscape}, {"dashboard-portrait.png", layout.Portrait}} {
-		p, err := paint.New(l.g, "") // a shot draws no menu, so needs no name
+	}{{"inkboard-landscape.png", layout.Landscape}, {"inkboard-portrait.png", layout.Portrait}} {
+		p, err := paint.New(l.g, about)
 		if err != nil {
 			return nil, err
 		}

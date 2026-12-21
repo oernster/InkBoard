@@ -73,19 +73,20 @@ var layouts = []layout.Geometry{layout.Landscape, layout.Portrait}
 
 func painter(t *testing.T) *Painter { return painterIn(t, layout.Landscape) }
 
-// appName is the app's name from its own manifest, as main reads it.
-func appName(t *testing.T) string {
+// appAbout is the app's name and subtitle from its own files, as main
+// reads them.
+func appAbout(t *testing.T) screens.About {
 	t.Helper()
-	name, err := screens.AppName(inkboard.Manifest)
+	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return name
+	return info.About
 }
 
 func painterIn(t *testing.T, g layout.Geometry) *Painter {
 	t.Helper()
-	p, err := New(g, appName(t))
+	p, err := New(g, appAbout(t))
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}

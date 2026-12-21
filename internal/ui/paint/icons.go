@@ -1,7 +1,6 @@
 package paint
 
 import (
-	"image"
 	"image/color"
 	"math"
 
@@ -149,26 +148,21 @@ func (c frame) outline(pts [][2]float64, width float64, col color.Color) {
 func (c frame) moon(cx, cy, r, fraction, edge float64) {
 	lit, waxing := domain.MoonLit(fraction)
 	k := 1 - 2*lit
-	box := image.Rect(int(cx-r), int(cy-r), int(cx+r)+1, int(cy+r)+1)
-	for y := box.Min.Y; y < box.Max.Y; y++ {
-		dy := (float64(y) + 0.5 - cy) / r
-		for x := box.Min.X; x < box.Max.X; x++ {
-			dx := (float64(x) + 0.5 - cx) / r
-			if dx*dx+dy*dy > 1 {
-				continue
-			}
-			w := math.Sqrt(1 - dy*dy)
-			on := dx >= w*k
-			if !waxing {
-				on = dx <= -w*k
-			}
-			col := theme.Black
-			if on {
-				col = theme.White
-			}
-			c.Img.SetRGBA(x, y, col)
+	c.Paint(canvas.CircleBox(cx, cy, r), func(x, y float64) (color.RGBA, bool) {
+		dx, dy := (x-cx)/r, (y-cy)/r
+		if dx*dx+dy*dy > 1 {
+			return theme.White, false // outside the disc: left as it is
 		}
-	}
+		w := math.Sqrt(1 - dy*dy)
+		on := dx >= w*k
+		if !waxing {
+			on = dx <= -w*k
+		}
+		if on {
+			return theme.White, true
+		}
+		return theme.Black, true
+	})
 	c.Ring(cx, cy, r, edge, theme.Black)
 }
 

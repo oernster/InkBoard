@@ -123,7 +123,7 @@ with the system certificate pool (measured present on the tablet) and the
 | Package | Does |
 |---|---|
 | `theme` | the palette and the colour roles; nothing else here defines a colour (I-4) |
-| `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every panel's rectangle and the dashboard's text sizes; it embeds the shared screens' geometry (menu, choices, story) |
+| `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every panel's rectangle and the dashboard's text sizes, plus the banner and the scale the panels are drawn at beneath it (FR-048); it embeds the shared screens' geometry (menu, choices, story) |
 | `paint` | draws a `DashboardView` or a fault screen on the shared canvas, every icon drawn as shapes in code; the menu, a choice screen and a story page are the shared screens in the dashboard's wording |
 | `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen; the menu, choice and story loops are the shared `screens.Session` |
 
@@ -136,6 +136,16 @@ block tall enough for a title and two lines of description (eight headlines,
 six while a warning is shown; FR-045). `main` builds one painter per
 layout; the run loop reads taps against the geometry of the painter that
 drew the screen, so the two cannot disagree.
+
+Every dashboard frame (the dashboard and the fault screen) carries the
+banner across its top: the app's name and subtitle from its About, as
+About shows them (FR-048). The panels keep their rectangles in their own
+units; the painter draws them through the shared canvas's `Within`, at
+`Geometry.Scale` from `Geometry.Origin`, so every shape and every type
+size shrinks together and text is set at the smaller size rather than
+squeezed. The run loop turns a tap back into the panels' units with
+`Geometry.Panels` before reading it against the menu button or a headline
+block; a tap on the banner falls above every panel and opens nothing.
 
 ### 2.5 Following the tablet's turn (FR-030, FR-043)
 

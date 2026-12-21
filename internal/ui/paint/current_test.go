@@ -10,6 +10,7 @@ import (
 	"inkboard/internal/ui/layout"
 	"inkboard/internal/ui/theme"
 
+	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/ui/canvas"
 )
 
@@ -161,5 +162,33 @@ func TestAnHourLabelReachingTheMarginIsLeftOff(t *testing.T) {
 		if !c.overPlot("18:00", left+step*(float64(application.OutlookLabelStep)+0.5), left) {
 			t.Errorf("%v: the label three hours on is left off", g.Layout)
 		}
+	}
+}
+
+// TestTheLineIsDrawnInItsKeysColour paints the sample dashboard and counts
+// the plot's pixels in the key's colour: a line that crosses the plot in it
+// leaves at least one per column, where a line in other colours leaves next
+// to none (FR-013 amendment 2).
+func TestTheLineIsDrawnInItsKeysColour(t *testing.T) {
+	p := painter(t)
+	v := application.ComposeView(sampleSettings(), surface.Landscape, sampleSnapshot(1, false), domain.Battery{}, nil, sampleAt)
+	img := p.Dashboard(v)
+	g := layout.Landscape
+	r := g.Chart
+	plot := image.Rectangle{
+		Min: g.OnScreen(image.Pt(r.Min.X+plotLeft, r.Min.Y+plotTop)),
+		Max: g.OnScreen(image.Pt(r.Max.X-plotRight, r.Max.Y-plotBottomUp)),
+	}
+	key := color.RGBAModel.Convert(theme.TemperatureLine)
+	n := 0
+	for y := plot.Min.Y; y < plot.Max.Y; y++ {
+		for x := plot.Min.X; x < plot.Max.X; x++ {
+			if img.At(x, y) == key {
+				n++
+			}
+		}
+	}
+	if n < plot.Dx() {
+		t.Errorf("%d pixels of the plot are the key's colour; a line across it leaves at least %d", n, plot.Dx())
 	}
 }

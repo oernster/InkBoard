@@ -33,6 +33,17 @@ const (
 	MenuButtons
 )
 
+// The banner across the top of a dashboard frame (FR-048): the app's name
+// and its subtitle, as About shows them, on their baselines. The panels
+// are drawn beneath it, scaled so the whole layout fits what is left.
+const (
+	BannerH          = 150
+	BannerTitleY     = 76
+	BannerSubtitleY  = 132
+	BannerTitlePx    = screens.ChoiceTitlePx
+	BannerSubtitlePx = 44
+)
+
 // menuControlW is the menu button's width at the footer's right end.
 const menuControlW = 96
 
@@ -62,6 +73,11 @@ type Geometry struct {
 	AirSpots      AirSpots
 	// MenuControl is the menu button in the footer's right-hand corner.
 	MenuControl image.Rectangle
+	// Every rectangle above is in the panels' own units. They are drawn
+	// beneath the banner at Scale, their top-left corner at Origin on the
+	// screen (FR-048).
+	Scale  float64
+	Origin image.Point
 }
 
 // finish fills in what follows from the panels: the headline panel without a
@@ -69,6 +85,23 @@ type Geometry struct {
 func (g *Geometry) finish() {
 	g.NewsWithoutWarning = image.Rect(g.News.Min.X, g.Warning.Min.Y, g.News.Max.X, g.News.Max.Y)
 	g.MenuControl = rect(g.Footer.Max.X-menuControlW, g.Footer.Min.Y, menuControlW, g.Footer.Dy())
+	g.Scale = float64(g.Height-BannerH) / float64(g.Height)
+	g.Origin = image.Pt(int(math.Round(float64(g.Width)*(1-g.Scale)/2)), BannerH)
+}
+
+// Panels is where a point on the screen falls among the panels, in their
+// own units: taps are read against the panels through it. A point on the
+// banner falls above them.
+func (g Geometry) Panels(p image.Point) image.Point {
+	at := func(v, origin int) int { return int(math.Floor(float64(v-origin) / g.Scale)) }
+	return image.Pt(at(p.X, g.Origin.X), at(p.Y, g.Origin.Y))
+}
+
+// OnScreen is where a point among the panels lands on the screen: the
+// inverse of Panels.
+func (g Geometry) OnScreen(p image.Point) image.Point {
+	at := func(v, origin int) int { return origin + int(math.Round(float64(v)*g.Scale)) }
+	return image.Pt(at(p.X, g.Origin.X), at(p.Y, g.Origin.Y))
 }
 
 // NewsPanel is the headline panel: the warning's place is added to it when no

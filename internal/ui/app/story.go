@@ -19,8 +19,9 @@ func headlineAt(g layout.Geometry, v application.DashboardView, p image.Point) (
 	if !v.News.HasData {
 		return news.Headline{}, false
 	}
+	at := g.Panels(p)
 	for i, block := range g.HeadlineBlocks(g.NewsPanel(len(v.Warnings) > 0), len(hs)) {
-		if p.In(block) {
+		if at.In(block) {
 			return hs[i], true
 		}
 	}

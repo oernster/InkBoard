@@ -58,9 +58,11 @@ func withStories(src articles, timeouts chan time.Time) (snapshots, func(*Deps))
 	}
 }
 
-// headlineTap taps headline i of n on a dashboard with no warning.
+// headlineTap taps headline i of n on a dashboard with no warning, just
+// inside its block's top-left corner: a tap read without the panels' scale
+// lands outside the block there (FR-048).
 func headlineTap(i, n int) image.Point {
-	return centre(geo.HeadlineBlocks(geo.NewsPanel(false), n)[i])
+	return geo.OnScreen(geo.HeadlineBlocks(geo.NewsPanel(false), n)[i].Min.Add(image.Pt(1, 1)))
 }
 
 // openStory starts the app and taps the second of the two headlines,

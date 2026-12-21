@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"inkboard"
 	"inkboard/internal/application"
 	"inkboard/internal/infrastructure/filestore"
 	"inkboard/internal/infrastructure/metoffice"
@@ -23,6 +24,7 @@ import (
 	"inkboard/internal/ui/shot"
 	"remarkablepro-common/infrastructure/feeds"
 	"remarkablepro-common/infrastructure/runtime"
+	"remarkablepro-common/ui/screens"
 )
 
 func main() {
@@ -58,7 +60,11 @@ func run(settingsPath, out string) error {
 		Warnings: metoffice.New(httpClient, metoffice.Regional),
 		News:     feeds.NewNews(httpClient),
 	}, filestore.NewSnapshots(filepath.Join(scratch, "snapshot.json")), clock, log.Default())
-	shots, err := shot.Draw(context.Background(), s, refresher, clock.Now())
+	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
+	if err != nil {
+		return fmt.Errorf("about: %w", err)
+	}
+	shots, err := shot.Draw(context.Background(), s, refresher, clock.Now(), info.About)
 	if err != nil {
 		return err
 	}

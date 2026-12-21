@@ -86,12 +86,12 @@ func run() int {
 	if err != nil {
 		log.Printf("about: %v", err)
 	}
-	landscape, err := paint.New(layout.Landscape, info.About.Title)
+	landscape, err := paint.New(layout.Landscape, info.About)
 	if err != nil {
 		log.Printf("%v", err)
 		return 1
 	}
-	portrait, err := paint.New(layout.Portrait, info.About.Title)
+	portrait, err := paint.New(layout.Portrait, info.About)
 	if err != nil {
 		log.Printf("%v", err)
 		return 1

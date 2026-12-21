@@ -225,6 +225,11 @@ is left off when it would reach into the margin. Without these it was not
 clear what the line or the numbers down the side measured.
 Acceptance: in both layouts the two keys leave at least 40 px between them;
 "-40°C" and "Time" fit between the panel's border and the plot.
+Amendment 2 (2026-12-21, asked for by the owner): the line shall be drawn
+in its key's colour, the mauve pink the panel shows for theme purple,
+rather than from blue (cold) to red (warm); a line of another colour than
+its key did not read as the thing the key names.
+Acceptance: the line's pixels are the key's colour along the whole plot.
 
 **FR-014 Rain chance** (Should)
 The dashboard shall draw the hourly precipitation probability for the next
@@ -509,13 +514,26 @@ Acceptance: the landscape and portrait dashboards, with data and without,
 show each name in bold over its panel's top border; the credits line names
 the same sources, built from the same names.
 
+**FR-048 Banner** (Must; added 2026-12-21, asked for by the owner: the
+dashboard did not say what it was)
+The dashboard shall draw a banner across the top of the screen in both
+layouts: the app's name from its manifest ("InkBoard") over its subtitle
+("Your world at a glance"), as About shows them. Every panel beneath it
+shall be drawn at the scale that fits the whole layout into what is left,
+its text set at the smaller size; a tap shall be read against the panel it
+lands on. This amends NFR-LEGIBLE-001: a reading's 52 px is drawn at that
+scale, 47 px in landscape and 48 px in portrait, as the owner asked.
+Acceptance: in both layouts the panels start below the banner and fit the
+screen; tapping a headline just inside its corner opens it; tapping the
+menu button opens the menu; a tap on the banner opens nothing.
+
 ### 3.2 Non-functional requirements
 
 | ID | Requirement | Measured by |
 |---|---|---|
 | NFR-UNITS-001 | Every quantity is metric: °C, km/h, hPa, mm, µg/m³, 24-hour time | Inspection of a screenshot |
 | NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling, in either layout | Screenshot on the tablet |
-| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable); descriptions, axis labels and the footer may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
+| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable), at the panels' scale beneath the banner (FR-048); descriptions, axis labels and the footer may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
 | NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
 | NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black, white and the chart's pale rain bars aside | Inspection of the theme; owner compares the tablet |
 | NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |

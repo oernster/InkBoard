@@ -272,11 +272,9 @@ func (c frame) chart(v application.DashboardView) {
 			c.Text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.Middle)
 		}
 	}
-	c.Polyline(pts, curveWidth, func(i int) color.Color {
-		return theme.Temperature((w.Hours[i-1].TemperatureC + w.Hours[i].TemperatureC) / 2)
-	})
+	c.Polyline(pts, curveWidth, func(int) color.Color { return theme.TemperatureLine })
 	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
-	c.Text(lineLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.Purple, canvas.Start)
+	c.Text(lineLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.TemperatureLine, canvas.Start)
 	c.Text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, canvas.End)
 }
 

@@ -98,7 +98,8 @@ func New(d Deps) *App { return &App{d: d} }
 func (a *App) painter() Painter { return a.d.Painters.For(a.d.Screen.Layout()) }
 
 func (a *App) menuHit(p image.Point) bool {
-	return screens.MenuHit(a.painter().Geometry().MenuControl, p)
+	g := a.painter().Geometry()
+	return screens.MenuHit(g.MenuControl, g.Panels(p))
 }
 
 // session runs the shared menu, choice and story screens on this app's

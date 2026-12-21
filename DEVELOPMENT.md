@@ -209,7 +209,7 @@ ssh root@<tablet address> "rm -r /home/root/.config/inkboard /home/root/.cache/i
 
 `cmd/screenshot` fetches every source once for the place in a settings file
 (with the app's own adapters), then draws both layouts with the app's own
-painter into `docs\dashboard-landscape.png` and `docs\dashboard-portrait.png`.
+painter into `docs\inkboard-landscape.png` and `docs\inkboard-portrait.png`.
 The battery reads as unknown, since a computer has none:
 
 ```powershell

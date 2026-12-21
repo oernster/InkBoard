@@ -6,7 +6,6 @@ package theme
 
 import (
 	"image/color"
-	"math"
 
 	"inkboard/internal/domain"
 
@@ -37,7 +36,8 @@ var (
 )
 
 // Roles: the day's high and low, an out-of-date "Updated" line, a low
-// battery and a healthy one.
+// battery and a healthy one; the chart's temperature line, drawn in the
+// same colour as its key so the key names it (FR-013 amendment 2).
 var (
 	Max        = Red
 	Min        = Cold
@@ -45,6 +45,8 @@ var (
 	BatteryLow = Red
 	BatteryMid = Yellow
 	BatteryOK  = Green
+
+	TemperatureLine = Purple
 )
 
 // AirBand colours: good and fair a joyful yellow, chosen by the owner over
@@ -73,26 +75,4 @@ func WindBand(b domain.WindBand) color.RGBA {
 // Warning colours a warning strip by level (FR-017); an unknown level is grey.
 func Warning(l domain.WarningLevel) color.RGBA {
 	return []color.RGBA{Cloud, Yellow, Amber, Red}[l]
-}
-
-// Temperature stops for the curve: cold at or below ColdC, warm at or above
-// WarmC, through purple halfway.
-const (
-	ColdC = 0.0
-	WarmC = 24.0
-)
-
-// Temperature colours a value on the cold to warm scale.
-func Temperature(c float64) color.RGBA {
-	t := math.Max(0, math.Min(1, (c-ColdC)/(WarmC-ColdC)))
-	const half = 0.5
-	if t < half {
-		return mix(Cold, Purple, t/half)
-	}
-	return mix(Purple, Red, (t-half)/half)
-}
-
-func mix(a, b color.RGBA, t float64) color.RGBA {
-	lerp := func(x, y uint8) uint8 { return uint8(math.Round(float64(x) + (float64(y)-float64(x))*t)) }
-	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), 0xff}
 }

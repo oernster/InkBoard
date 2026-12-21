@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"image"
+	"remarkablepro-common/ui/screens"
 	"testing"
 	"time"
 
@@ -49,14 +50,14 @@ func TestDrawPaintsBothLayoutsInOrder(t *testing.T) {
 	s := domain.Settings{Latitude: 1, Longitude: 1, PlaceName: "Sample Town", Zone: time.UTC, WarningRegion: "se",
 		HeadlineCount: 5, RefreshInterval: 15 * time.Minute, LowBatteryPercent: 20,
 		Feed: news.Feed{Name: "Sample News", URL: "https://example.com/1"}}
-	shots, err := Draw(context.Background(), s, r, at)
+	shots, err := Draw(context.Background(), s, r, at, screens.About{Title: "Sample App", Subtitle: "A sample subtitle"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []struct {
 		name string
 		g    layout.Geometry
-	}{{"dashboard-landscape.png", layout.Landscape}, {"dashboard-portrait.png", layout.Portrait}}
+	}{{"inkboard-landscape.png", layout.Landscape}, {"inkboard-portrait.png", layout.Portrait}}
 	if len(shots) != len(want) {
 		t.Fatalf("%d shots, want %d", len(shots), len(want))
 	}

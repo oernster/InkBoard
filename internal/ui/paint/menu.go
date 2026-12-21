@@ -25,7 +25,7 @@ var menuButtons = []string{
 // menuLabels are the menu's buttons in their places, Close naming the app.
 func (p *Painter) menuLabels() []string {
 	labels := slices.Clone(menuButtons)
-	labels[layout.MenuClose] = screens.CloseLabel(p.name)
+	labels[layout.MenuClose] = screens.CloseLabel(p.about.Title)
 	return labels
 }
 
