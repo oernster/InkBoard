@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1620" width="2160" height="1620" font-family="DejaVu Sans, Verdana, sans-serif">
+  <!-- Layout mock-up at the panel's landscape resolution. Sample data only. -->
+  <defs>
+    <linearGradient id="tempGrad" x1="0" y1="1" x2="0" y2="0" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#1f4fd6"/>
+      <stop offset="0.5" stop-color="#7a3fb0"/>
+      <stop offset="1" stop-color="#d62a1f"/>
+    </linearGradient>
+  </defs>
+  <rect width="2160" height="1620" fill="#ffffff"/>
+
+  <!-- ===== LEFT COLUMN ===== -->
+  <!-- Header: date, sun times, moon -->
+  <rect x="24" y="24" width="1276" height="150" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <text x="56" y="124" font-size="66">Monday 21 December 2026</text>
+  <circle cx="1000" cy="72" r="16" fill="#f2c200"/>
+  <path d="M988 92 L1012 92" stroke="#000" stroke-width="4"/>
+  <text x="1030" y="88" font-size="44">08:03</text>
+  <circle cx="1000" cy="132" r="16" fill="#f28c00"/>
+  <path d="M984 152 L1016 152" stroke="#000" stroke-width="4"/>
+  <text x="1030" y="148" font-size="44">15:53</text>
+  <circle cx="1234" cy="99" r="44" fill="#fff" stroke="#000" stroke-width="4"/>
+  <path d="M1234 55 A44 44 0 0 0 1234 143 A26 44 0 0 1 1234 55 Z" fill="#000"/>
+
+  <!-- Current conditions -->
+  <rect x="24" y="194" width="1276" height="426" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <text x="48" y="470" font-size="300">7</text>
+  <text x="230" y="300" font-size="90">°C</text>
+  <text x="56" y="584" font-size="48"><tspan fill="#d62a1f">Max 9°</tspan>  <tspan fill="#1f4fd6">Min 4°</tspan></text>
+  <!-- icon: sun behind cloud -->
+  <circle cx="760" cy="330" r="70" fill="#f2c200"/>
+  <g stroke="#f2c200" stroke-width="10" stroke-linecap="round">
+    <line x1="760" y1="230" x2="760" y2="200"/><line x1="860" y1="330" x2="890" y2="330"/>
+    <line x1="831" y1="259" x2="852" y2="238"/><line x1="689" y1="259" x2="668" y2="238"/>
+  </g>
+  <path d="M640 450 a60 60 0 0 1 40-110 a80 80 0 0 1 150 10 a55 55 0 0 1 20 100 Z" fill="#b8b8b8" stroke="#000" stroke-width="5"/>
+  <text x="745" y="540" font-size="46" text-anchor="middle">Partly cloudy</text>
+  <text x="1276" y="246" font-size="36" text-anchor="end">Sample Town</text>
+  <!-- wind, humidity, pressure, UV -->
+  <path d="M968 272 L1040 296 L968 320 L986 296 Z" fill="#2e9d3a" stroke="#000" stroke-width="3" transform="rotate(-35 1004 296)"/>
+  <text x="1060" y="318" font-size="64">18</text><text x="1150" y="318" font-size="36">km/h</text>
+  <path d="M1004 360 C980 395 980 420 1004 420 C1028 420 1028 395 1004 360 Z" fill="#1f6fd6"/>
+  <text x="1060" y="420" font-size="64">82</text><text x="1150" y="420" font-size="36">%</text>
+  <text x="980" y="500" font-size="44">1012 hPa</text>
+  <rect x="976" y="530" width="64" height="52" rx="8" fill="#2e9d3a"/>
+  <text x="1008" y="570" font-size="36" text-anchor="middle" fill="#fff">UV</text>
+  <text x="1060" y="576" font-size="48">1  Low</text>
+
+  <!-- 24-hour temperature curve and rain chance -->
+  <rect x="24" y="640" width="1276" height="560" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <g font-size="30" text-anchor="end">
+    <text x="120" y="712">10°</text><text x="120" y="812">8°</text><text x="120" y="912">6°</text>
+    <text x="120" y="1012">4°</text><text x="120" y="1112">2°</text>
+  </g>
+  <g stroke="#000" stroke-width="2" stroke-dasharray="8 8">
+    <line x1="140" y1="702" x2="1270" y2="702"/><line x1="140" y1="802" x2="1270" y2="802"/>
+    <line x1="140" y1="902" x2="1270" y2="902"/><line x1="140" y1="1002" x2="1270" y2="1002"/>
+    <line x1="140" y1="1102" x2="1270" y2="1102"/>
+  </g>
+  <g fill="#8fb6f0">
+    <rect x="330" y="1080" width="34" height="22"/><rect x="378" y="1060" width="34" height="42"/>
+    <rect x="426" y="1040" width="34" height="62"/><rect x="474" y="1070" width="34" height="32"/>
+    <rect x="900" y="1090" width="34" height="12"/>
+  </g>
+  <polyline points="150,800 250,830 350,880 450,930 550,970 650,990 750,960 850,880 950,800 1050,760 1150,790 1260,850" fill="none" stroke="url(#tempGrad)" stroke-width="10" stroke-linejoin="round"/>
+  <g font-size="30" text-anchor="middle">
+    <text x="150" y="1150">15:00</text><text x="300" y="1150">18:00</text><text x="450" y="1150">21:00</text>
+    <text x="600" y="1150">00:00</text><text x="750" y="1150">03:00</text><text x="900" y="1150">06:00</text>
+    <text x="1050" y="1150">09:00</text><text x="1200" y="1150">12:00</text>
+  </g>
+  <text x="1270" y="1185" font-size="26" text-anchor="end" fill="#1f6fd6">bars: chance of rain</text>
+
+  <!-- Five-day forecast -->
+  <rect x="24" y="1220" width="1276" height="376" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <g font-size="52" text-anchor="middle">
+    <text x="152" y="1300">Tue</text><text x="407" y="1300">Wed</text><text x="662" y="1300">Thu</text>
+    <text x="917" y="1300">Fri</text><text x="1172" y="1300">Sat</text>
+  </g>
+  <circle cx="152" cy="1400" r="50" fill="#f2c200"/>
+  <path d="M357 1440 a40 40 0 0 1 28-74 a55 55 0 0 1 100 8 a38 38 0 0 1 12 66 Z" fill="#b8b8b8" stroke="#000" stroke-width="4"/>
+  <g stroke="#1f6fd6" stroke-width="8" stroke-linecap="round"><line x1="392" y1="1455" x2="382" y2="1480"/><line x1="422" y1="1455" x2="412" y2="1480"/><line x1="452" y1="1455" x2="442" y2="1480"/></g>
+  <path d="M612 1440 a40 40 0 0 1 28-74 a55 55 0 0 1 100 8 a38 38 0 0 1 12 66 Z" fill="#b8b8b8" stroke="#000" stroke-width="4"/>
+  <g stroke="#1f6fd6" stroke-width="8" stroke-linecap="round"><line x1="647" y1="1455" x2="637" y2="1480"/><line x1="677" y1="1455" x2="667" y2="1480"/><line x1="707" y1="1455" x2="697" y2="1480"/></g>
+  <circle cx="917" cy="1400" r="50" fill="#f2c200"/>
+  <path d="M1122 1440 a40 40 0 0 1 28-74 a55 55 0 0 1 100 8 a38 38 0 0 1 12 66 Z" fill="#b8b8b8" stroke="#000" stroke-width="4"/>
+  <g font-size="48" text-anchor="middle">
+    <text x="152" y="1560"><tspan fill="#d62a1f">9°</tspan> <tspan fill="#1f4fd6">4°</tspan></text>
+    <text x="407" y="1560"><tspan fill="#d62a1f">8°</tspan> <tspan fill="#1f4fd6">3°</tspan></text>
+    <text x="662" y="1560"><tspan fill="#d62a1f">7°</tspan> <tspan fill="#1f4fd6">2°</tspan></text>
+    <text x="917" y="1560"><tspan fill="#d62a1f">6°</tspan> <tspan fill="#1f4fd6">0°</tspan></text>
+    <text x="1172" y="1560"><tspan fill="#d62a1f">8°</tspan> <tspan fill="#1f4fd6">5°</tspan></text>
+  </g>
+
+  <!-- ===== RIGHT COLUMN ===== -->
+  <!-- Air quality -->
+  <rect x="1324" y="24" width="812" height="360" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <circle cx="1480" cy="170" r="105" fill="#2e9d3a" stroke="#000" stroke-width="5"/>
+  <circle cx="1445" cy="140" r="13" fill="#000"/><circle cx="1515" cy="140" r="13" fill="#000"/>
+  <path d="M1430 200 Q1480 245 1530 200" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/>
+  <text x="1480" y="350" font-size="52" text-anchor="middle">Good</text>
+  <g font-size="64" text-anchor="middle">
+    <text x="1760" y="140">4.1</text><text x="1990" y="140">6.0</text>
+    <text x="1760" y="290">12</text><text x="1990" y="290">1.2</text>
+  </g>
+  <g font-size="32" text-anchor="middle">
+    <text x="1760" y="185">PM2.5</text><text x="1990" y="185">PM10</text>
+    <text x="1760" y="335">NO2</text><text x="1990" y="335">SO2</text>
+  </g>
+
+  <!-- Weather warning (only when one is active) -->
+  <rect x="1324" y="404" width="812" height="110" rx="18" fill="#f2c200" stroke="#000" stroke-width="4"/>
+  <path d="M1360 490 L1392 430 L1424 490 Z" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+  <text x="1392" y="482" font-size="30" text-anchor="middle" font-weight="bold">!</text>
+  <text x="1444" y="476" font-size="42">Yellow warning of ice</text>
+
+  <!-- Headlines -->
+  <rect x="1324" y="534" width="812" height="920" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <g font-size="46" font-weight="bold">
+    <text x="1352" y="600">Sample headline one about…</text>
+    <text x="1352" y="750">A second sample headline</text>
+    <text x="1352" y="900">Third headline cut at a word…</text>
+    <text x="1352" y="1050">Fourth sample headline</text>
+    <text x="1352" y="1200">Fifth headline for layout</text>
+    <text x="1352" y="1350">Sixth sample headline here</text>
+  </g>
+  <g font-size="30">
+    <text x="1352" y="645">The one-line description sits beneath the</text>
+    <text x="1352" y="682">headline and may wrap to a second line.</text>
+    <text x="1352" y="795">Descriptions are smaller than titles.</text>
+    <text x="1352" y="945">Each block keeps the same height.</text>
+    <text x="1352" y="1095">Newest first, from BBC top stories.</text>
+    <text x="1352" y="1245">Five to eight headlines fit the panel.</text>
+    <text x="1352" y="1395">Long text ends with an ellipsis…</text>
+  </g>
+
+  <!-- Footer: updated time, battery, flip control, credits -->
+  <rect x="1324" y="1474" width="812" height="122" rx="18" fill="none" stroke="#000" stroke-width="4"/>
+  <text x="1352" y="1540" font-size="46">Updated 14:05</text>
+  <rect x="1720" y="1504" width="90" height="44" rx="6" fill="none" stroke="#000" stroke-width="5"/>
+  <rect x="1810" y="1516" width="10" height="20" fill="#000"/>
+  <rect x="1726" y="1510" width="78" height="32" fill="#2e9d3a"/>
+  <text x="1836" y="1540" font-size="46">97%</text>
+  <circle cx="2080" cy="1526" r="34" fill="none" stroke="#000" stroke-width="6" stroke-dasharray="170 40"/>
+  <path d="M2100 1486 L2116 1502 L2094 1508 Z" fill="#000"/>
+  <text x="1352" y="1582" font-size="20">Data: Open-Meteo.com (CC BY 4.0), CAMS, Met Office, BBC News</text>
+</svg>

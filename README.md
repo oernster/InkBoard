@@ -1,2 +1,106 @@
-# reMarkablePro-dashboard
-A weather/date/RSS feed dashboard
+# reMarkable Paper Pro dashboard
+
+A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
+temperature and rain outlook, five days ahead, air quality, Met Office
+warnings, news headlines and the tablet's battery, refreshed every 15
+minutes. It runs as an AppLoad app and fills the screen in landscape.
+
+> **Commercial licences available.** reMarkablePro-dashboard is free and open
+> source under GPL-3.0. If those terms do not suit what you are building, such
+> as a closed-source product, a commercial licence can be bought from me
+> separately. It covers my own code; third-party libraries keep their own
+> licences. See
+> [commercial licensing](https://ernster.dev/commercial-licensing.html).
+
+## Who it is for
+
+Owners of a Paper Pro in developer mode with xovi and AppLoad installed, who
+want the tablet to sit on a shelf as an always-on information panel.
+
+## Who it is not for
+
+Anyone without developer mode: AppLoad needs it. Anyone wanting imperial
+units, finance figures, an indoor sensor or a ticking clock: none are offered.
+
+## What it does
+
+- Current conditions: temperature, condition, wind in km/h with its
+  direction, humidity, pressure and UV, with today's high and low.
+- Sunrise, sunset and the moon's phase.
+- A 24-hour temperature curve with the chance of rain.
+- Five days ahead.
+- The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
+- The first active Met Office warning for the configured region.
+- Five to eight headlines from the news feed in use (BBC top stories until
+  another is chosen), newest first. Tap one to read the whole
+  story, a page at a time, with Next, Previous and Back to the dashboard.
+- The battery level.
+- When the data was last updated, in red once it is out of date.
+- A menu button at the bottom right turns the screen round, changes the news
+  feed or closes the dashboard. Feeds are chosen by category from a built-in
+  catalogue of UK and international feeds (Top stories, UK, World,
+  Technology, Science, Sport, Business), plus any of your own listed in the
+  settings file. There is no typed search.
+
+## What it does not do
+
+- It does not ask where you are: the place is set in a settings file.
+- It does not work offline: it shows the last data it had, marked stale.
+- It does not keep history: only the latest answer from each source.
+
+## Install
+
+See [DEVELOPMENT.md](DEVELOPMENT.md): build, write a settings file and deploy
+over SSH.
+
+## Where it keeps things
+
+| What | Where on the tablet |
+|---|---|
+| The app | `/home/root/xovi/exthome/appload/dashboard/` |
+| Settings | `/home/root/.config/remarkablepro-display/settings.json` |
+| Cached data and the log | `/home/root/.cache/remarkablepro-display/` |
+
+## Stack
+
+| Part | What |
+|---|---|
+| Language | Go, no CGO, one static `linux/arm64` binary |
+| Screen | AppLoad's qtfb window, RGB565 |
+| Drawing | `golang.org/x/image` (vector shapes, OpenType text), DejaVu Sans |
+| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, BBC News RSS and the story pages it links to |
+| Story pages | `golang.org/x/net/html` |
+
+## Build and test
+
+```powershell
+.\test.ps1
+```
+
+```powershell
+.\build.ps1
+```
+
+## Documents
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): layers, invariants, failure handling
+- [TESTING.md](TESTING.md): the gate and what it proves
+- [DEVELOPMENT.md](DEVELOPMENT.md): tools, building, deploying, settings
+- [REQUIREMENTS.md](REQUIREMENTS.md): what it must do
+
+## Data and credits
+
+Weather and air quality: Open-Meteo.com (CC BY 4.0), with air quality from
+CAMS. Warnings: Met Office. Headlines: the publisher of the feed in use, named on
+the screen's credit line beside the others.
+
+Font: DejaVu Sans, under the licence in
+`internal/ui/paint/fonts/LICENSE-DejaVu.txt`.
+
+## Licence
+
+Distributed under the GNU General Public License v3.0; see [LICENSE](LICENSE).
+
+A commercial licence for my own code is also available, separately from the
+open-source licence: see
+[commercial licensing](https://ernster.dev/commercial-licensing.html).

@@ -1,0 +1,146 @@
+package application
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"remarkablepro-display/internal/domain"
+)
+
+var refreshAt = time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
+
+func testSettings() domain.Settings {
+	return domain.Settings{
+		Latitude: 51.5, Longitude: -0.1, PlaceName: "Sample Town", Zone: time.UTC,
+		WarningRegion: "se", HeadlineCount: 2, RefreshInterval: 15 * time.Minute,
+		LowBatteryPercent: 20, Rotation: domain.RotationUpright,
+		Feed: domain.Feed{Name: "Sample News", URL: "https://example.com/news.xml"},
+	}
+}
+
+// otherFeed is a feed to choose in place of testSettings' own.
+var otherFeed = domain.Feed{Name: "Other News", URL: "https://example.org/rss"}
+
+func TestChooseFeedSavesItAndDropsTheOldHeadlines(t *testing.T) {
+	t.Parallel()
+	snap := domain.Snapshot{News: domain.Fresh([]domain.Headline{{Title: "old"}}, refreshAt)}
+	store := &fakeSettingsStore{}
+	s, got, err := ChooseFeed(store, testSettings(), snap, otherFeed)
+	if err != nil || s.Feed != otherFeed || store.feed != otherFeed {
+		t.Fatalf("chose %+v, saved %+v, err %v", s.Feed, store.feed, err)
+	}
+	if got.News.HasData || !snap.News.HasData {
+		t.Fatal("the old headlines were kept; else the caller's snapshot was changed")
+	}
+	store.err = errors.New("disk full")
+	s, _, err = ChooseFeed(store, testSettings(), snap, otherFeed)
+	if s.Feed != otherFeed || !errors.Is(err, store.err) {
+		t.Fatalf("a failed save gave %+v, %v", s.Feed, err)
+	}
+}
+
+func TestRefreshStoresEverySuccess(t *testing.T) {
+	t.Parallel()
+	warnings := &fakeWarnings{ws: []domain.Warning{{Level: domain.WarningYellow, Title: "ice"}}, mu: &sync.Mutex{}}
+	news := fakeNews{hs: []domain.Headline{
+		{Title: "a", Published: refreshAt}, {Title: "b", Published: refreshAt.Add(time.Hour)}, {Title: "c", Published: refreshAt.Add(time.Minute)},
+	}}
+	store := &fakeStore{}
+	log := &recordingLog{}
+	r := NewRefresher(Sources{
+		Weather: fakeWeather{w: domain.Weather{Current: domain.Current{TemperatureC: 7}}},
+		Air:     fakeAir{a: domain.AirQuality{EAQI: 12}}, Warnings: warnings, News: news,
+	}, store, fixedClock{refreshAt}, log)
+
+	got := r.Refresh(context.Background(), testSettings(), domain.Snapshot{})
+
+	if !got.Weather.HasData || got.Weather.Value.Current.TemperatureC != 7 || !got.Weather.FetchedAt.Equal(refreshAt) {
+		t.Errorf("weather panel %+v", got.Weather)
+	}
+	if !got.Air.HasData || got.Air.Value.EAQI != 12 {
+		t.Errorf("air panel %+v", got.Air)
+	}
+	if len(got.Warnings.Value) != 1 || warnings.region != "se" {
+		t.Errorf("warnings %+v region %q", got.Warnings, warnings.region)
+	}
+	if len(got.News.Value) != 2 || got.News.Value[0].Title != "b" || got.News.Value[1].Title != "c" {
+		t.Errorf("news must be newest first and limited to the setting: %+v", got.News.Value)
+	}
+	if len(store.saved) != 1 {
+		t.Errorf("saved %d snapshots, want 1", len(store.saved))
+	}
+	if log.count() != 0 {
+		t.Errorf("unexpected log lines %v", log.lines)
+	}
+}
+
+func TestRefreshKeepsPreviousPanelWhenASourceFails(t *testing.T) {
+	t.Parallel()
+	earlier := refreshAt.Add(-time.Hour)
+	prev := domain.Snapshot{
+		Weather:  domain.Fresh(domain.Weather{Current: domain.Current{TemperatureC: 3}}, earlier),
+		Air:      domain.Fresh(domain.AirQuality{EAQI: 50}, earlier),
+		Warnings: domain.Fresh([]domain.Warning{}, earlier),
+		News:     domain.Fresh([]domain.Headline{{Title: "old"}}, earlier),
+	}
+	log := &recordingLog{}
+	r := NewRefresher(Sources{
+		Weather:  fakeWeather{err: errSource},
+		Air:      fakeAir{err: errSource},
+		Warnings: &fakeWarnings{err: errSource, mu: &sync.Mutex{}},
+		News:     fakeNews{err: errSource},
+	}, &fakeStore{}, fixedClock{refreshAt}, log)
+
+	got := r.Refresh(context.Background(), testSettings(), prev)
+
+	if got.Weather.Value.Current.TemperatureC != 3 || !got.Weather.FetchedAt.Equal(earlier) {
+		t.Errorf("weather was not kept with its old time: %+v", got.Weather)
+	}
+	if got.Air.Value.EAQI != 50 || got.News.Value[0].Title != "old" || !got.Warnings.FetchedAt.Equal(earlier) {
+		t.Errorf("panels not kept: %+v", got)
+	}
+	if log.count() != 4 {
+		t.Errorf("want one log line per failed source, got %v", log.lines)
+	}
+}
+
+func TestRefreshSurvivesAPanickingSourceAndASaveFailure(t *testing.T) {
+	t.Parallel()
+	log := &recordingLog{}
+	r := NewRefresher(Sources{
+		Weather: fakeWeather{panic: true}, Air: fakeAir{}, News: fakeNews{},
+		Warnings: &fakeWarnings{mu: &sync.Mutex{}},
+	}, &fakeStore{saveErr: errors.New("disk full")}, fixedClock{refreshAt}, log)
+
+	got := r.Refresh(context.Background(), testSettings(), domain.Snapshot{})
+
+	if got.Weather.HasData || !got.Air.HasData {
+		t.Errorf("panic must leave only the weather panel empty: %+v", got)
+	}
+	joined := strings.Join(log.lines, "\n")
+	if !strings.Contains(joined, "weather panicked") || !strings.Contains(joined, "disk full") {
+		t.Errorf("log does not report both failures:\n%s", joined)
+	}
+}
+
+func TestFlipSavesTheNewRotation(t *testing.T) {
+	t.Parallel()
+	store := &fakeSettingsStore{}
+	got, err := Flip(store, testSettings())
+	if err != nil || got.Rotation != domain.RotationHalf || store.rotation != domain.RotationHalf {
+		t.Errorf("Flip = %d, saved %d, err %v", got.Rotation, store.rotation, err)
+	}
+}
+
+func TestFlipStillAppliesWhenSavingFails(t *testing.T) {
+	t.Parallel()
+	store := &fakeSettingsStore{err: errors.New("read-only")}
+	got, err := Flip(store, testSettings())
+	if err == nil || got.Rotation != domain.RotationHalf {
+		t.Errorf("Flip = %d, err %v", got.Rotation, err)
+	}
+}

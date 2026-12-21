@@ -1,0 +1,423 @@
+# reMarkablePro-dashboard: Requirements
+
+Status: DRAFT, not baselined. Open questions in Appendix B block baselining.
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+A glanceable home dashboard for a reMarkable Paper Pro: local weather, air
+quality, sun and moon times, weather warnings and news headlines, refreshed on
+a schedule and drawn in colour on the tablet's e-ink screen.
+
+### 1.2 Intended audience
+
+The owner of the tablet (the only user) and whoever builds and maintains the
+application.
+
+### 1.3 Scope
+
+In scope: the panels listed in section 3.1, read from the public data sources
+in section 3.3, shown by an application launched from the tablet's own
+interface.
+
+Out of scope (decided, not deferred):
+
+- Finance of any kind: cryptocurrency, share prices, exchange rates.
+- Indoor temperature and humidity (would need a room sensor).
+- Health figures: weight, sleep, VO2 max.
+- Imperial units anywhere.
+- More than one location.
+- A ticking clock; the "Updated" time (FR-002) is the only time of day shown.
+- Portrait layout.
+- A settings screen on the tablet for anything beyond the menu's choices
+  (FR-033, FR-040); every other setting is edited in the settings file.
+- Searching for feeds by typing; any online feed directory. The owner
+  chose a built-in catalogue (FR-042) on 2026-12-21.
+
+Brought into scope by the owner on 2026-12-21: reading a story's full text
+(FR-034 to FR-038) and choosing a news feed by category from a built-in
+catalogue or the owner's own list (FR-039 to FR-042). They replace two earlier out-of-scope lines: "BBC
+sections other than top stories" and "no reading of full articles".
+- Any change to the reMarkable root partition made by this application.
+- Writing, syncing or reading the owner's notebooks.
+
+### 1.4 Definitions
+
+| Term | Meaning |
+|---|---|
+| Tablet | The reMarkable Paper Pro this runs on |
+| xochitl | The tablet's stock interface program |
+| AppLoad | Community xovi extension that adds application launchers to xochitl |
+| Refresh cycle | One fetch of every data source followed by one full redraw |
+| Configured location | The latitude and longitude held in the settings file |
+| Stale | Data older than two refresh cycles |
+| EAQI | European Air Quality Index as published by the Open-Meteo Air Quality API |
+
+### 1.5 References
+
+- ISO/IEC/IEEE 29148:2018 (requirement quality characteristics)
+- Open-Meteo forecast API docs and licence (CC BY 4.0)
+- Open-Meteo Air Quality API docs
+- BBC News RSS feeds
+- Met Office regional warnings RSS
+- postcodes.io
+
+## 2. Overall description
+
+### 2.1 Product perspective
+
+A new application hosted inside xochitl through AppLoad. It replaces nothing
+in the stock software; closing it returns the tablet to its normal use.
+
+### 2.2 User classes
+
+One: the owner, who reads the dashboard and edits the settings file over SSH.
+
+### 2.3 Operating environment (measured 2026-12-21 over SSH)
+
+| Fact | Value |
+|---|---|
+| OS | Codex Linux 6.0.112, image 3.29.1.0 |
+| CPU architecture | aarch64 |
+| Display | DRM device `/dev/dri/card0`; no framebuffer device |
+| Battery gauge | `/sys/class/power_supply/max1726x_battery/capacity` |
+| Charger | `/sys/class/power_supply/max77963-charger` (type USB) |
+| Root partition | 516.5 MB, 42.4 MB free (91% used) |
+| User partition | `/home`, encrypted, 45.8 GB free |
+| Network | Wi-Fi; SSH over Wi-Fi enabled |
+| Power | Mains or a USB power bank; automatic sleep and power-off disabled by the owner |
+| App host | xovi with AppLoad 0.6.0, installed and loaded in xochitl (2026-12-21) |
+| App drawing surface | AppLoad qtfb shared memory, 1620 × 2160 portrait by default, RGB565; 6,998,400 bytes as expected. AppLoad draws it upright in the tablet's interface, so in a landscape interface it shows as a portrait box; the app therefore asks for 2160 × 1620 through custom initialize (FR-030) |
+| Touch input | Arrives in framebuffer coordinates (a tap at the top edge reported y=91) |
+| System clock | UTC, matching an internet-synchronised PC to the second |
+| System time zone | UTC ("Universal"); `/usr/share/zoneinfo/Europe/London` is present and loads |
+| Certificate store | `/etc/ssl/certs/ca-certificates.crt`; Go's default HTTPS client verified all four sources |
+| Measured costs (probe) | full RGB565 conversion 117 ms; each source fetched in 171 to 249 ms; peak memory 37.8 MB |
+| Panel behaviour (owner, by eye, probe card) | 12 test colours all distinct; partial update of a black region changed without a full-screen flash; partial update of a colour region alternated red and blue; full colour redraw took about 0.5 s |
+| Text legibility (owner, by eye) | 7 × 13 bitmap font enlarged 4× (52 px glyph cell) comfortable at the viewing position |
+
+### 2.4 Constraints
+
+- C-1: The application runs under AppLoad 0.6.0 on xovi. Community reports
+  (not upstream documentation) state this pairing supports 3.29.1.0.
+- C-2: All application files live under `/home`.
+- C-3: No API keys. Every data source is free and keyless for personal,
+  non-commercial use.
+- C-4: No user-specific data (location, postcode, names) in source code,
+  documentation or tests; the location arrives from the settings file.
+
+### 2.5 Assumptions and dependencies
+
+| ID | Assumption | Owner | Confirm by |
+|---|---|---|---|
+| A-4 | A firmware update may disable xovi until it is reinstalled | Owner | Ongoing |
+| A-5 | Automatic firmware updates stay off on this tablet | Owner | Before release |
+
+## 3. Requirements
+
+Priorities use MoSCoW: Must, Should, Could, Won't.
+
+### 3.1 Functional requirements
+
+**FR-001 Date** (Must)
+The dashboard shall display the current date in the form "21 December 2026".
+Acceptance: given the tablet date 2026-12-21, the header reads "21 December 2026".
+
+**FR-002 Last updated** (Must)
+The dashboard shall display the local time at which the most recent refresh
+cycle completed, in 24-hour form.
+Acceptance: a cycle completing at 14:05 shows "Updated 14:05".
+
+**FR-003 Stale marking** (Must)
+If the data on screen is stale, then the dashboard shall mark the "Updated"
+time in red.
+Acceptance: with the network disconnected for longer than two cycles, the
+time turns red; the previous data stays on screen.
+
+**FR-004 Current conditions** (Must)
+The dashboard shall display the current temperature in °C, today's maximum and
+minimum in °C and a text description of the current weather code.
+
+**FR-005 Weather icon** (Must)
+The dashboard shall display a colour icon for the current weather code and
+whether it is day or night.
+
+**FR-006 Place name** (Must)
+The dashboard shall display the place name held in the settings file.
+
+**FR-007 Wind** (Must)
+The dashboard shall display wind speed in km/h with an arrow pointing in the
+direction the wind blows towards, coloured by speed band.
+
+**FR-008 Humidity** (Must)
+The dashboard shall display relative humidity in percent.
+
+**FR-009 Pressure** (Should)
+The dashboard shall display surface pressure in hPa.
+
+**FR-010 UV index** (Should)
+The dashboard shall display today's maximum UV index, coloured by the standard
+WHO UV bands.
+
+**FR-011 Sun times** (Must)
+The dashboard shall display today's sunrise and sunset in local 24-hour time.
+
+**FR-012 Moon phase** (Should)
+The dashboard shall display today's moon phase as an icon.
+Source: Open-Meteo daily `moon_phase`, a fraction of the lunar cycle with
+0 the new moon and 0.5 the full moon. Evidence: 0.4 on 2026-12-21 and 0.438
+on 2026-12-22 against a full moon on 2026-12-24 (timeanddate.com); the
+illuminated fraction was already 87.7% on 2026-12-20, which rules out that
+reading. The quarter points 0.25 and 0.75 are inferred.
+
+**FR-013 Temperature curve** (Must)
+The dashboard shall draw the hourly temperature for the next 24 hours as a
+line, coloured from blue (cold) to red (warm), with a labelled °C axis and
+hour labels.
+
+**FR-014 Rain chance** (Should)
+The dashboard shall draw the hourly precipitation probability for the next
+24 hours as bars beneath the temperature curve, sharing its time axis.
+
+**FR-015 Five-day forecast** (Must)
+The dashboard shall display, for each of the next five days, the weekday name,
+a colour weather icon and the maximum and minimum temperature in °C.
+
+**FR-016 Air quality** (Must)
+The dashboard shall display the current EAQI as a face icon coloured by band
+(good and fair green, moderate amber, poor and worse red) with the band name,
+plus PM2.5, PM10, NO2 and SO2 in µg/m³.
+
+**FR-017 Weather warnings** (Should)
+While the configured Met Office region has at least one active warning, the
+dashboard shall display the title of each warning, coloured by its level
+(yellow, amber, red).
+Acceptance: an empty regional feed shows no warning panel; a feed holding one
+yellow ice warning shows its title in yellow.
+
+**FR-018 Headlines** (Must; amended 2026-12-21: the feed is the one in use,
+FR-039)
+The dashboard shall display between five and eight headlines from the news
+feed in use, each with its one-line description, newest first.
+
+**FR-019 Headline overflow** (Must)
+If a headline or description is longer than its line, then the dashboard shall
+cut it at a word boundary and end it with an ellipsis.
+
+**FR-020 Battery** (Must)
+The dashboard shall display the battery percentage read from the battery
+gauge, with a charging mark while the charger reports a supply.
+
+**FR-021 Low battery** (Must)
+If the battery percentage is at or below the low threshold in the settings
+file, then the dashboard shall draw the battery indicator in red.
+
+**FR-022 Refresh schedule** (Must)
+While the dashboard is open, it shall run a refresh cycle at the interval in
+the settings file (default 15 minutes) and once immediately on opening.
+
+**FR-023 Partial failure** (Must)
+If one data source fails during a refresh cycle, then the dashboard shall keep
+that source's previous data, mark that panel's data as stale and still update
+every other panel.
+
+**FR-024 First run without data** (Must)
+If no data has ever been fetched for a panel, then the dashboard shall show
+that panel's title with "No data yet" in place of its content.
+
+**FR-025 Sleep picture** (Could)
+When a refresh cycle completes, the application shall save the rendered
+dashboard as the tablet's sleep picture, so a later sleep or power-off leaves
+the dashboard on screen.
+
+**FR-026 Attribution** (Must)
+The dashboard shall display the data credits required by each source's terms,
+in small type in the footer ("Weather data by Open-Meteo.com", air quality
+credit to CAMS, Met Office Crown copyright, the news feed in use by name as
+FR-041 sets out).
+
+**FR-027 Settings file** (Must)
+The application shall read latitude, longitude, place name, time zone, Met
+Office region, headline count, refresh interval, low-battery threshold and
+landscape rotation from one settings file under `/home`.
+
+**FR-028 Invalid settings** (Must)
+If the settings file is missing or invalid, then the dashboard shall say which
+setting is wrong and where the file is, instead of showing weather.
+
+**FR-029 Local time** (Must)
+The dashboard shall show every time in the time zone named in the settings
+file, never in the tablet's system zone (which is UTC).
+Acceptance: with the zone set to Europe/London, a time of 15:53 UTC on
+2026-07-01 shows as "16:53"; the same time on 2026-12-21 shows as "15:53".
+
+**FR-030 Landscape** (Must; amended 2026-12-21: AppLoad draws the surface
+upright in the tablet's landscape interface, measured from photographs, so
+the surface is now landscape)
+The dashboard shall ask AppLoad for a landscape drawing surface 2160 wide
+by 1620 high, drawing on it upright or turned half a turn by the angle in
+the settings file (0 or 180 degrees, default 0), with touch positions turned
+to match.
+Acceptance: with the tablet's interface in landscape, the dashboard fills
+the screen and reads upright at one of the two angles; at each angle a tap
+on the visual top-left corner is reported at coordinates near (0, 0).
+
+**FR-031 Flip** (Must; amended 2026-12-21: reached through the menu)
+When the owner chooses "Turn the screen" in the menu, the dashboard shall
+turn its picture through 180 degrees and save the new angle to the settings
+file.
+Acceptance: shown upside down at 0 degrees, opening the menu and choosing
+"Turn the screen" shows it the right way up at 180 degrees; it is still at
+180 after the application is closed and reopened.
+
+**FR-032 Close** (Must; added 2026-12-21: AppLoad's own close was not
+reachable from the full-screen window)
+When the owner chooses "Close the dashboard" in the menu, the dashboard
+shall end and give the window back to AppLoad.
+Acceptance: from the dashboard or a fault screen, the menu button in the
+bottom right corner then "Close the dashboard" returns the tablet to AppLoad;
+the log records "closed from the menu".
+
+**FR-033 Menu** (Must; added 2026-12-21)
+The dashboard shall show a menu button in the bottom right corner of the
+dashboard and of every fault screen; a tap on it shall show a menu of "Turn
+the screen", "Close the dashboard" and "Back". If no choice is made within
+one minute, then the dashboard shall leave the menu as Back does.
+Acceptance: tapping the button shows the menu; Back shows the dashboard as
+it was, as does a minute with no choice.
+
+**FR-034 Story page** (Must; added 2026-12-21)
+When the owner taps a headline on the dashboard, the dashboard shall show
+that story's page: its title, its published time and the article's text
+read from the headline's link.
+Acceptance: tapping the second headline shows a page titled with the second
+headline, holding the article's paragraphs in order without image captions
+or links to other stories.
+
+**FR-035 Story pages** (Must; added 2026-12-21)
+While a story's text is longer than one page, the story page shall show
+"Next" and "Previous" buttons that move one page and the words "Page n of
+m".
+Acceptance: a story of three pages opens at "Page 1 of 3"; Next shows page
+2; Previous returns to page 1; Previous is not shown on page 1 nor Next on
+page 3.
+
+**FR-036 Back to the dashboard** (Must; added 2026-12-21)
+When the owner taps "Back to the dashboard" on a story page, the dashboard
+shall show the dashboard.
+Acceptance: from any page of a story, one tap shows the dashboard.
+
+**FR-037 Story without its text** (Must; added 2026-12-21)
+If the article cannot be fetched, holds no readable text (a video page) or
+its link is not an https address, then the story page shall show the feed's
+summary with a line saying why the full text is missing.
+Acceptance: tapping a headline whose page has no article element shows its
+summary and "The full text could not be read: the page holds no article
+text". (A BBC video page is not such a page: measured on 2026-12-21, its
+written description is read as the story.)
+
+**FR-038 Story timeout** (Must; added 2026-12-21)
+If no tap arrives on a story page for ten minutes, then the dashboard shall
+show the dashboard.
+Acceptance: a story page left alone shows the dashboard ten minutes later.
+
+**FR-039 Feed in use** (Must; added 2026-12-21; amended the same day: a
+feed chosen from the catalogue is in no list of the owner's, so the feed in
+use is stored whole)
+The settings file shall hold the feed in use (a name with an RSS address)
+plus an optional list of the owner's own feeds; with no feed in use it is
+the first of the owner's feeds, else BBC News top stories.
+Acceptance: a settings file with neither shows BBC top stories; one with a
+feed in use shows that feed's headlines.
+
+**FR-040 Change news feed** (Must; added 2026-12-21; amended the same day:
+chosen by category)
+When the owner chooses "Change news feed" in the menu, the dashboard shall
+list the categories ("My feeds" first when the owner lists any, then those of
+the catalogue, FR-042); when the owner taps a category, the dashboard shall
+list its feeds by name; when the owner taps a feed, the dashboard shall save
+it as the feed in use and show its headlines.
+Acceptance: choosing Science, then New Scientist, shows New Scientist's
+headlines at once; it is still in use after the application is closed and
+reopened. Back on a feed list returns to the categories; Back on the
+categories returns to the dashboard unchanged.
+
+**FR-042 Feed catalogue** (Must; added 2026-12-21)
+The dashboard shall carry a catalogue of UK and international news feeds in
+seven categories: Top stories, UK, World, Technology, Science, Sport and
+Business. A feed is included only when, measured, its headlines are read
+with links and the article reader finds the text of its first story.
+Acceptance: the 19 feeds measured on 2026-12-21 are listed under their
+categories; each is a named https address, no name repeats within a
+category and no list holds more than one screen can show.
+
+**FR-041 Feed attribution** (Must; added 2026-12-21)
+The credits line shall name the news feed in use.
+Acceptance: with a feed named "Example News" in use, the credits end with
+"Example News".
+
+### 3.2 Non-functional requirements
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-UNITS-001 | Every quantity is metric: °C, km/h, hPa, mm, µg/m³, 24-hour time | Inspection of a screenshot |
+| NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling | Screenshot on the tablet |
+| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable); descriptions, axis labels and the footer may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
+| NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
+| NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |
+| NFR-NET-002 | Each request times out after 20 seconds | Test against a stalled server |
+| NFR-RATE-001 | Requests stay below 5% of the Open-Meteo free limit of 10,000 per day | Arithmetic: 96 cycles × 2 requests = 192 |
+| NFR-BATT-001 | Battery drain per hour on battery power is measured and recorded before release | Percentage read at start and after 4 hours |
+| NFR-STORE-001 | The application and its cache use under 50 MB of `/home` | `du -sh` on the tablet |
+| NFR-LOG-001 | Every failed request is logged with source, time and reason to a log file under `/home`, capped in size | Planted failure, then read the log |
+| NFR-RECOVER-001 | Closing and reopening the dashboard shows the cached data within 5 seconds, before the first new fetch completes | Stopwatch on the tablet |
+| NFR-PRIV-001 | No data leaves the tablet beyond the location coordinates sent to Open-Meteo | Code review of every request |
+
+### 3.3 External interfaces
+
+| Source | Endpoint | Key | Verified |
+|---|---|---|---|
+| Forecast | `https://api.open-meteo.com/v1/forecast` with `current`, `hourly`, `daily`, `wind_speed_unit=kmh`, `timezone=auto` | None | Docs read 2026-12-21 |
+| Air quality | `https://air-quality-api.open-meteo.com/v1/air-quality` with `current=european_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide` | None | Docs read 2026-12-21 |
+| Warnings | `https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/<region>`; an empty channel means no warnings | None | Fetched 2026-12-21 |
+| News | `https://feeds.bbci.co.uk/news/<section>/rss.xml`; items carry title, description, link, guid, pubDate, media:thumbnail | None | Fetched 2026-12-21 |
+| Geocoding (setup only) | `https://api.postcodes.io/postcodes/<postcode>` gives latitude and longitude | None | Fetched 2026-12-21 |
+| Battery | the sysfs files in 2.3 | n/a | Read over SSH 2026-12-21 |
+
+### 3.4 Data requirements
+
+- The last successful response from each source is cached under `/home` with
+  its fetch time, so FR-023 and NFR-RECOVER-001 can be met.
+- Nothing is retained beyond the latest response per source.
+
+## 4. Other requirements
+
+### 4.1 Legal
+
+Open-Meteo data is CC BY 4.0 and free for non-commercial use; this is a
+personal, non-commercial dashboard. Met Office warnings are Crown copyright.
+The BBC encourages use of its feeds provided the content carries the
+attribution "BBC News" (bbc.co.uk/news/10628494, read 2026-12-21). The
+embedded DejaVu Sans font may be redistributed inside a larger program with
+its copyright and permission notice; it may not be sold by itself.
+
+### 4.2 Localisation
+
+English only. UK date order. Times in the configured time zone, following
+daylight saving changes (FR-029).
+
+### 4.3 Risk
+
+Personal utility; FMEA judged disproportionate. Main risk: a firmware update
+disables xovi and with it the dashboard (A-4).
+
+## Appendix B: Open questions
+
+| ID | Question | Owner | Due |
+|---|---|---|---|
+
+## Appendix C: Traceability
+
+Filled in as tests are written: each FR and NFR ID maps to the test that
+verifies it.

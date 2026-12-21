@@ -1,0 +1,166 @@
+package application
+
+import (
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	"remarkablepro-display/internal/domain"
+)
+
+// Morning of 2026-12-21 in a UTC+1 stand-in zone, so local and UTC differ.
+var (
+	plusOne = time.FixedZone("TEST", int(time.Hour/time.Second))
+	viewNow = time.Date(2026, 12, 21, 9, 30, 0, 0, time.UTC)
+)
+
+func viewSettings() domain.Settings {
+	s := testSettings()
+	s.Zone = plusOne
+	return s
+}
+
+func localMidnight(day int) time.Time {
+	return time.Date(2026, 12, day, 0, 0, 0, 0, plusOne)
+}
+
+func sampleWeather() domain.Weather {
+	w := domain.Weather{Current: domain.Current{
+		TemperatureC: 7.4, Code: 2, IsDay: true, WindKmh: 18.2, WindFromDegrees: 225,
+		HumidityPercent: 81.6, PressureHPa: 1012.4,
+	}}
+	for d := 20; d <= 28; d++ {
+		w.Days = append(w.Days, domain.Day{
+			Date: localMidnight(d), MaxC: float64(d - 12), MinC: -0.4, Code: 61,
+			Sunrise: time.Date(2026, 12, d, 8, 3, 0, 0, time.UTC), Sunset: time.Date(2026, 12, d, 15, 53, 0, 0, time.UTC),
+			UVMax: 0.6, MoonPhase: 0.4,
+		})
+	}
+	start := time.Date(2026, 12, 21, 7, 0, 0, 0, time.UTC)
+	for h := 0; h < 30; h++ {
+		w.Hours = append(w.Hours, domain.Hour{Time: start.Add(time.Duration(h) * time.Hour), TemperatureC: float64(h), RainChancePercent: h})
+	}
+	return w
+}
+
+func fullSnapshot(at time.Time) domain.Snapshot {
+	return domain.Snapshot{
+		Weather:  domain.Fresh(sampleWeather(), at),
+		Air:      domain.Fresh(domain.AirQuality{EAQI: 30, PM25: 4.14, PM10: 6, NitrogenDioxide: 12, SulphurDioxide: 1.25}, at),
+		Warnings: domain.Fresh([]domain.Warning{{Level: domain.WarningAmber, Title: "wind"}}, at),
+		News:     domain.Fresh([]domain.Headline{{Title: "h"}}, at),
+	}
+}
+
+func TestComposeViewFormatsEveryPanel(t *testing.T) {
+	t.Parallel()
+	v := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{Percent: 97, Charging: true}, nil, viewNow)
+
+	checks := map[string][2]string{
+		"date":     {v.Date, "Monday 21 December 2026"},
+		"place":    {v.PlaceName, "Sample Town"},
+		"temp":     {v.Weather.Temperature, "7"},
+		"max":      {v.Weather.Max, "9°"},
+		"min":      {v.Weather.Min, "0°"},
+		"sunrise":  {v.Weather.Sunrise, "09:03"},
+		"sunset":   {v.Weather.Sunset, "16:53"},
+		"wind":     {v.Weather.WindKmh, "18"},
+		"humidity": {v.Weather.Humidity, "82"},
+		"pressure": {v.Weather.Pressure, "1012 hPa"},
+		"uv":       {v.Weather.UVIndex, "1"},
+		"pm25":     {v.Air.PM25, "4.1"},
+		"so2":      {v.Air.SO2, "1.2"},
+		"updated":  {v.Updated, "Updated 10:30"},
+		"battery":  {v.Battery.Text, "97%"},
+		"credits":  {v.Credits, CreditsPrefix + "Sample News"},
+	}
+	for name, c := range checks {
+		if c[0] != c[1] {
+			t.Errorf("%s = %q, want %q", name, c[0], c[1])
+		}
+	}
+	if v.Weather.WindTowards != 45 || v.Weather.Condition != domain.ConditionPartlyCloudy || v.Weather.Moon != domain.MoonWaxingGibbous {
+		t.Errorf("weather view %+v", v.Weather)
+	}
+	if v.Air.Band != domain.AirFair || len(v.Warnings) != 1 || len(v.News.Headlines) != 1 {
+		t.Errorf("air %+v warnings %v news %+v", v.Air, v.Warnings, v.News)
+	}
+	if !v.Battery.Known || !v.Battery.Charging || v.Battery.Low || v.Battery.Fraction != 0.97 {
+		t.Errorf("battery %+v", v.Battery)
+	}
+	if v.Stale || v.Weather.Stale || v.Air.Stale || v.News.Stale || v.WarningsStale {
+		t.Error("fresh data reported stale")
+	}
+}
+
+func TestComposeViewForecastStartsTomorrowAndOutlookAtThisHour(t *testing.T) {
+	t.Parallel()
+	v := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{}, nil, viewNow)
+	if len(v.Weather.Days) != ForecastDays || v.Weather.Days[0].Name != "Tue" || v.Weather.Days[0].Max != "10°" {
+		t.Errorf("days %+v", v.Weather.Days)
+	}
+	if len(v.Weather.Hours) != OutlookHours || v.Weather.Hours[0].TemperatureC != 2 {
+		t.Fatalf("outlook must start at 09:00 UTC and hold %d hours: %+v", OutlookHours, v.Weather.Hours)
+	}
+	// 09:00 UTC is 10:00 local: unlabelled; 11:00 UTC is 12:00 local: labelled.
+	if v.Weather.Hours[0].Label != "" || v.Weather.Hours[2].Label != "12:00" {
+		t.Errorf("labels %q %q", v.Weather.Hours[0].Label, v.Weather.Hours[2].Label)
+	}
+}
+
+func TestTemperatureAxisSpansTheOutlook(t *testing.T) {
+	t.Parallel()
+	labels := func(ticks []AxisTick) string {
+		var out []string
+		for _, tk := range ticks {
+			out = append(out, tk.Label)
+		}
+		return strings.Join(out, " ")
+	}
+	wide := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{}, nil, viewNow).Weather.Axis
+	if got := labels(wide); got != "0° 7° 14° 21° 28°" {
+		t.Errorf("2 to 25 degrees: %s", got)
+	}
+	narrow := temperatureAxis([]HourView{{TemperatureC: 3.4}, {TemperatureC: -0.2}})
+	// -1 to 3 would leave 3.4 above the top line, so the step widens to 2.
+	if got := labels(narrow); got != "-2° 0° 2° 4° 6°" {
+		t.Errorf("narrow: %s", got)
+	}
+	if temperatureAxis(nil) != nil {
+		t.Error("no hours must give no axis")
+	}
+}
+
+func TestComposeViewWithoutTodayInTheForecast(t *testing.T) {
+	t.Parallel()
+	snap := fullSnapshot(viewNow)
+	snap.Weather.Value.Days = snap.Weather.Value.Days[:1]
+	v := ComposeView(viewSettings(), snap, domain.Battery{}, nil, viewNow)
+	if v.Weather.Max != "" || v.Weather.Sunrise != "" || len(v.Weather.Days) != 0 {
+		t.Errorf("no entry for today must leave today's fields empty: %+v", v.Weather)
+	}
+}
+
+func TestComposeViewEmptySnapshotAndUnknownBattery(t *testing.T) {
+	t.Parallel()
+	v := ComposeView(viewSettings(), domain.Snapshot{}, domain.Battery{}, errors.New("no gauge"), viewNow)
+	if v.Weather.HasData || v.Air.HasData || v.News.HasData {
+		t.Error("empty snapshot shows data")
+	}
+	if v.Updated != NotUpdated || v.Battery.Known || v.Battery.Text != unknownBattery {
+		t.Errorf("updated %q battery %+v", v.Updated, v.Battery)
+	}
+}
+
+func TestComposeViewMarksStaleAndLowBattery(t *testing.T) {
+	t.Parallel()
+	later := viewNow.Add(time.Hour)
+	v := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{Percent: 15}, nil, later)
+	if !v.Stale || !v.Weather.Stale || !v.Air.Stale || !v.News.Stale || !v.WarningsStale {
+		t.Error("hour-old data with a 15-minute interval must be stale")
+	}
+	if !v.Battery.Low {
+		t.Error("15% against a 20% threshold must be low")
+	}
+}

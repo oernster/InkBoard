@@ -1,0 +1,275 @@
+package application
+
+import (
+	"fmt"
+	"math"
+	"time"
+
+	"remarkablepro-display/internal/domain"
+)
+
+// Display limits and formats. They live here, beside the only code that uses
+// them, so the UI never formats a value itself.
+const (
+	ForecastDays     = 5
+	OutlookHours     = 24
+	OutlookLabelStep = 3
+	dateFormat       = "Monday 2 January 2006"
+	clockFormat      = "15:04"
+	dayFormat        = "Mon"
+	// CreditsPrefix starts the credits line; the news feed in use ends it
+	// (FR-026, FR-041).
+	CreditsPrefix  = "Data: Open-Meteo.com (CC BY 4.0), CAMS, Met Office, "
+	unknownBattery = "-%"
+	// UpdatedPrefix and NotUpdated are the two forms of the footer's update
+	// line; the painter's fitting test measures both.
+	UpdatedPrefix = "Updated "
+	NotUpdated    = "No data yet"
+	// ClockSample is the update line's time at its widest.
+	ClockSample = "00:00"
+)
+
+// DashboardView is everything the screen shows, already formatted. The UI only
+// places it (ARCHITECTURE.md 2.2).
+type DashboardView struct {
+	Date      string
+	PlaceName string
+	Rotation  domain.Rotation
+	Weather   WeatherView
+	Air       AirView
+	Warnings  []domain.Warning
+	// WarningsStale is true when the warnings shown are older than two
+	// cycles (FR-023).
+	WarningsStale bool
+	News          NewsView
+	Updated       string
+	Stale         bool
+	Battery       BatteryView
+	Credits       string
+}
+
+// WeatherView covers the header sun and moon, current conditions, the
+// outlook and the forecast.
+type WeatherView struct {
+	HasData     bool
+	Stale       bool
+	Sunrise     string
+	Sunset      string
+	Moon        domain.MoonPhase
+	MoonPhase   float64
+	Temperature string
+	Max         string
+	Min         string
+	Condition   domain.Condition
+	IsDay       bool
+	WindKmh     string
+	WindTowards float64
+	WindBand    domain.WindBand
+	Humidity    string
+	Pressure    string
+	UVIndex     string
+	UVBand      domain.UVBand
+	Hours       []HourView
+	Axis        []AxisTick
+	Days        []DayView
+}
+
+// AxisTick is one labelled line of the outlook's temperature scale, lowest
+// first.
+type AxisTick struct {
+	Value float64
+	Label string
+}
+
+// AxisTicks is how many labelled lines the temperature scale carries.
+const AxisTicks = 5
+
+// HourView is one outlook point; Label is set on every third hour only.
+type HourView struct {
+	Label             string
+	TemperatureC      float64
+	RainChancePercent int
+}
+
+// DayView is one forecast day.
+type DayView struct {
+	Name      string
+	Max       string
+	Min       string
+	Condition domain.Condition
+}
+
+// AirView is the air-quality panel.
+type AirView struct {
+	HasData bool
+	Stale   bool
+	Band    domain.AirBand
+	PM25    string
+	PM10    string
+	NO2     string
+	SO2     string
+}
+
+// NewsView is the headlines panel.
+type NewsView struct {
+	HasData   bool
+	Stale     bool
+	Headlines []domain.Headline
+}
+
+// BatteryView is the footer battery indicator.
+type BatteryView struct {
+	Known    bool
+	Text     string
+	Fraction float64
+	Charging bool
+	Low      bool
+}
+
+// ComposeView formats a snapshot for the screen at the given moment.
+func ComposeView(s domain.Settings, snap domain.Snapshot, battery domain.Battery, batteryErr error, now time.Time) DashboardView {
+	v := DashboardView{
+		Date:      s.Local(now).Format(dateFormat),
+		PlaceName: s.PlaceName,
+		Rotation:  s.Rotation,
+		Weather:   composeWeather(s, snap.Weather, now),
+		Air:       composeAir(snap.Air, now, s.RefreshInterval),
+		News: NewsView{
+			HasData: snap.News.HasData, Stale: snap.News.Stale(now, s.RefreshInterval),
+			Headlines: snap.News.Value,
+		},
+		Warnings:      snap.Warnings.Value,
+		WarningsStale: snap.Warnings.Stale(now, s.RefreshInterval),
+		Stale:         snap.AnyStale(now, s.RefreshInterval),
+		Battery:       composeBattery(battery, batteryErr, s.LowBatteryPercent),
+		Credits:       CreditsPrefix + s.Feed.Name,
+	}
+	if last := snap.LastUpdate(); !last.IsZero() {
+		v.Updated = UpdatedPrefix + s.Local(last).Format(clockFormat)
+	} else {
+		v.Updated = NotUpdated
+	}
+	return v
+}
+
+func composeWeather(s domain.Settings, p domain.Panel[domain.Weather], now time.Time) WeatherView {
+	if !p.HasData {
+		return WeatherView{}
+	}
+	w := p.Value
+	c := w.Current
+	v := WeatherView{
+		HasData: true, Stale: p.Stale(now, s.RefreshInterval),
+		Temperature: fmt.Sprintf("%d", roundInt(c.TemperatureC)),
+		Condition:   domain.ConditionFor(c.Code), IsDay: c.IsDay,
+		WindKmh: fmt.Sprintf("%d", roundInt(c.WindKmh)), WindTowards: c.WindTowardsDegrees(),
+		WindBand: domain.WindBandFor(c.WindKmh),
+		Humidity: fmt.Sprintf("%d", roundInt(c.HumidityPercent)),
+		Pressure: fmt.Sprintf("%d hPa", roundInt(c.PressureHPa)),
+	}
+	today, rest := splitDays(s, w.Days, now)
+	if today != nil {
+		v.Max, v.Min = degrees(today.MaxC), degrees(today.MinC)
+		v.Sunrise = s.Local(today.Sunrise).Format(clockFormat)
+		v.Sunset = s.Local(today.Sunset).Format(clockFormat)
+		v.UVIndex = fmt.Sprintf("%d", domain.UVIndex(today.UVMax))
+		v.UVBand = domain.UVBandFor(today.UVMax)
+		v.Moon, v.MoonPhase = domain.MoonPhaseFor(today.MoonPhase), today.MoonPhase
+	}
+	for _, d := range rest {
+		v.Days = append(v.Days, DayView{
+			Name: s.Local(d.Date).Format(dayFormat), Max: degrees(d.MaxC), Min: degrees(d.MinC),
+			Condition: domain.ConditionFor(d.Code),
+		})
+	}
+	v.Hours = outlook(s, w.Hours, now)
+	v.Axis = temperatureAxis(v.Hours)
+	return v
+}
+
+// temperatureAxis picks whole-degree lines, evenly spaced, that span every
+// outlook temperature; the step grows until the top line clears the warmest.
+func temperatureAxis(hours []HourView) []AxisTick {
+	if len(hours) == 0 {
+		return nil
+	}
+	lo, hi := hours[0].TemperatureC, hours[0].TemperatureC
+	for _, h := range hours {
+		lo, hi = math.Min(lo, h.TemperatureC), math.Max(hi, h.TemperatureC)
+	}
+	gaps := float64(AxisTicks - 1)
+	step := math.Max(1, math.Ceil((hi-lo)/gaps))
+	start := math.Floor(lo/step) * step
+	for start+gaps*step < hi {
+		step++
+		start = math.Floor(lo/step) * step
+	}
+	ticks := make([]AxisTick, AxisTicks)
+	for i := range ticks {
+		value := start + float64(i)*step
+		ticks[i] = AxisTick{Value: value, Label: degrees(value)}
+	}
+	return ticks
+}
+
+// splitDays finds today's entry by local date and the forecast days after it.
+func splitDays(s domain.Settings, days []domain.Day, now time.Time) (*domain.Day, []domain.Day) {
+	today := s.Local(now).Format(time.DateOnly)
+	for i := range days {
+		if s.Local(days[i].Date).Format(time.DateOnly) == today {
+			rest := days[i+1:]
+			if len(rest) > ForecastDays {
+				rest = rest[:ForecastDays]
+			}
+			return &days[i], rest
+		}
+	}
+	return nil, nil
+}
+
+// outlook keeps the hours from the current hour onwards, at most a day's worth.
+func outlook(s domain.Settings, hours []domain.Hour, now time.Time) []HourView {
+	from := now.Truncate(time.Hour)
+	var out []HourView
+	for _, h := range hours {
+		if h.Time.Before(from) || len(out) == OutlookHours {
+			continue
+		}
+		hv := HourView{TemperatureC: h.TemperatureC, RainChancePercent: h.RainChancePercent}
+		local := s.Local(h.Time)
+		if local.Hour()%OutlookLabelStep == 0 {
+			hv.Label = local.Format(clockFormat)
+		}
+		out = append(out, hv)
+	}
+	return out
+}
+
+func composeAir(p domain.Panel[domain.AirQuality], now time.Time, interval time.Duration) AirView {
+	if !p.HasData {
+		return AirView{}
+	}
+	a := p.Value
+	return AirView{
+		HasData: true, Stale: p.Stale(now, interval), Band: domain.AirBandFor(a.EAQI),
+		PM25: oneDecimal(a.PM25), PM10: oneDecimal(a.PM10),
+		NO2: oneDecimal(a.NitrogenDioxide), SO2: oneDecimal(a.SulphurDioxide),
+	}
+}
+
+func composeBattery(b domain.Battery, err error, lowPercent int) BatteryView {
+	if err != nil {
+		return BatteryView{Text: unknownBattery}
+	}
+	const percent = 100.0
+	return BatteryView{
+		Known: true, Text: fmt.Sprintf("%d%%", b.Percent), Fraction: float64(b.Percent) / percent,
+		Charging: b.Charging, Low: b.Low(lowPercent),
+	}
+}
+
+func degrees(c float64) string { return fmt.Sprintf("%d°", roundInt(c)) }
+
+func oneDecimal(x float64) string { return fmt.Sprintf("%.1f", x) }
+
+func roundInt(x float64) int { return int(math.Round(x)) }

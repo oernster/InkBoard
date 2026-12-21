@@ -1,0 +1,15 @@
+{
+  "latitude": 51.5074,
+  "longitude": -0.1278,
+  "placeName": "Sample Town",
+  "timeZone": "Europe/London",
+  "warningRegion": "se",
+  "headlineCount": 6,
+  "refreshMinutes": 15,
+  "lowBatteryPercent": 20,
+  "rotation": 0,
+  "feeds": [
+    { "name": "Sample News", "url": "https://example.com/news.xml" }
+  ],
+  "feed": { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/rss.xml" }
+}
