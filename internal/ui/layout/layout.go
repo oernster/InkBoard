@@ -174,9 +174,15 @@ const (
 	MaxMinPx      = 52
 	BadgePx       = 30
 	PlacePx       = 36
-	AxisPx        = 30
-	DayNamePx     = 52
-	DayTempPx     = 52
+	// ScalePx is the chart's scales and keys, bold: the largest at which
+	// the keys keep apart and "-40°C" clears the border in portrait
+	// (FR-013 amendment 5).
+	ScalePx = 28
+	// HourPx is the chart's hour labels and the "Time" beside them:
+	// smaller than the scales, so more hours fit (FR-013 amendment 5).
+	HourPx    = 21
+	DayNamePx = 52
+	DayTempPx = 52
 	// DayTempMinPx is the least a forecast temperature shrinks to, with
 	// its unit, to fit its column (FR-015 amendment 1): the size of the
 	// readings' own unit marks.

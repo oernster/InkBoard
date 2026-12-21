@@ -8,7 +8,6 @@ import (
 	"inkboard/internal/ui/layout"
 
 	"remarkablepro-common/testkit"
-	"remarkablepro-common/ui/canvas"
 )
 
 // TestForecastTemperaturesFitWithTheirUnits holds the forecast row with each
@@ -20,7 +19,7 @@ func TestForecastTemperaturesFitWithTheirUnits(t *testing.T) {
 	narrow := []application.DayView{{Max: "8°", Min: "2°"}}
 	for _, g := range layouts {
 		p := painterIn(t, g)
-		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		c := p.newFrame()
 		left, colW := forecastColumns(g.Forecast)
 		if right := left + colW*application.ForecastDays; left <= g.Forecast.Min.X+layout.Border || right >= g.Forecast.Max.X-layout.Border {
 			t.Errorf("%v: columns %d to %d reach the border of %v", g.Layout, left, right, g.Forecast)

@@ -21,7 +21,7 @@ func TestTheTemperatureClearsTheWeatherIcon(t *testing.T) {
 	fits := []string{"7", "35"}
 	for _, g := range layouts {
 		p := painterIn(t, g)
-		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		c := p.newFrame()
 		r := g.Current
 		for _, u := range domain.AllUnits() {
 			mark := application.TemperatureUnit(u)
@@ -52,7 +52,7 @@ func TestTheUVRowFitsItsPanel(t *testing.T) {
 	const index = "11"
 	for _, g := range layouts {
 		p := painterIn(t, g)
-		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		c := p.newFrame()
 		r := g.Current
 		inside := image.Rect(r.Min.X+layout.Border, r.Min.Y+layout.Border, r.Max.X-placeInset, r.Max.Y-layout.Border)
 		ascent, descent := c.TextHeight(layout.MaxMinPx, false)
@@ -115,11 +115,11 @@ func TestWeatherIconsStayWithinTheirReach(t *testing.T) {
 func TestTheChartsKeysNameBothAndKeepApart(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
-		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		c := p.newFrame()
 		r := g.Chart
-		rainStart := rainKeyEnd(r) - c.StyledWidth(rainLegend, layout.AxisPx, scaleStyle)
+		rainStart := rainKeyEnd(r) - c.StyledWidth(rainLegend, layout.ScalePx, scaleStyle)
 		for _, u := range domain.AllUnits() {
-			lineEnd := r.Min.X + plotLeft + c.StyledWidth(application.TemperatureLegend(u), layout.AxisPx, scaleStyle)
+			lineEnd := r.Min.X + plotLeft + c.StyledWidth(application.TemperatureLegend(u), layout.ScalePx, scaleStyle)
 			if rainStart-lineEnd < legendGap {
 				t.Errorf("%v, %v: the line's key ends at %d, %d px from the bars' key at %d", g.Layout, u, lineEnd, rainStart-lineEnd, rainStart)
 			}
@@ -139,15 +139,15 @@ const coldestAxis = -40
 func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
-		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		c := p.newFrame()
 		r := g.Chart
 		for _, s := range []string{application.AxisLabel(coldestAxis, domain.Metric), application.AxisLabel(coldestAxis, domain.Imperial), timeLegend} {
-			// The scale is in its own style; "Time" beside the hour labels is not.
-			st := scaleStyle
+			// The scale is in its own style and size; "Time" is the hour labels'.
+			st, px := scaleStyle, layout.ScalePx
 			if s == timeLegend {
-				st = canvas.Sans
+				st, px = canvas.Sans, layout.HourPx
 			}
-			if start := r.Min.X + axisLabelX - c.StyledWidth(s, layout.AxisPx, st); start <= r.Min.X+layout.Border {
+			if start := r.Min.X + axisLabelX - c.StyledWidth(s, px, st); start <= r.Min.X+layout.Border {
 				t.Errorf("%v: %q starts at %d, on the border ending %d", g.Layout, s, start, r.Min.X+layout.Border)
 			}
 		}
@@ -159,19 +159,19 @@ func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
 
 // TestAnHourLabelReachingTheMarginIsLeftOff checks the first hour's label,
 // which reaches into the margin in both layouts, is left off while the
-// label three hours on is drawn.
+// next hour's label is drawn.
 func TestAnHourLabelReachingTheMarginIsLeftOff(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
-		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
+		c := p.newFrame()
 		r := g.Chart
 		left := float64(r.Min.X + plotLeft)
 		step := float64(r.Max.X-plotRight-r.Min.X-plotLeft) / float64(application.OutlookHours)
 		if c.overPlot("15:00", left+step/2, left) {
 			t.Errorf("%v: the first hour's label is drawn into the margin", g.Layout)
 		}
-		if !c.overPlot("18:00", left+step*(float64(application.OutlookLabelStep)+0.5), left) {
-			t.Errorf("%v: the label three hours on is left off", g.Layout)
+		if !c.overPlot("16:00", left+step*(1+0.5), left) {
+			t.Errorf("%v: the next hour's label is left off", g.Layout)
 		}
 	}
 }

@@ -110,9 +110,12 @@ func TestComposeViewForecastStartsTomorrowAndOutlookAtThisHour(t *testing.T) {
 	if len(v.Weather.Hours) != OutlookHours || v.Weather.Hours[0].Temperature != 2 {
 		t.Fatalf("outlook must start at 09:00 UTC and hold %d hours: %+v", OutlookHours, v.Weather.Hours)
 	}
-	// 09:00 UTC is 10:00 local: unlabelled; 11:00 UTC is 12:00 local: labelled.
-	if v.Weather.Hours[0].Label != "" || v.Weather.Hours[2].Label != "12:00" {
-		t.Errorf("labels %q %q", v.Weather.Hours[0].Label, v.Weather.Hours[2].Label)
+	// 09:00 UTC is 10:00 local; every hour carries its local time and hour.
+	if h := v.Weather.Hours[0]; h.Label != "10:00" || h.Hour != 10 {
+		t.Errorf("first hour %+v", h)
+	}
+	if h := v.Weather.Hours[2]; h.Label != "12:00" || h.Hour != 12 {
+		t.Errorf("third hour %+v", h)
 	}
 }
 

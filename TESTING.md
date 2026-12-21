@@ -110,7 +110,11 @@ and 100% on the lines the bars reach, "100%" fits between the plot and
 the border, the two keys keep 40 px apart and no two hour labels drawn
 come within 20 px of each other, in both layouts (FR-013 Amendment 3).
 Every drawn pixel of each scale and key is exactly the colour of the line or
-bars it names (FR-013 Amendment 4). Each check was seen to
+bars it names (FR-013 Amendment 4). The hour labels fall on one even
+spacing, the tightest that fits: every two hours in landscape, three in
+portrait (FR-013 Amendment 5). Every width check measures on the frame the
+dashboard is drawn on, through its scaled view, since text measured on a
+plain canvas reads a few pixels narrower. Each check was seen to
 fail with its rule broken. A test was seen to fail with the label left
 undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage

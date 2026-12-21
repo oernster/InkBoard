@@ -250,6 +250,17 @@ the purple line. The plot's right margin grows to fit the bold "100%".
 Acceptance: in both layouts every pixel of each scale and key that is not
 white is exactly its measure's colour.
 
+Amendment 5 (2026-12-21, asked by the owner): the hour labels and "Time"
+shall be drawn at 21 px. Every hour carries its time; the chart shall label
+every n-th clock hour for the smallest n dividing a day at which each label
+keeps 20 px from the one before. The scales and keys shall be drawn at
+28 px, the largest at which the bold keys keep 40 px apart and "-40°C"
+clears the border in portrait. Widths are measured on the frame the
+dashboard is drawn on, through its scaled view.
+Acceptance: landscape labels every two hours and portrait every three; no
+smaller spacing would fit; both layouts keep the keys and the scale inside
+their rules.
+
 **FR-014 Rain chance** (Should)
 The dashboard shall draw the hourly precipitation probability for the next
 24 hours as bars beneath the temperature curve, sharing its time axis.

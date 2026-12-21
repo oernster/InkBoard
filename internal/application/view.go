@@ -16,10 +16,9 @@ import (
 // Display limits and formats. They live here, beside the only code that uses
 // them, so the UI never formats a value itself.
 const (
-	ForecastDays     = 5
-	OutlookHours     = 24
-	OutlookLabelStep = 3
-	dayFormat        = "Mon"
+	ForecastDays = 5
+	OutlookHours = 24
+	dayFormat    = "Mon"
 	// The sources of the weather panels, the air-quality panel and the
 	// warning panel, each named on its panel's border (FR-047) and in the
 	// credits; the news panel names the feed in use (FR-046).
@@ -103,10 +102,13 @@ type AxisTick struct {
 // AxisTicks is how many labelled lines the temperature scale carries.
 const AxisTicks = 5
 
-// HourView is one outlook point; Label is set on every third hour only.
+// HourView is one outlook point: Label is its local time and Hour its
+// local hour of the day, so the chart can label the hours at the
+// tightest even spacing its width allows (FR-013 amendment 5).
 // Temperature is in the units in use.
 type HourView struct {
 	Label             string
+	Hour              int
 	Temperature       float64
 	RainChancePercent int
 }
@@ -259,9 +261,7 @@ func outlook(s domain.Settings, u unitSystem, hours []domain.Hour, now time.Time
 		}
 		hv := HourView{Temperature: u.temperature(h.TemperatureC), RainChancePercent: h.RainChancePercent}
 		local := s.Local(h.Time)
-		if local.Hour()%OutlookLabelStep == 0 {
-			hv.Label = local.Format(stamp.Clock)
-		}
+		hv.Label, hv.Hour = local.Format(stamp.Clock), local.Hour()
 		out = append(out, hv)
 	}
 	return out

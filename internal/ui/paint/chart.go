@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"time"
 
 	"inkboard/internal/application"
 	"inkboard/internal/ui/layout"
@@ -39,9 +40,9 @@ func (c frame) chart(v application.DashboardView) {
 	yFor := func(t float64) float64 { return bottom - (t-lo)/(hi-lo)*(bottom-top) }
 	for i, tick := range w.Axis {
 		y := yFor(tick.Value)
-		c.SolidText(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.AxisPx, scaleStyle, theme.TemperatureLine, canvas.End)
+		c.SolidText(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.ScalePx, scaleStyle, theme.TemperatureLine, canvas.End)
 		if label, ok := rainLabel(i, len(w.Axis)); ok {
-			c.SolidText(label, int(right)+rainLabelGap, int(y)+axisLabelUp, layout.AxisPx, scaleStyle, theme.RainBar, canvas.Start)
+			c.SolidText(label, int(right)+rainLabelGap, int(y)+axisLabelUp, layout.ScalePx, scaleStyle, theme.RainBar, canvas.Start)
 		}
 		for x := left; x < right; x += gridDash * dashCycle {
 			c.Fill(image.Rect(int(x), int(y)-gridWidth/2, int(math.Min(x+gridDash, right)), int(y)+gridWidth/2), theme.Black)
@@ -50,7 +51,7 @@ func (c frame) chart(v application.DashboardView) {
 	n := len(w.Hours)
 	step := (right - left) / float64(n)
 	pts := make([][2]float64, n)
-	shown := c.hourLabelsShown(w.Hours, left, step)
+	shown, _ := c.hourLabelsShown(w.Hours, left, step)
 	for i, h := range w.Hours {
 		x := left + step*(float64(i)+0.5)
 		pts[i] = [2]float64{x, yFor(h.Temperature)}
@@ -58,13 +59,13 @@ func (c frame) chart(v application.DashboardView) {
 		half := step * rainBarShare / 2
 		c.Fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
 		if shown[i] {
-			c.Text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.Middle)
+			c.Text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.HourPx, false, theme.Black, canvas.Middle)
 		}
 	}
 	c.Polyline(pts, curveWidth, func(int) color.Color { return theme.TemperatureLine })
-	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
-	c.SolidText(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, scaleStyle, theme.TemperatureLine, canvas.Start)
-	c.SolidText(rainLegend, rainKeyEnd(r), r.Max.Y-legendUp, layout.AxisPx, scaleStyle, theme.RainBar, canvas.End)
+	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.HourPx, false, theme.Black, canvas.End)
+	c.SolidText(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.ScalePx, scaleStyle, theme.TemperatureLine, canvas.Start)
+	c.SolidText(rainLegend, rainKeyEnd(r), r.Max.Y-legendUp, layout.ScalePx, scaleStyle, theme.RainBar, canvas.End)
 }
 
 // rainKeyEnd is where the bars' key ends in the chart panel r: under the
@@ -84,30 +85,61 @@ func rainLabel(i, lines int) (string, bool) {
 	return fmt.Sprintf("%d%s", int(math.Round(percent)), unitPercent), true
 }
 
-// hourLabelsShown is which hours' labels are drawn, the hours spaced step
-// apart from left: each with a label that starts over the plot and at
-// least hourLabelGap after the last one drawn, so a narrow plot (the
-// portrait chart beside its rain scale) shows every other label rather
-// than running them together.
-func (c frame) hourLabelsShown(hours []application.HourView, left, step float64) []bool {
-	shown := make([]bool, len(hours))
-	lastEnd := left - hourLabelGap
-	for i, h := range hours {
-		if h.Label == "" {
-			continue
-		}
-		x := left + step*(float64(i)+0.5)
-		half := float64(c.TextWidth(h.Label, layout.AxisPx, false)) / 2
-		if c.overPlot(h.Label, x, left) && x-half >= lastEnd+hourLabelGap {
-			shown[i], lastEnd = true, x+half
+// hoursPerDay is the hours in a day; a label spacing divides it, so the
+// labels fall on the same clock hours every day.
+const hoursPerDay = int(24 * time.Hour / time.Hour)
+
+// labelSpacings is every whole number of hours dividing a day, smallest first.
+func labelSpacings() []int {
+	var out []int
+	for every := 1; every <= hoursPerDay; every++ {
+		if hoursPerDay%every == 0 {
+			out = append(out, every)
 		}
 	}
-	return shown
+	return out
+}
+
+// hourLabelsShown is which hours' labels are drawn, the hours spaced step
+// apart from left: those on every n-th clock hour for the smallest n
+// dividing a day at which each label starts over the plot and keeps
+// hourLabelGap from the one before (FR-013 amendment 5). The labels are
+// evenly spaced and as many as the plot's width allows; a day's spacing,
+// one label, always fits.
+func (c frame) hourLabelsShown(hours []application.HourView, left, step float64) ([]bool, int) {
+	spacings := labelSpacings()
+	for _, every := range spacings {
+		if shown, ok := c.hoursApart(hours, left, step, every); ok {
+			return shown, every
+		}
+	}
+	every := spacings[len(spacings)-1]
+	shown, _ := c.hoursApart(hours, left, step, every)
+	return shown, every
+}
+
+// hoursApart is the labels on every n-th clock hour that start over the
+// plot; also whether each keeps hourLabelGap from the one before.
+func (c frame) hoursApart(hours []application.HourView, left, step float64, every int) ([]bool, bool) {
+	shown := make([]bool, len(hours))
+	lastEnd, fits := math.Inf(-1), true
+	for i, h := range hours {
+		x := left + step*(float64(i)+0.5)
+		if h.Hour%every != 0 || !c.overPlot(h.Label, x, left) {
+			continue
+		}
+		half := float64(c.TextWidth(h.Label, layout.HourPx, false)) / 2
+		if x-half-lastEnd < hourLabelGap {
+			fits = false
+		}
+		shown[i], lastEnd = true, x+half
+	}
+	return shown, fits
 }
 
 // overPlot is whether an hour's label centred on x starts at or after the
 // plot's left, so it stays clear of "Time" in the margin; the first hour's
 // can reach into it and is then left off (FR-013 amendment 1).
 func (c frame) overPlot(label string, x, left float64) bool {
-	return x-float64(c.TextWidth(label, layout.AxisPx, false))/2 >= left
+	return x-float64(c.TextWidth(label, layout.HourPx, false))/2 >= left
 }
