@@ -112,8 +112,10 @@ type AirView struct {
 	SO2     string
 }
 
-// NewsView is the headlines panel.
+// NewsView is the headlines panel. Feed names the feed in use, so the
+// panel says where its headlines come from.
 type NewsView struct {
+	Feed      string
 	HasData   bool
 	Stale     bool
 	Headlines []news.Headline
@@ -137,7 +139,7 @@ func ComposeView(s domain.Settings, l surface.Layout, snap domain.Snapshot, batt
 		Weather:   composeWeather(s, snap.Weather, now),
 		Air:       composeAir(snap.Air, now, s.RefreshInterval),
 		News: NewsView{
-			HasData: snap.News.HasData, Stale: snap.News.Stale(now, s.RefreshInterval),
+			Feed: s.Feed.Name, HasData: snap.News.HasData, Stale: snap.News.Stale(now, s.RefreshInterval),
 			Headlines: snap.News.Value[:min(len(snap.News.Value), s.HeadlineLimit(l))],
 		},
 		Warnings:      snap.Warnings.Value,

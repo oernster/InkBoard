@@ -75,6 +75,7 @@ func TestComposeViewFormatsEveryPanel(t *testing.T) {
 		"pm25":     {v.Air.PM25, "4.1"},
 		"so2":      {v.Air.SO2, "1.2"},
 		"updated":  {v.Updated, "Updated 10:30"},
+		"feed":     {v.News.Feed, "Sample News"},
 		"battery":  {v.Battery.Text, "97%"},
 		"credits":  {v.Credits, CreditsPrefix + "Sample News"},
 	}

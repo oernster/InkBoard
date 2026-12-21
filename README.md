@@ -42,8 +42,9 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 - Five to eight headlines from the news feed in use (BBC top stories until
   another is chosen), newest first; in portrait, as many as fit in two
   columns: eight, six while a warning is shown. Tap one to read the whole
-  story with its pictures and captions, a page at a time, with Next,
-  Previous and Back to the dashboard.
+  story with its pictures and captions (a live blog's updates each headed
+  by its time), a page at a time, with Next, Previous and Back to the
+  dashboard.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
 - A menu button at the bottom right changes the news feed or closes the

@@ -149,6 +149,8 @@ const (
 	SummaryPx     = 30
 	UpdatedPx     = 52
 	CreditsPx     = 20
-	FaultTitlePx  = 64
-	FaultTextPx   = 40
+	// FeedNamePx is the feed's name on the news panel's border.
+	FeedNamePx   = SummaryPx
+	FaultTitlePx = 64
+	FaultTextPx  = 40
 )

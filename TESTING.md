@@ -81,7 +81,9 @@ a story with a picture. The menu's and the story page's tests also check, in bot
 every label fits its button; the choice screens' test checks that the grid holds
 the most choices the rules allow, inside the frame with no button
 overlapping another; another checks that the footer's update line never reaches the
-battery. Partly
+battery. Every dashboard image carries the feed's name on the headline
+panel's border (FR-046). A test was seen to fail with the label left
+undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage
 adds; anything else fails. After a deliberate change, rewrite them and look
 at them before keeping them:

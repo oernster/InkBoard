@@ -400,6 +400,15 @@ Acceptance: with the portrait mock-up's panel sizes and a feed of 20
 stories, the panel shows the 8 newest with no warning shown and the 6 newest
 with one; a tap on each block opens that block's story.
 
+**FR-046 Feed name on the headline panel** (Must; added 2026-12-21, asked
+for by the owner once the credits line proved too small to show where the
+headlines come from)
+The dashboard shall write the name of the feed in use on the top border of
+the headline panel, in both layouts, with or without headlines to show.
+Acceptance: with "BBC News" in use, the landscape and portrait dashboards
+show "BBC News" in bold over the panel's top border, the border broken
+around it; the headlines keep the space they had.
+
 ### 3.2 Non-functional requirements
 
 | ID | Requirement | Measured by |
