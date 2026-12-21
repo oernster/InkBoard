@@ -51,7 +51,7 @@ var (
 	TemperatureLine = Purple
 )
 
-// AirBand colours: good and fair a joyful yellow, chosen by the owner over
+// AirBand colours: good and fair a joyful yellow, chosen over
 // the mock-up's green; moderate amber, poor and worse red (FR-016).
 func AirBand(b domain.AirBand) color.RGBA {
 	switch {

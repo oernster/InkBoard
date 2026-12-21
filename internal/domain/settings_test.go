@@ -34,7 +34,7 @@ func TestAnEmptyOwnListIsAllowed(t *testing.T) {
 	s := validSettings()
 	s.Feeds = nil
 	if err := s.Validate(); err != nil {
-		t.Fatalf("no feeds of the owner's: %v", err)
+		t.Fatalf("no feeds of the user's: %v", err)
 	}
 }
 
@@ -103,11 +103,11 @@ func TestValidateNamesTheBadField(t *testing.T) {
 	}
 }
 
-func TestHeadlineLimitIsTheOwnersCountInLandscapeOnly(t *testing.T) {
+func TestHeadlineLimitIsTheUsersCountInLandscapeOnly(t *testing.T) {
 	t.Parallel()
 	s := validSettings()
 	if got := s.HeadlineLimit(surface.Landscape); got != s.HeadlineCount {
-		t.Errorf("landscape limit %d, want the owner's %d", got, s.HeadlineCount)
+		t.Errorf("landscape limit %d, want the user's %d", got, s.HeadlineCount)
 	}
 	if got := s.HeadlineLimit(surface.Portrait); got != MaxHeadlines {
 		t.Errorf("portrait limit %d, want %d", got, MaxHeadlines)

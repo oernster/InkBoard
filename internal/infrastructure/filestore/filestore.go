@@ -52,7 +52,7 @@ type settingsFile struct {
 
 // Load reads and validates the settings. Every error names the file; a field
 // problem also names the field (FR-028). A missing feed in use means the
-// first of the owner's feeds, else the default feed (FR-039). Keys the app no
+// first of the user's feeds, else the default feed (FR-039). Keys the app no
 // longer reads, such as the rotation and layout older versions saved, are
 // ignored, so an older file still loads.
 func (s Settings) Load() (domain.Settings, error) {
@@ -145,7 +145,7 @@ func deref(s *string) string {
 	return *s
 }
 
-// feeds is the feed in use and the owner's own list, with the defaults.
+// feeds is the feed in use and the user's own list, with the defaults.
 func (f settingsFile) feeds(fallback news.Feed) (news.Feed, []news.Feed) {
 	own := feeds.Listed(f.Feeds)
 	switch {

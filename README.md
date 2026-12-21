@@ -24,7 +24,7 @@ tablet turns.
 
 ## Who it is for
 
-Owners of a Paper Pro in developer mode with xovi and AppLoad installed, who
+People with a Paper Pro in developer mode with xovi and AppLoad installed, who
 want the tablet to sit on a shelf as an always-on information panel.
 
 ## Who it is not for

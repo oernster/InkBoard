@@ -20,7 +20,7 @@ func TestContrastMatchesWCAG(t *testing.T) {
 	}
 }
 
-// TestUVBandWordsReadOnTheirBadges holds the owner's choice: whichever of
+// TestUVBandWordsReadOnTheirBadges holds the decision: whichever of
 // black and white contrasts more, each clearing the large-text minimum. On
 // the pure hues only purple takes white.
 func TestUVBandWordsReadOnTheirBadges(t *testing.T) {

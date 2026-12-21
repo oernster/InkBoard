@@ -1,7 +1,7 @@
 // Package layout is the only home for panel geometry (invariant I-4). A
 // Geometry holds every rectangle of one layout: Landscape is the one on
 // LAYOUT-MOCKUP.svg, Portrait the one on PORTRAIT-MOCKUP.svg (FR-044), both
-// approved by the owner. The menu, choice and story screens are the shared
+// approved. The menu, choice and story screens are the shared
 // ones (remarkablepro-common's screens), whose geometry a Geometry embeds.
 package layout
 
@@ -160,7 +160,7 @@ var SummaryLineH = int(math.Ceil(SummaryPx * LineSpacing))
 var HeadlineFullBlock = HeadlinePx + HeadlineDescGap + HeadlineDescLines*SummaryLineH
 
 // Text sizes in pixels. Readings and headline titles are at least
-// MinReadingPx high, the size the owner found comfortable (NFR-LEGIBLE-001).
+// MinReadingPx high, the size found comfortable at the viewing position (NFR-LEGIBLE-001).
 // The menu, choice and story sizes are the shared screens'.
 const (
 	MinReadingPx  = 52

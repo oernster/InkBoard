@@ -34,7 +34,7 @@ func TestATurnRedrawsTheDashboardWithTheLayoutsOwnHeadlines(t *testing.T) {
 	r := start(t, &settingsStore{s: validSettings()}, fakePainter{headlines: &drawn}, battery{}, snap, nil)
 	expectIn(t, r, "dashboard:", surface.Landscape)
 	if drawn != validSettings().HeadlineCount {
-		t.Errorf("landscape drew %d headlines, want the owner's %d", drawn, validSettings().HeadlineCount)
+		t.Errorf("landscape drew %d headlines, want the user's %d", drawn, validSettings().HeadlineCount)
 	}
 	<-r.waits
 	r.screen.Turn(t, surface.Portrait)

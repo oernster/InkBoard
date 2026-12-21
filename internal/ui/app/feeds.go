@@ -11,7 +11,7 @@ import (
 	"remarkablepro-common/ui/screens"
 )
 
-// pickFeed lets the owner choose a feed by category (FR-040): the categories
+// pickFeed lets the user choose a feed by category (FR-040): the categories
 // first, then the feeds of the one tapped. Back on a feed list returns to the
 // categories; Back on the categories answers picked false, as does a minute
 // without a choice on either. gone is true when the window closed or the run ended.

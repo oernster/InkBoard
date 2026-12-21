@@ -1,9 +1,5 @@
 # InkBoard: Requirements
 
-Status: baselined 2026-12-21, version 1. Later changes arrive as numbered
-amendments with their reason; the amendments dated before the baseline stay
-where they were made, beside the requirement they changed.
-
 ## 1. Introduction
 
 ### 1.1 Purpose
@@ -14,7 +10,7 @@ a schedule and drawn in colour on the tablet's e-ink screen.
 
 ### 1.2 Intended audience
 
-The owner of the tablet (the only user) and whoever builds and maintains the
+The tablet's user (the only one) and whoever builds and maintains the
 application.
 
 ### 1.3 Scope
@@ -35,14 +31,14 @@ Out of scope (decided, not deferred):
   the tablet is held (FR-030, FR-043).
 - A settings screen on the tablet for anything beyond the menu's choices
   (FR-033, FR-040); every other setting is edited in the settings file.
-- Searching for feeds by typing; any online feed directory. The owner
-  chose a built-in catalogue (FR-042) on 2026-12-21.
+- Searching for feeds by typing; any online feed directory. Decision
+  (2026-12-21): a built-in catalogue (FR-042).
 - Any change to the reMarkable root partition made by this application.
-- Writing, syncing or reading the owner's notebooks.
+- Writing, syncing or reading the user's notebooks.
 
-Brought into scope by the owner on 2026-12-21: reading a story's full text
+Brought into scope on 2026-12-21: reading a story's full text
 (FR-034 to FR-038) and choosing a news feed by category from a built-in
-catalogue or the owner's own list (FR-039 to FR-042). They replace two
+catalogue or the user's own list (FR-039 to FR-042). They replace two
 earlier out-of-scope lines: "BBC sections other than top stories" and "no
 reading of full articles". Also brought into scope on 2026-12-21: a
 portrait layout that follows the tablet's turn (FR-043, FR-044), replacing
@@ -78,7 +74,7 @@ in the stock software; closing it returns the tablet to its normal use.
 
 ### 2.2 User classes
 
-One: the owner, who reads the dashboard and edits the settings file over SSH.
+One: the user, who reads the dashboard and edits the settings file over SSH.
 
 ### 2.3 Operating environment (measured 2026-12-21 over SSH)
 
@@ -92,7 +88,7 @@ One: the owner, who reads the dashboard and edits the settings file over SSH.
 | Root partition | 516.5 MB, 42.4 MB free (91% used) |
 | User partition | `/home`, encrypted, 45.8 GB free |
 | Network | Wi-Fi; SSH over Wi-Fi enabled |
-| Power | Mains or a USB power bank; automatic sleep and power-off disabled by the owner |
+| Power | Mains or a USB power bank; automatic sleep and power-off disabled |
 | App host | xovi with AppLoad 0.6.0, installed and loaded in xochitl (2026-12-21) |
 | App drawing surface | AppLoad qtfb shared memory, 1620 × 2160 portrait by default, RGB565; 6,998,400 bytes as expected. Without `supportsRotation`, AppLoad draws it upright in the tablet's interface and sends no rotation, so a turned tablet shows it as a banded box. With it, AppLoad reports a rotation code (0 to 3) on connecting and on every turn and turns the surface by it; the app keeps 1620 × 2160 and turns each frame against the code (FR-030). A second connection asking for another size is refused while the first is open (measured with three probes, 2026-12-21) |
 | Touch input | Arrives in framebuffer coordinates (a tap at the top edge reported y=91) |
@@ -100,8 +96,8 @@ One: the owner, who reads the dashboard and edits the settings file over SSH.
 | System time zone | UTC ("Universal"); `/usr/share/zoneinfo/Europe/London` is present and loads |
 | Certificate store | `/etc/ssl/certs/ca-certificates.crt`; Go's default HTTPS client verified all four sources |
 | Measured costs (probe) | full RGB565 conversion 117 ms; each source fetched in 171 to 249 ms; peak memory 37.8 MB |
-| Panel behaviour (owner, by eye, probe card) | 12 test colours all distinct; partial update of a black region changed without a full-screen flash; partial update of a colour region alternated red and blue; full colour redraw took about 0.5 s |
-| Text legibility (owner, by eye) | 7 × 13 bitmap font enlarged 4× (52 px glyph cell) comfortable at the viewing position |
+| Panel behaviour (by eye, probe card) | 12 test colours all distinct; partial update of a black region changed without a full-screen flash; partial update of a colour region alternated red and blue; full colour redraw took about 0.5 s |
+| Text legibility (by eye) | 7 × 13 bitmap font enlarged 4× (52 px glyph cell) comfortable at the viewing position |
 
 ### 2.4 Constraints
 
@@ -115,10 +111,10 @@ One: the owner, who reads the dashboard and edits the settings file over SSH.
 
 ### 2.5 Assumptions and dependencies
 
-| ID | Assumption | Owner | Confirm by |
+| ID | Assumption | Checked by | Confirm by |
 |---|---|---|---|
-| A-4 | A firmware update may disable xovi until it is reinstalled | Owner | Ongoing |
-| A-5 | Automatic firmware updates stay off on this tablet | Owner | Before release |
+| A-4 | A firmware update may disable xovi until it is reinstalled | Maintainer | Ongoing |
+| A-5 | Automatic firmware updates stay off on this tablet | Maintainer | Before release |
 
 ## 3. Requirements
 
@@ -171,7 +167,7 @@ The dashboard shall display surface pressure in hPa.
 **FR-010 UV index** (Should)
 The dashboard shall display today's maximum UV index, coloured by the standard
 WHO UV bands.
-Amendment (2026-12-21, chosen by the owner): the band's name sits on a line of
+Amendment (2026-12-21): the band's name sits on a line of
 its own beneath the index, at the 52 px reading size, on a badge of the band's
 colour. Its text is black or white, whichever contrasts more with that colour:
 black on green, yellow and amber; white on red and purple. Beside the index,
@@ -182,7 +178,7 @@ Acceptance: in both layouts every band's badge lies inside the current
 conditions panel; with a UV of 11 and the wind from each quarter, the readings
 column shows its six lines apart; each band's text clears WCAG 2's 3:1 minimum
 for large text.
-Amendment 1 (2026-12-21, after the baseline, chosen by the owner): the UV
+Amendment 1 (2026-12-21, after the baseline): the UV
 reading moves out of the readings column onto the maximum and minimum's line,
 after the minimum: the "UV" badge, the index and the band's badge on one row,
 so the band's name reads as the index's. On a line of its own it was not clear
@@ -193,14 +189,14 @@ Acceptance: in both layouts, after the widest maximum and minimum and after
 none, every band's row lies inside the current conditions panel, its band's
 badge starts after the index and the row sits below the pressure and the
 condition; each band's text clears WCAG 2's 3:1 minimum for large text.
-Amendment 2 (2026-12-21, asked for by the owner): the "UV" badge takes the
+Amendment 2 (2026-12-21): the "UV" badge takes the
 band's badge's shape: the same height and top, its word at the same 52 px
 size and weight on the row's baseline, in the colour that reads on the
 band (white on red and purple, as the band's name). The fixed 64 by 52 px
 "UV" badge with 30 px text looked smaller than "Low" beside it.
 Acceptance: in both layouts, for every band, the two badges share their
 top and height.
-Amendment 3 (2026-12-21, asked for by the owner): the maximum, the minimum
+Amendment 3 (2026-12-21): the maximum, the minimum
 and the UV move into a list down the right of the temperature, one to a
 line: "Max", "Min", then the "UV" badge with the index, then the band's
 badge. The temperature shrinks as far as it must for the list to end short
@@ -213,7 +209,7 @@ Acceptance: in both layouts and both units, for temperatures from "-50" to
 list end short of the icon and the widest condition; one pixel larger would
 not; every row lies inside the panel, clear of the next, with both badges
 one height.
-Amendment 4 (2026-12-21, asked for by the owner): the UV row reads "UV" in
+Amendment 4 (2026-12-21): the UV row reads "UV" in
 black, then one badge in the band's colour holding the index and the
 band's name, "0: Low"; the separate "UV" badge and band badge are gone.
 Two coloured badges side by side read as unconnected words; so did the
@@ -241,7 +237,7 @@ reading. The quarter points 0.25 and 0.75 are inferred.
 The dashboard shall draw the hourly temperature for the next 24 hours as a
 line, coloured from blue (cold) to red (warm), with a labelled °C axis and
 hour labels.
-Amendment 1 (2026-12-21, asked for by the owner): the chart shall name what
+Amendment 1 (2026-12-21): the chart shall name what
 it shows. Its key shall read "line: temperature (°C)" in purple at the
 plot's left beside "bars: chance of rain" at its right; each axis label
 shall carry its unit ("12°C"); "Time" shall stand in the margin level
@@ -250,12 +246,12 @@ is left off when it would reach into the margin. Without these it was not
 clear what the line or the numbers down the side measured.
 Acceptance: in both layouts the two keys leave at least 40 px between them;
 "-40°C" and "Time" fit between the panel's border and the plot.
-Amendment 2 (2026-12-21, asked for by the owner): the line shall be drawn
+Amendment 2 (2026-12-21): the line shall be drawn
 in its key's colour, the mauve pink the panel shows for theme purple,
 rather than from blue (cold) to red (warm); a line of another colour than
 its key did not read as the thing the key names.
 Acceptance: the line's pixels are the key's colour along the whole plot.
-Amendment 3 (2026-12-21, chosen by the owner): the bars shall have a scale.
+Amendment 3 (2026-12-21): the bars shall have a scale.
 Down the plot's right, in the bars' key colour, each grid line a bar can
 reach carries the chance of rain a bar reaching it stands for; a certain
 chance fills half the plot, so the bottom three lines read "0%", "50%" and
@@ -266,7 +262,7 @@ Acceptance: in both layouts "100%" fits between the plot and the border,
 the keys keep 40 px apart and no two hour labels drawn come within 20 px;
 landscape still draws every label over the plot.
 
-Amendment 4 (2026-12-21, asked by the owner): each scale and each key shall
+Amendment 4 (2026-12-21): each scale and each key shall
 be drawn in exactly the colour of what it measures, bold and without the
 lighter blended edge plain text takes: the temperature scale and the line's
 key in the line's purple; the rain scale and the bars' key in the bars'
@@ -275,7 +271,7 @@ the purple line. The plot's right margin grows to fit the bold "100%".
 Acceptance: in both layouts every pixel of each scale and key that is not
 white is exactly its measure's colour.
 
-Amendment 5 (2026-12-21, asked by the owner): the hour labels and "Time"
+Amendment 5 (2026-12-21): the hour labels and "Time"
 shall be drawn at 21 px. Every hour carries its time; the chart shall label
 every n-th clock hour for the smallest n dividing a day at which each label
 keeps 20 px from the one before. The scales and keys shall be drawn at
@@ -286,7 +282,7 @@ Acceptance: landscape labels every two hours and portrait every three; no
 smaller spacing would fit; both layouts keep the keys and the scale inside
 their rules.
 
-Amendment 6 (2026-12-21, asked by the owner): the chart shall show today,
+Amendment 6 (2026-12-21): the chart shall show today,
 from local midnight to the last hour before the next, rather than the next
 24 hours from now; the day the clocks change shows its 23 or 25 hours.
 Midnight's label "00:00" is drawn, "Time" ending far enough short of the
@@ -310,9 +306,9 @@ a colour weather icon and the maximum and minimum temperature in °C.
 The dashboard shall display the current EAQI as a face icon coloured by band
 (good and fair green, moderate amber, poor and worse red) with the band name,
 plus PM2.5, PM10, NO2 and SO2 in µg/m³.
-Amendment 2 (2026-12-21, after the baseline, chosen by the owner): the
+Amendment 2 (2026-12-21, after the baseline): the
 smiling face for good and fair is yellow rather than green, so it reads as
-joyful; the mock-up's green looked gloomy to the owner. Moderate stays amber;
+joyful; the mock-up's green looked gloomy. Moderate stays amber;
 poor and worse stay red.
 Acceptance: good and fair draw the face in the theme's yellow, moderate in
 amber and poor, very poor and extremely poor in red.
@@ -340,7 +336,7 @@ gauge, with a charging mark while the charger reports a supply.
 **FR-021 Low battery** (Must)
 If the battery percentage is at or below the low threshold in the settings
 file, then the dashboard shall draw the battery indicator in red.
-Amendment 4 (2026-12-21, after the baseline, chosen by the owner): the
+Amendment 4 (2026-12-21, after the baseline): the
 indicator has three colours. From 70% it is green; below the low threshold
 in the settings file (20 by default) it is red; between the two it is
 yellow. The threshold itself is now yellow, no longer red.
@@ -407,7 +403,7 @@ is not reused.)
 
 **FR-032 Close** (Must; added 2026-12-21: AppLoad's own close was not
 reachable from the full-screen window)
-When the owner chooses "Close the dashboard" in the menu, the dashboard
+When the user chooses "Close the dashboard" in the menu, the dashboard
 shall end and give the window back to AppLoad.
 Acceptance: from the dashboard or a fault screen, the menu button in the
 bottom right corner then "Close the dashboard" returns the tablet to AppLoad;
@@ -423,7 +419,7 @@ no choice is made within one minute, then the dashboard shall leave the menu
 as Back does.
 Acceptance: tapping the button shows the menu; Back shows the dashboard as
 it was, as does a minute with no choice.
-Amendment 5 (2026-12-21, after the baseline, asked for by the owner): the
+Amendment 5 (2026-12-21, after the baseline): the
 menu shall offer "About" and "Licence" between "Change news feed" and "Close
 the dashboard". About shall show the app's name, its logo
 (`assets/app-icon.png`), "by Oliver Ernster", "© Oliver Ernster 2026" and
@@ -433,25 +429,25 @@ Acceptance: About shows "InkBoard" above the logo; Licence opens on page 1
 of the GNU General Public License, version 3; Back on either shows the menu
 again; a minute with no tap on About (ten minutes on Licence, as on a story
 page) shows the dashboard as it was.
-Amendment 6 (2026-12-21, asked for by the owner): the app is named InkBoard.
+Amendment 6 (2026-12-21): the app is named InkBoard.
 AppLoad shall list it as "InkBoard" with the logo (`assets/app-icon.png`) as
 its icon. About shall show "Your world at a glance" under the name.
 Acceptance: AppLoad lists InkBoard with the logo; About shows "InkBoard"
 with "Your world at a glance" between it and the logo; the settings chosen
 before the rename still apply after it.
-Amendment 7 (2026-12-21, asked for by the owner): the menu's "Close the
+Amendment 7 (2026-12-21): the menu's "Close the
 dashboard" shall read "Close" with the app's name from its AppLoad
 manifest, "Close InkBoard"; it closes the app as before.
 Acceptance: the menu shows "Close InkBoard" and every label fits its button
 in both layouts.
-Amendment 8 (2026-12-21, asked for by the owner): About shall show the
+Amendment 8 (2026-12-21): About shall show the
 version, "Version 1.0.0", above "by Oliver Ernster", read from the `VERSION`
 file built into the app, which holds the only copy of it.
 Acceptance: About shows "Version" with the text of `VERSION`; with no
 version it shows none and the author line comes first.
 
 **FR-034 Story page** (Must; added 2026-12-21)
-When the owner taps a headline on the dashboard, the dashboard shall show
+When the user taps a headline on the dashboard, the dashboard shall show
 that story's page: its title, its published time and the article's text
 read from the headline's link.
 Acceptance: tapping the second headline shows a page titled with the second
@@ -467,7 +463,7 @@ Acceptance: a story of three pages opens at "Page 1 of 3"; Next shows page
 page 3.
 
 **FR-036 Back to the dashboard** (Must; added 2026-12-21)
-When the owner taps "Back to the dashboard" on a story page, the dashboard
+When the user taps "Back to the dashboard" on a story page, the dashboard
 shall show the dashboard.
 Acceptance: from any page of a story, one tap shows the dashboard.
 
@@ -486,20 +482,20 @@ show the dashboard.
 Acceptance: a story page left alone shows the dashboard ten minutes later.
 
 **FR-039 Feed in use** (Must; added 2026-12-21; amended the same day: a
-feed chosen from the catalogue is in no list of the owner's, so the feed in
+feed chosen from the catalogue is in no list of the user's, so the feed in
 use is stored whole)
 The settings file shall hold the feed in use (a name with an RSS address)
-plus an optional list of the owner's own feeds; with no feed in use it is
-the first of the owner's feeds, else BBC News top stories.
+plus an optional list of the user's own feeds; with no feed in use it is
+the first of the user's feeds, else BBC News top stories.
 Acceptance: a settings file with neither shows BBC top stories; one with a
 feed in use shows that feed's headlines.
 
 **FR-040 Change news feed** (Must; added 2026-12-21; amended the same day:
 chosen by category)
-When the owner chooses "Change news feed" in the menu, the dashboard shall
-list the categories ("My feeds" first when the owner lists any, then those of
-the catalogue, FR-042); when the owner taps a category, the dashboard shall
-list its feeds by name; when the owner taps a feed, the dashboard shall save
+When the user chooses "Change news feed" in the menu, the dashboard shall
+list the categories ("My feeds" first when the user lists any, then those of
+the catalogue, FR-042); when the user taps a category, the dashboard shall
+list its feeds by name; when the user taps a feed, the dashboard shall save
 it as the feed in use and show its headlines.
 Acceptance: choosing Science, then New Scientist, shows New Scientist's
 headlines at once; it is still in use after the application is closed and
@@ -532,7 +528,7 @@ Acceptance: with a feed named "Example News" in use, the credits end with
 "Example News".
 
 **FR-043 Layout follows the tablet** (Must; added 2026-12-21 as a menu
-choice; replaced the same day: the owner rejected choosing the layout by
+choice; replaced the same day. Decision: the layout is not chosen by
 hand)
 When AppLoad reports a rotation, the dashboard shall draw whatever is
 showing (the dashboard, a story page, the menu, a feed choice or a fault
@@ -550,14 +546,14 @@ the menu, the feed choices and the fault screens) shall be laid out for a
 surface 1620 wide by 2160 high, showing the same panels and controls as in
 landscape.
 Acceptance: inspection of a golden image of each screen in portrait, against
-the portrait mock-up the owner approves; every panel and control of the
+the approved portrait mock-up; every panel and control of the
 landscape screen appears, none overlapping and none outside the surface.
 Amendment (2026-12-21): measurement after approval showed the current
 conditions need the full width (the readings for "UV 11 Very high" and a
 "-20°C" temperature do not fit 960 px), so the air quality panel moved beside
 the chart and the forecast shrank from 300 to 290 px; PORTRAIT-MOCKUP.svg
 shows the amended layout.
-Amendment 1 (2026-12-21, asked for by the owner): the forecast and the
+Amendment 1 (2026-12-21): the forecast and the
 chart change places: the forecast sits beside the air quality, both 360
 high; the chart spans the width beneath them, 396 high, so its hours
 have room to be labelled every two (FR-013 Amendment 6). The current
@@ -574,8 +570,7 @@ Acceptance: with the portrait mock-up's panel sizes and a feed of 20
 stories, the panel shows the 8 newest with no warning shown and the 6 newest
 with one; a tap on each block opens that block's story.
 
-**FR-046 Feed name on the headline panel** (Must; added 2026-12-21, asked
-for by the owner once the credits line proved too small to show where the
+**FR-046 Feed name on the headline panel** (Must; added 2026-12-21 once the credits line proved too small to show where the
 headlines come from)
 The dashboard shall write the name of the feed in use on the top border of
 the headline panel, in both layouts, with or without headlines to show.
@@ -583,8 +578,7 @@ Acceptance: with "BBC News" in use, the landscape and portrait dashboards
 show "BBC News" in bold over the panel's top border, the border broken
 around it; the headlines keep the space they had.
 
-**FR-047 Source on every panel** (Must; added 2026-12-21, asked for by the
-owner: one name on the headlines beside several in the credits misled)
+**FR-047 Source on every panel** (Must; added 2026-12-21: one name on the headlines beside several in the credits misled)
 The dashboard shall write the source of each panel's data on that panel's
 top border, as FR-046 does for the headlines: Open-Meteo on the header
 (its sunrise, sunset and moon), the current weather, the outlook and the
@@ -593,7 +587,7 @@ Acceptance: the landscape and portrait dashboards, with data and without,
 show each name in bold over its panel's top border; the credits line names
 the same sources, built from the same names.
 
-**FR-048 Banner** (Must; added 2026-12-21, asked for by the owner: the
+**FR-048 Banner** (Must; added 2026-12-21: the
 dashboard did not say what it was)
 The dashboard shall draw a banner across the top of the screen in both
 layouts: the app's name from its manifest ("InkBoard") over its subtitle
@@ -601,12 +595,12 @@ layouts: the app's name from its manifest ("InkBoard") over its subtitle
 shall be drawn at the scale that fits the whole layout into what is left,
 its text set at the smaller size; a tap shall be read against the panel it
 lands on. This amends NFR-LEGIBLE-001: a reading's 52 px is drawn at that
-scale, 47 px in landscape and 48 px in portrait, as the owner asked.
+scale, 47 px in landscape and 48 px in portrait.
 Acceptance: in both layouts the panels start below the banner and fit the
 screen; tapping a headline just inside its corner opens it; tapping the
 menu button opens the menu; a tap on the banner opens nothing.
 
-Amendment 1 (2026-12-21, asked for by the owner): the banner shall carry
+Amendment 1 (2026-12-21): the banner shall carry
 the app's logo at its top left, in line with the panels' left edge, as tall
 as the banner's text as drawn (from the top of the name's letters to the
 foot of the subtitle's descenders), the logo trimmed to its solid part so
@@ -615,11 +609,11 @@ Acceptance: in both layouts the logo's top and foot match the text's ink
 within a pixel; a tap on the logo opens nothing, as on the rest of the
 banner.
 
-### Place lookup and US warnings (approved 2026-12-21, asked for by the owner)
+### Place lookup and US warnings (approved 2026-12-21)
 
-Reason: the owner asked for a place to be found by software rather than by
+Reason: a request for a place to be found by software rather than by
 reading lists of codes: a UK or US postcode, any country's postcode, a
-place name or coordinates. Decided with the owner on 2026-12-21: the lookup
+place name or coordinates. Decision (2026-12-21): the lookup
 runs on a computer before deploying, never on the tablet; every lookup ends
 in coordinates, from which the rest follows; readings stay metric
 everywhere (NFR-UNITS-001 unchanged); air quality keeps the European index
@@ -630,7 +624,7 @@ guard refuses one as possible personal data; the measured answers are
 recorded in `internal/infrastructure/postcodesio/testdata`.
 
 **FR-049 Place lookup command** (Must)
-When the owner runs `cmd/place` with one of these (a postcode with its
+When the user runs `cmd/place` with one of these (a postcode with its
 country; a place name; a latitude with a longitude), the command shall
 write `latitude`, `longitude`, `placeName`, `timeZone` and `warnings`
 into the settings file it is given (plus `warningRegion` for the Met
@@ -712,30 +706,29 @@ The settings file shall take `warnings` as "metoffice", "nws" or "none";
 `warningRegion` is needed only for "metoffice". A file with
 `warningRegion` and no `warnings` key reads as "metoffice", so a file
 written before this change keeps working.
-Acceptance: the owner's present file (warningRegion "se", no `warnings`)
+Acceptance: the present settings file (warningRegion "se", no `warnings`)
 validates unchanged; `"warnings": "metoffice"` without a region names
 warningRegion as the fault (FR-028).
 
-Open question OQ-PLACE-1 (owner: Claude, before FR-051 is built): which
+Open question OQ-PLACE-1 (to settle before FR-051 is built): which
 Scottish council areas fall in each of the Met Office's six Scottish
 regions. To be read from a Met Office source and recorded with it, not
 written from memory; until then a Scottish place is refused with a message
 asking for `-region`.
 Status (2026-12-21): open. The refusal lists the six Scottish regions with
 their names, as read from the Met Office's list of regional feeds, so the
-owner can choose one; `-region` takes it.
+user can choose one; `-region` takes it.
 
 This amends NFR-PRIV-001: the tablet also sends its coordinates to the
 National Weather Service when the settings name it. The lookup sends the
 postcode or place name typed to the services above, from the computer
 only, once.
 
-### Units choice (asked for by the owner, 2026-12-21)
+### Units choice (2026-12-21)
 
-Reason: the owner asked that the forecast's temperatures say whether they
-are C or F; also for a menu choice between metric and imperial units. Told
-that a unit beside every forecast value did not fit at 52 px, the owner
-directed that the forecast's numbers shrink until it does. Imperial means
+Reason: a request that the forecast's temperatures say whether they
+are C or F; also for a menu choice between metric and imperial units. A unit beside
+every forecast value did not fit at 52 px. Decision: the forecast's numbers shrink until it does. Imperial means
 °F, mph and inHg, as in the US; the sources' readings stay metric
 internally, so the wind's band (FR-008) is unchanged.
 
@@ -750,7 +743,7 @@ Acceptance: the sample weather (7.4 °C, 18.2 km/h, 1012.4 hPa) shows "7",
 unit. `"units": "kelvin"` is refused naming `units` as the fault (FR-028).
 
 **FR-055 Change units** (Must; amends FR-033)
-When the owner taps "Change units" in the menu, the dashboard shall show a
+When the user taps "Change units" in the menu, the dashboard shall show a
 choice of "Metric: °C, km/h, hPa" and "Imperial: °F, mph, inHg" with the
 one in use marked; a choice is written to the settings file's `units` key,
 keeping every other key; the dashboard is drawn again in it at once.
@@ -765,7 +758,7 @@ the chosen units until it closes and shall log why the save failed.
 Acceptance: with a store that refuses the write, the dashboard redraws in
 imperial and the log reads "saving the units: ".
 
-FR-015 Amendment 1 (asked for by the owner): every forecast temperature
+FR-015 Amendment 1: every forecast temperature
 carries its unit ("8°C", "46°F"). All ten are drawn at one size: the
 largest up to 52 px at which the widest fits half its day's column, down
 to no less than 36 px, the size of the readings' own unit marks. The five
@@ -775,7 +768,7 @@ the next day's. This amends NFR-LEGIBLE-001 for the forecast's values only.
 Acceptance (measured on the goldens): the sample forecast draws at 52 px
 in both layouts; "104°F" and "-20°C" fit their column at no less than 36 px.
 
-FR-015 Amendment 2 (asked for by the owner, with FR-044 Amendment 1): where
+FR-015 Amendment 2 (with FR-044 Amendment 1): where
 even 36 px will not fit a day's two values side by side, the maximum stands
 above the minimum, centred in the column, both at the largest size up to
 52 px at which the widest fits the whole column. Portrait's forecast beside
@@ -785,7 +778,7 @@ less than 36 px and stay inside the panel below the day's name; in
 landscape they stay side by side; values that fit side by side stay at
 52 px.
 
-This amends NFR-UNITS-001: the units are the owner's choice; mm, µg/m³ and
+This amends NFR-UNITS-001: the units are the user's choice; mm, µg/m³ and
 24-hour time stay as they were in both. It also amends FR-004 (the unit
 beside the temperature follows the choice), FR-007 (wind in km/h or mph),
 FR-009 (pressure in hPa or inHg) and FR-013 Amendment 1 (the axis labels
@@ -797,9 +790,9 @@ and the line's key name °C or °F).
 |---|---|---|
 | NFR-UNITS-001 | Every quantity is in the units chosen (FR-054): metric °C, km/h, hPa or imperial °F, mph, inHg; mm, µg/m³ and 24-hour time in both | Inspection of a screenshot in each |
 | NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling, in either layout | Screenshot on the tablet |
-| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable), at the panels' scale beneath the banner (FR-048); descriptions, axis labels, the footer and the forecast's temperatures (FR-015 Amendment 1, never below 36 px) may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
+| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size found comfortable at the viewing position), at the panels' scale beneath the banner (FR-048); descriptions, axis labels, the footer and the forecast's temperatures (FR-015 Amendment 1, never below 36 px) may be smaller | Pixel measurement of a rendered frame; read on the tablet at the viewing position |
 | NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
-| NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black, white and the chart's pale rain bars aside | Inspection of the theme; owner compares the tablet |
+| NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black, white and the chart's pale rain bars aside | Inspection of the theme; compared on the tablet by eye |
 | NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |
 | NFR-NET-002 | Each request times out after 20 seconds | Test against a stalled server |
 | NFR-RATE-001 | Requests stay below 5% of the Open-Meteo free limit of 10,000 per day | Arithmetic: 96 cycles × 2 requests = 192 |
@@ -809,8 +802,8 @@ and the line's key name °C or °F).
 | NFR-RECOVER-001 | Closing and reopening the dashboard shows the cached data within 5 seconds, before the first new fetch completes | Stopwatch on the tablet |
 | NFR-PRIV-001 | No data leaves the tablet beyond the location coordinates sent to Open-Meteo | Code review of every request |
 
-Amendment 3 (2026-12-21, after the baseline, chosen by the owner) adds
-NFR-COLOUR-002. The owner saw the dashboard in muted greys on the tablet,
+Amendment 3 (2026-12-21, after the baseline) adds
+NFR-COLOUR-002. The dashboard showed muted greys on the tablet,
 while the probe card had shown every colour vivid. The probe drew pure hues;
 the theme had taken LAYOUT-MOCKUP.svg's darker shades (green 2e9d3a, for
 one). The shared red moves with it, so the newspaper's icon and the feed
@@ -862,7 +855,7 @@ disables xovi and with it the dashboard (A-4).
 
 ## Appendix B: Open questions
 
-| ID | Question | Owner | Due |
+| ID | Question | Settled by | Due |
 |---|---|---|---|
 
 ## Appendix C: Traceability

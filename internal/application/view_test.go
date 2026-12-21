@@ -184,7 +184,7 @@ func TestComposeViewShowsTheLayoutsOwnNumberOfHeadlines(t *testing.T) {
 	snap := domain.Snapshot{News: domain.Fresh(hs, viewNow)}
 	s := viewSettings()
 	if got := len(ComposeView(s, surface.Landscape, snap, domain.Battery{}, nil, viewNow).News.Headlines); got != s.HeadlineCount {
-		t.Errorf("landscape shows %d, want the owner's %d", got, s.HeadlineCount)
+		t.Errorf("landscape shows %d, want the user's %d", got, s.HeadlineCount)
 	}
 	if got := len(ComposeView(s, surface.Portrait, snap, domain.Battery{}, nil, viewNow).News.Headlines); got != domain.MaxHeadlines {
 		t.Errorf("portrait shows %d, want all %d kept", got, domain.MaxHeadlines)

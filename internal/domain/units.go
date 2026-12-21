@@ -13,7 +13,7 @@ const (
 // unitNames are the settings file's words for each system, in order.
 var unitNames = []string{"metric", "imperial"}
 
-// AllUnits are the systems the owner can choose between, in the order the
+// AllUnits are the systems the user can choose between, in the order the
 // choice screen lists them.
 func AllUnits() []Units {
 	out := make([]Units, len(unitNames))

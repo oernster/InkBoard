@@ -9,7 +9,7 @@ import (
 	"remarkablepro-common/ui/screens"
 )
 
-// pickUnits lets the owner choose the units the readings are shown in
+// pickUnits lets the user choose the units the readings are shown in
 // (FR-054), the one in use marked; a choice is saved and put in use at
 // once. Back or a minute without a choice keeps s. gone is true when the
 // window closed or the run ended.

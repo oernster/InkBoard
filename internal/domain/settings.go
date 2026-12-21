@@ -13,11 +13,11 @@ import (
 )
 
 // ErrInvalidSetting wraps every settings validation failure; the message
-// names the field so the owner can correct it (FR-028).
+// names the field so the user can correct it (FR-028).
 var ErrInvalidSetting = errors.New("invalid setting")
 
 // HeadlineLimit is how many headlines the dashboard shows at most in layout
-// l, which follows the way the tablet is held (FR-043): the owner's count in
+// l, which follows the way the tablet is held (FR-043): the user's count in
 // landscape; in portrait as many as fit (FR-045), which never exceeds
 // MaxHeadlines, the most a refresh keeps.
 func (s Settings) HeadlineLimit(l surface.Layout) int {
@@ -56,7 +56,7 @@ type Settings struct {
 	HeadlineCount     int
 	RefreshInterval   time.Duration
 	LowBatteryPercent int
-	// Feed is the news feed in use (FR-039); Feeds is the owner's own list,
+	// Feed is the news feed in use (FR-039); Feeds is the user's own list,
 	// which may be empty (FR-040).
 	Feed  news.Feed
 	Feeds []news.Feed

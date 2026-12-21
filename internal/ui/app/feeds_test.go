@@ -76,7 +76,7 @@ func TestChoosingAFeedByCategorySavesItAndRefreshesAtOnce(t *testing.T) {
 	}
 }
 
-func TestTheOwnersFeedsComeFirstWithTheOneInUseMarked(t *testing.T) {
+func TestTheUsersFeedsComeFirstWithTheOneInUseMarked(t *testing.T) {
 	t.Parallel()
 	s := validSettings()
 	s.Feed = sciTwo

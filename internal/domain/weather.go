@@ -71,7 +71,7 @@ type Battery struct {
 }
 
 // GoodBatteryPercent is the charge from which the battery counts as good,
-// the owner's choice (FR-021 amendment 4).
+// as decided in FR-021 amendment 4.
 const GoodBatteryPercent = 70
 
 // Low reports whether the charge is below the threshold (FR-021).

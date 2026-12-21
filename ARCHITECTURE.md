@@ -1,7 +1,7 @@
 # Architecture
 
 Status: built, gate-green and running on the tablet, where it follows the
-tablet's turn in every direction (confirmed by the owner, 2026-12-21). What
+tablet's turn in every direction (confirmed on the tablet, 2026-12-21). What
 is still open is in section 9.
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md) and the approved
@@ -181,7 +181,7 @@ with a log line. The turn's own signal then brings the redraw.
 
 | Decision | Chosen | Rejected (with the reason) |
 |---|---|---|
-| How the layout is chosen | the rotation code AppLoad reports | a menu choice that saved the layout and closed the app: the owner rejected choosing it by hand; the accelerometer: lying flat it cannot tell the orientation; AppLoad already knows |
+| How the layout is chosen | the rotation code AppLoad reports | a menu choice that saved the layout and closed the app: rejected, as the layout is not chosen by hand; the accelerometer: lying flat it cannot tell the orientation; AppLoad already knows |
 | How the picture turns | one fixed surface, each frame turned against the code | reconnecting with a surface of the new shape: AppLoad refuses it while the first connection is open; closing first races the window's own close (a probe crashed doing it) |
 | Turning by hand | removed | a half turn on top of AppLoad's would read upside down |
 
@@ -203,7 +203,7 @@ shows the app's name, logo, author and open source credits; "Licence" shows
 the licence page by page (FR-033 amendment 5); Back on either shows the menu
 again. "Change
 news feed" lists the categories ("My feeds" first when the settings file
-lists the owner's own, then the built-in catalogue, `feeds.Catalogue`); a tap
+lists the user's own, then the built-in catalogue, `feeds.Catalogue`); a tap
 lists that category's feeds, the one in use with a heavier border. Tapping a
 feed saves it whole (name and address), empties the headline panel and
 refreshes at once. Back on a feed list returns to the categories; Back on the
@@ -287,7 +287,7 @@ SSH.
 | Rasterising | one rasterizer per shape, sized to the shape | one the size of the frame | the frame-sized version took 27 s for four test frames; per shape, under 1 s |
 | Times | Unix instants with local-day aggregation, turned local in the domain | local wall-clock strings | one conversion point (I-3); the tablet's own zone is UTC |
 | Redraw | one full update per cycle | partial updates per panel | the whole frame changes every cycle; about 0.5 s every 15 minutes |
-| Refresh mode | the content mode, asked for once on opening | AppLoad's default quick UI mode | in the UI mode the panel showed pure green as grey (owner's eye, 2026-12-21) |
+| Refresh mode | the content mode, asked for once on opening | AppLoad's default quick UI mode | in the UI mode the panel showed pure green as grey (seen by eye, 2026-12-21) |
 | Font | DejaVu Sans, embedded | the bitmap font | scales to any size; redistributable with its notice (in the shared module, `ui/canvas/fonts/LICENSE-DejaVu.txt`) |
 | Icons | drawn in code as shapes | image files | no third-party artwork; colours stay in `theme`; the launcher icon is the app's own logo |
 | Panel titles | none; an empty panel names itself in its message | titles on every panel | the approved layout has no titles; FR-024 is met in the message |
@@ -309,11 +309,11 @@ Measured on the first runs:
   launches; one launch gave 1) and on every turn. A probe keeping one 1620
   by 2160 surface and turning its frame against the code filled the screen
   upright through codes 0, 2, 3, 0, 1 and 0 with no reconnection (probe 3,
-  confirmed by the owner, 2026-12-21). The mapping in `qtfb.ToFrame` is that
+  confirmed on the tablet, 2026-12-21). The mapping in `qtfb.ToFrame` is that
   probe's.
 
 - The dashboard itself follows the turn in every direction on that mapping
-  (confirmed by the owner, 2026-12-21).
+  (confirmed on the tablet, 2026-12-21).
 
 Still open:
 

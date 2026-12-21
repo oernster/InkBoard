@@ -1,4 +1,4 @@
-// Package place finds where the dashboard is from what the owner types on a
+// Package place finds where the dashboard is from what the user types on a
 // computer: a postcode with its country, a place name or coordinates
 // (FR-049 to FR-051). Every lookup ends in coordinates; the time zone and
 // the warnings follow from them.
@@ -57,7 +57,7 @@ type Services struct {
 	Zones Zones
 }
 
-// Query is what the owner typed: exactly one of a postcode (with Country), a
+// Query is what the user typed: exactly one of a postcode (with Country), a
 // Name or coordinates (HasCoordinates). Pick chooses among several matches,
 // counted from one; Label replaces the found name; Region gives the Met
 // Office region by hand, for a Scottish place.
@@ -92,7 +92,7 @@ var (
 )
 
 // Find looks the place up. With several matches and no pick, it answers
-// ErrSeveral with the matches, for the owner to choose among.
+// ErrSeveral with the matches, for the user to choose among.
 func Find(ctx context.Context, svc Services, q Query) (domain.Place, []Candidate, error) {
 	found, err := candidates(ctx, svc, q)
 	if err != nil {
