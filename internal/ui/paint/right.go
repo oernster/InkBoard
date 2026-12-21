@@ -161,6 +161,18 @@ func (c frame) batteryBox(text string) image.Rectangle {
 	return image.Rect(textStart-batteryGap-nubW-batteryW, top, textStart-batteryGap-nubW, top+batteryH)
 }
 
+// batteryColour is the charge's colour: red when low, green when good,
+// yellow between (FR-021).
+func batteryColour(b application.BatteryView) color.RGBA {
+	switch {
+	case b.Low:
+		return theme.BatteryLow
+	case b.Good:
+		return theme.BatteryOK
+	}
+	return theme.BatteryMid
+}
+
 func (c frame) battery(b application.BatteryView, body image.Rectangle) {
 	c.Panel(body, batteryInset, batteryEdge, nil, theme.Black)
 	mid := body.Min.Y + body.Dy()/2
@@ -169,10 +181,7 @@ func (c frame) battery(b application.BatteryView, body image.Rectangle) {
 		return
 	}
 	inner := body.Inset(batteryInset)
-	col := theme.BatteryOK
-	if b.Low {
-		col = theme.BatteryLow
-	}
+	col := batteryColour(b)
 	inner.Max.X = inner.Min.X + int(math.Round(float64(inner.Dx())*b.Fraction))
 	c.Fill(inner, col)
 	if b.Charging {

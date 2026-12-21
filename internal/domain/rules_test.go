@@ -82,10 +82,17 @@ func TestWindArrowPointsDownwind(t *testing.T) {
 	}
 }
 
-func TestBatteryLowAtOrBelowThreshold(t *testing.T) {
+func TestBatteryLowBelowThreshold(t *testing.T) {
 	t.Parallel()
-	if !(Battery{Percent: 20}).Low(20) || (Battery{Percent: 21}).Low(20) {
-		t.Error("low threshold must include the threshold itself")
+	if !(Battery{Percent: 19}).Low(20) || (Battery{Percent: 20}).Low(20) {
+		t.Error("low must be below the threshold, the threshold itself excluded")
+	}
+}
+
+func TestBatteryGoodFromSeventy(t *testing.T) {
+	t.Parallel()
+	if !(Battery{Percent: GoodBatteryPercent}).Good() || (Battery{Percent: GoodBatteryPercent - 1}).Good() {
+		t.Error("good must start at GoodBatteryPercent itself")
 	}
 }
 

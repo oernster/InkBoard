@@ -5,4 +5,4 @@ param(
     [Parameter(Mandatory)][string]$Tablet,
     [string]$SettingsFile
 )
-& (Join-Path $PSScriptRoot '..\reMarkablePro-common\deploy-app.ps1') -Root $PSScriptRoot -Name 'dashboard' -ConfigName 'remarkablepro-display' -Tablet $Tablet -SettingsFile $SettingsFile
+& (Join-Path (& (Join-Path $PSScriptRoot 'common.ps1')) 'deploy-app.ps1') -Root $PSScriptRoot -Name 'dashboard' -ConfigName 'remarkablepro-display' -Tablet $Tablet -SettingsFile $SettingsFile

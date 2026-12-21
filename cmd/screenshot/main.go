@@ -1,0 +1,84 @@
+// Command screenshot draws the dashboard on a computer from real data, for
+// the pictures in the README and on the project site: it wires the app's
+// own adapters for the place in a settings file and hands them to ui/shot.
+//
+//	go run ./cmd/screenshot -settings <settings.json> -out docs
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"image/png"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+
+	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/runtime"
+	"remarkablepro-display/internal/application"
+	"remarkablepro-display/internal/infrastructure/filestore"
+	"remarkablepro-display/internal/infrastructure/metoffice"
+	"remarkablepro-display/internal/infrastructure/openmeteo"
+	"remarkablepro-display/internal/ui/shot"
+)
+
+func main() {
+	settingsPath := flag.String("settings", "", "the settings file naming the place")
+	out := flag.String("out", ".", "the folder the pictures are written to")
+	flag.Parse()
+	if err := run(*settingsPath, *out); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(settingsPath, out string) error {
+	if settingsPath == "" {
+		return errors.New("-settings is required")
+	}
+	s, err := filestore.NewSettings(settingsPath, feeds.DefaultFeed).Load()
+	if err != nil {
+		return fmt.Errorf("settings: %w", err)
+	}
+	scratch, err := os.MkdirTemp("", "dashboard-screenshot")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(scratch)
+
+	httpClient := &http.Client{Timeout: application.SourceTimeout}
+	weather := openmeteo.New(httpClient, openmeteo.ForecastURL, openmeteo.AirURL)
+	clock := runtime.SystemClock{}
+	refresher := application.NewRefresher(application.Sources{
+		Weather:  weather,
+		Air:      weather,
+		Warnings: metoffice.New(httpClient, metoffice.Regional),
+		News:     feeds.NewNews(httpClient),
+	}, filestore.NewSnapshots(filepath.Join(scratch, "snapshot.json")), clock, log.Default())
+	shots, err := shot.Draw(context.Background(), s, refresher, clock.Now())
+	if err != nil {
+		return err
+	}
+	for _, sh := range shots {
+		if err := save(filepath.Join(out, sh.Name), sh); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func save(path string, sh shot.Shot) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	if err := png.Encode(f, sh.Image); err != nil {
+		f.Close()
+		return err
+	}
+	fmt.Println("wrote", path)
+	return f.Close()
+}

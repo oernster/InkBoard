@@ -70,7 +70,16 @@ type Battery struct {
 	Charging bool
 }
 
-// Low reports whether the charge is at or below the threshold (FR-021).
+// GoodBatteryPercent is the charge from which the battery counts as good,
+// the owner's choice (FR-021 amendment 4).
+const GoodBatteryPercent = 70
+
+// Low reports whether the charge is below the threshold (FR-021).
 func (b Battery) Low(thresholdPercent int) bool {
-	return b.Percent <= thresholdPercent
+	return b.Percent < thresholdPercent
+}
+
+// Good reports whether the charge is at or above GoodBatteryPercent.
+func (b Battery) Good() bool {
+	return b.Percent >= GoodBatteryPercent
 }

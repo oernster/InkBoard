@@ -10,6 +10,7 @@ import (
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
 
+	"remarkablepro-common/application/story"
 	"remarkablepro-common/domain/news"
 	"remarkablepro-common/domain/surface"
 
@@ -121,6 +122,63 @@ func TestWindowClosingWhileTheMenuIsOpenEndsTheRun(t *testing.T) {
 	r := start(t, &settingsStore{err: errDown}, fakePainter{}, battery{}, snapshots{}, nil)
 	r.screen.Wait(t)
 	openMenu(t, r)
+	r.screen.Close()
+	<-r.done
+}
+
+// sampleInfo is what the tests' About and Licence show.
+var sampleInfo = screens.Info{About: screens.About{Title: "Sample App"}, Licence: story.View{Title: "Sample Licence"}}
+
+// FR-033 amendment 5: About shows the app's About until Back; Licence shows
+// its licence read like a story; Back on either shows the dashboard again.
+func TestMenuShowsAboutAndLicence(t *testing.T) {
+	t.Parallel()
+	r := start(t, &settingsStore{s: validSettings()}, fakePainter{}, battery{}, snapshots{}, nil,
+		func(d *Deps) { d.Info = sampleInfo })
+	r.screen.Wait(t)
+	shows := func(want string) {
+		t.Helper()
+		if got := r.screen.Wait(t); !strings.HasPrefix(got.Kind, want) {
+			t.Fatalf("shown %q, want %q", got.Kind, want)
+		}
+	}
+	openMenu(t, r)
+	r.screen.Tap(centre(geo.Menu[layout.MenuAbout]))
+	shows("about:Sample App")
+	r.screen.Tap(centre(geo.AboutBack))
+	shows("dashboard:")
+	openMenu(t, r)
+	r.screen.Tap(centre(geo.Menu[layout.MenuLicence]))
+	shows("story:Sample Licence:0:")
+	r.screen.Tap(centre(geo.StoryBack))
+	shows("dashboard:")
+	openMenu(t, r)
+	r.screen.Tap(centre(geo.Menu[layout.MenuAbout]))
+	shows("about:Sample App")
+	r.screen.Close()
+	<-r.done
+}
+
+// The fault screen's menu offers About and Licence too.
+func TestFaultScreenMenuShowsAboutAndLicence(t *testing.T) {
+	t.Parallel()
+	r := start(t, &settingsStore{err: errDown}, fakePainter{}, battery{}, snapshots{}, nil,
+		func(d *Deps) { d.Info = sampleInfo })
+	r.screen.Wait(t)
+	shows := func(want string) {
+		t.Helper()
+		if got := r.screen.Wait(t); !strings.HasPrefix(got.Kind, want) {
+			t.Fatalf("shown %q, want %q", got.Kind, want)
+		}
+	}
+	openMenu(t, r)
+	r.screen.Tap(centre(geo.Menu[layout.MenuLicence]))
+	shows("story:Sample Licence:0:")
+	r.screen.Tap(centre(geo.StoryBack))
+	shows("fault:")
+	openMenu(t, r)
+	r.screen.Tap(centre(geo.Menu[layout.MenuAbout]))
+	shows("about:Sample App")
 	r.screen.Close()
 	<-r.done
 }

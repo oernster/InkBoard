@@ -134,6 +134,7 @@ type BatteryView struct {
 	Fraction float64
 	Charging bool
 	Low      bool
+	Good     bool
 }
 
 // ComposeView formats a snapshot for the screen at the given moment, in the
@@ -270,7 +271,7 @@ func composeBattery(b domain.Battery, err error, lowPercent int) BatteryView {
 	const percent = 100.0
 	return BatteryView{
 		Known: true, Text: fmt.Sprintf("%d%%", b.Percent), Fraction: float64(b.Percent) / percent,
-		Charging: b.Charging, Low: b.Low(lowPercent),
+		Charging: b.Charging, Low: b.Low(lowPercent), Good: b.Good(),
 	}
 }
 

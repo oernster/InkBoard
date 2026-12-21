@@ -19,6 +19,8 @@ import (
 	"remarkablepro-common/infrastructure/picture"
 	"remarkablepro-common/infrastructure/qtfb"
 	"remarkablepro-common/infrastructure/runtime"
+	"remarkablepro-common/ui/screens"
+	display "remarkablepro-display"
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/infrastructure/filestore"
 	"remarkablepro-display/internal/infrastructure/metoffice"
@@ -102,6 +104,10 @@ func run() int {
 		News:     feeds.NewNews(httpClient),
 	}, snapshots, clock, log)
 
+	info, err := screens.NewInfo(display.Manifest, display.Logo, display.Licence, display.LicenceAddress)
+	if err != nil {
+		log.Printf("about: %v", err)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	app.New(app.Deps{
@@ -117,6 +123,7 @@ func run() int {
 		Painters:  app.Painters{Landscape: landscape, Portrait: portrait},
 		Screen:    screen,
 		After:     time.After,
+		Info:      info,
 	}).Run(ctx)
 	log.Printf("%s stopping", appName)
 	return 0

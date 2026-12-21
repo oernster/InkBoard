@@ -10,20 +10,12 @@ is PowerShell, run from the repository root unless it says otherwise.
 | Go 1.26 | building and testing | https://go.dev/dl/ |
 | Git | getting the source | https://git-scm.com/ |
 | OpenSSH client (`ssh`, `scp`, `ssh-keygen`) | deploying to the tablet | built into Windows |
-| A reMarkable Paper Pro in developer mode with xovi and AppLoad 0.6.0 | running it | reMarkable's developer mode guide, then the xovi and AppLoad projects' own instructions |
+| A reMarkable Paper Pro in developer mode with xovi and AppLoad 0.6.0 | running it | the shared module's [SETUP.md](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md) |
 
 `staticcheck` needs no install: the gate fetches it through `go run` the first
 time, so that first run needs the network.
 
 ## Getting the source
-
-The dashboard builds against the shared module, `remarkablepro-common`, which
-`go.mod` reaches through a `replace` directive pointing at
-`../reMarkablePro-common`. Clone both into the same folder:
-
-```powershell
-git clone https://github.com/oernster/reMarkablePro-common.git
-```
 
 ```powershell
 git clone https://github.com/oernster/reMarkablePro-dashboard.git
@@ -33,32 +25,39 @@ git clone https://github.com/oernster/reMarkablePro-dashboard.git
 Set-Location reMarkablePro-dashboard
 ```
 
+The dashboard builds against the shared module, `remarkablepro-common`, which
+`go.mod` reaches through a `replace` directive pointing at
+`../reMarkablePro-common`. Its gate, build and deploy scripts live there
+too. Nothing needs cloning by hand: `build.ps1`, `test.ps1` and `deploy.ps1`
+each run `common.ps1` first. When the folder is missing, it clones the
+module there from the same GitHub account as this repository's `origin`.
+A copy already there is used as it is; update it yourself:
+
+```powershell
+git -C ..\reMarkablePro-common pull
+```
+
+`.\common.ps1 -Check` prints the address it would clone from and asks the
+server whether it exists, without cloning.
+
 ## Preparing the tablet (once)
 
-1. Put the tablet in developer mode and install xovi plus AppLoad, following
-   their own instructions. AppLoad's apps live in
-   `/home/root/xovi/exthome/appload/`, one folder each.
-2. Connect it to the same network as this machine and note its address.
-3. Let this machine in by key rather than password, so the scripts never
-   stop to ask. Make a key if you have none (press Enter at each question):
+The shared module's
+[SETUP.md](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md)
+covers it step by step:
 
-   ```powershell
-   ssh-keygen -t ed25519
-   ```
+1. developer mode, which erases the tablet;
+2. the root password in its settings;
+3. the first SSH over USB at `10.11.99.1`;
+4. an SSH key (so the scripts never ask for a password) and how to keep it;
+5. SSH over Wi-Fi with `rm-ssh-over-wlan on` and a fixed address;
+6. xovi and AppLoad.
 
-   Then add it to the tablet, typing the tablet's root password this once:
+Afterwards this must answer `aarch64` with no password:
 
-   ```powershell
-   Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@<tablet address> "mkdir -p /home/root/.ssh && cat >> /home/root/.ssh/authorized_keys"
-   ```
-
-4. Check that a command now runs with no password:
-
-   ```powershell
-   ssh root@<tablet address> "uname -m"
-   ```
-
-   It answers `aarch64`.
+```powershell
+ssh root@<tablet address> "uname -m"
+```
 
 ## The settings file
 
@@ -204,6 +203,19 @@ ssh root@<tablet address> "rm -r /home/root/.config/remarkablepro-display /home/
 | "Nothing built yet: run .\build.ps1 first." | `build\dashboard` is empty | build first |
 | A test passes having run nothing | the anti-virus quarantined the test binary | see the top of [TESTING.md](TESTING.md) |
 | The dashboard shows a settings fault | a value in the settings file is missing or out of range | the screen names the key; fix it and deploy with `-SettingsFile` |
+
+## The README pictures
+
+`cmd/screenshot` fetches every source once for the place in a settings file
+(with the app's own adapters), then draws both layouts with the app's own
+painter into `docs\dashboard-landscape.png` and `docs\dashboard-portrait.png`.
+The battery reads as unknown, since a computer has none:
+
+```powershell
+go run ./cmd/screenshot -settings <path to a settings.json> -out docs
+```
+
+Look at every headline before committing a picture: it is live news.
 
 ## The icon and the fonts
 

@@ -252,6 +252,12 @@ gauge, with a charging mark while the charger reports a supply.
 **FR-021 Low battery** (Must)
 If the battery percentage is at or below the low threshold in the settings
 file, then the dashboard shall draw the battery indicator in red.
+Amendment 4 (2026-12-21, after the baseline, chosen by the owner): the
+indicator has three colours. From 70% it is green; below the low threshold
+in the settings file (20 by default) it is red; between the two it is
+yellow. The threshold itself is now yellow, no longer red.
+Acceptance: 70% draws green, 69% and 20% draw yellow, 19% draws red, with a
+low threshold of 20.
 
 **FR-022 Refresh schedule** (Must)
 While the dashboard is open, it shall run a refresh cycle at the interval in
@@ -329,6 +335,15 @@ no choice is made within one minute, then the dashboard shall leave the menu
 as Back does.
 Acceptance: tapping the button shows the menu; Back shows the dashboard as
 it was, as does a minute with no choice.
+Amendment 5 (2026-12-21, after the baseline, asked for by the owner): the
+menu shall offer "About" and "Licence" between "Change news feed" and "Close
+the dashboard". About shall show the app's name, its logo
+(`assets/app-icon.png`), "by Oliver Ernster", "© Oliver Ernster 2026" and
+the open source projects the build ships, with Back. Licence shall show the
+licence the app is released under, page by page, with its web address.
+Acceptance: About shows "Dashboard" above the logo; Licence opens on page 1
+of the GNU General Public License, version 3; Back on either shows the
+dashboard as it was, as does a minute with no tap on About.
 
 **FR-034 Story page** (Must; added 2026-12-21)
 When the owner taps a headline on the dashboard, the dashboard shall show

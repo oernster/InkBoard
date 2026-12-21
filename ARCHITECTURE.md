@@ -34,6 +34,10 @@ One static binary, Go, `CGO_ENABLED=0`, built for `linux/arm64`.
 
 ```
 cmd/dashboard/                 composition root: builds everything, starts the loop
+files.go                       the files built in from the repository's root for About
+                               and Licence: the manifest, assets/app-icon.png and LICENSE
+                               (a package can embed only files at or below its folder;
+                               only the composition root imports it)
 cmd/genicon/                   draws the launcher icon at build time
 internal/domain/               the dashboard's model and rules
 internal/application/          its use cases and the ports they need
@@ -61,7 +65,7 @@ parts come from there.
 | `MoonPhase`, `MoonLit` | Open-Meteo's phase fraction to a named phase and the lit share |
 | `Warning`, `WarningLevelFromTitle` | yellow, amber or red from the feed title |
 | `Panel[T]`, `Snapshot` | each panel's data with its fetch time; stale after two intervals (FR-003) |
-| `Battery` | low at or below the threshold (FR-021) |
+| `Battery` | low below the threshold, good from 70% (FR-021) |
 
 From the shared module: `news` (`Headline`, `NewestFirst`, `Feed` and its
 checks), `text` (`FitWords`, `WrapWords` and `PageLines`: cutting at a word
@@ -168,12 +172,15 @@ timer (interval from settings)
   → SnapshotStore.Save      the cache survives a restart (NFR-RECOVER-001)
   → ComposeView             strings, local times, bands
   → paint.Dashboard         image.RGBA, the layout's own size
-  → qtfb.Screen.Show        pack as RGB565 (117 ms measured by the probe), content refresh mode, full update, full refresh
+  → qtfb.Screen.Show        pack as RGB565 (117 ms measured by the probe), full update (content refresh mode, set once on opening)
 ```
 
 A tap on the menu button (its drawing plus a 24 px margin) shows the menu.
 "Close the dashboard" ends the loop, after which `main` sends AppLoad the terminate message;
-"Back" or a minute without a choice redraws the dashboard as it was. "Change
+"Back" or a minute without a choice redraws the dashboard as it was. "About"
+shows the app's name, logo, author and open source credits; "Licence" shows
+the licence page by page (FR-033 amendment 5); Back on either redraws the
+dashboard. "Change
 news feed" lists the categories ("My feeds" first when the settings file
 lists the owner's own, then the built-in catalogue, `feeds.Catalogue`); a tap
 lists that category's feeds, the one in use with a heavier border. Tapping a
@@ -252,7 +259,7 @@ folder over SSH.
 | Rasterising | one rasterizer per shape, sized to the shape | one the size of the frame | the frame-sized version took 27 s for four test frames; per shape, under 1 s |
 | Times | Unix instants with local-day aggregation, turned local in the domain | local wall-clock strings | one conversion point (I-3); the tablet's own zone is UTC |
 | Redraw | one full update per cycle | partial updates per panel | the whole frame changes every cycle; about 0.5 s every 15 minutes |
-| Refresh mode | content mode plus a full refresh on every frame | AppLoad's default quick UI mode | in the UI mode the panel showed pure green as grey; with both, green showed (owner's eye, 2026-12-21). Which of the two matters is not measured |
+| Refresh mode | the content mode, asked for once on opening | AppLoad's default quick UI mode | in the UI mode the panel showed pure green as grey (owner's eye, 2026-12-21) |
 | Font | DejaVu Sans, embedded | the bitmap font | scales to any size; redistributable with its notice (in the shared module, `ui/canvas/fonts/LICENSE-DejaVu.txt`) |
 | Icons | drawn in code as shapes | image files | no third-party artwork; colours stay in `theme`; the launcher icon comes from the same code |
 | Panel titles | none; an empty panel names itself in its message | titles on every panel | the approved layout has no titles; FR-024 is met in the message |

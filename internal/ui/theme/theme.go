@@ -43,6 +43,7 @@ var (
 	Min        = Cold
 	Stale      = Red
 	BatteryLow = Red
+	BatteryMid = Yellow
 	BatteryOK  = Green
 )
 

@@ -61,6 +61,8 @@ const (
 	choiceBack choice = iota
 	choiceClose
 	choiceFeeds
+	choiceAbout
+	choiceLicence
 	choiceGone // the window closed or the run was cancelled
 )
 
@@ -80,6 +82,8 @@ type Deps struct {
 	Screen    Screen
 	// After waits for the next refresh; time.After in production.
 	After func(time.Duration) <-chan time.Time
+	// Info is what the menu's About and Licence show (FR-033 amendment 5).
+	Info screens.Info
 }
 
 // App runs one session of the dashboard. view is the dashboard last drawn,
@@ -116,6 +120,10 @@ func (a *App) menu(ctx context.Context) choice {
 		return choiceGone
 	case layout.MenuFeeds:
 		return choiceFeeds
+	case layout.MenuAbout:
+		return choiceAbout
+	case layout.MenuLicence:
+		return choiceLicence
 	case layout.MenuClose:
 		a.d.Log.Printf("closed from the menu")
 		return choiceClose
@@ -164,9 +172,14 @@ func (a *App) Run(ctx context.Context) {
 			if !a.menuHit(p) {
 				continue
 			}
-			switch a.menu(ctx) {
+			switch c := a.menu(ctx); c {
 			case choiceGone, choiceClose:
 				return
+			case choiceAbout, choiceLicence:
+				var gone bool
+				if gone, next = a.session().Info(ctx, a.d.Info, c == choiceLicence, next, refresh); gone {
+					return
+				}
 			case choiceFeeds:
 				feed, picked, gone := a.pickFeed(ctx, s)
 				if gone {
@@ -203,9 +216,13 @@ func (a *App) faulted(ctx context.Context, detail string) {
 			if !a.menuHit(p) {
 				continue
 			}
-			switch a.menu(ctx) {
+			switch c := a.menu(ctx); c {
 			case choiceGone, choiceClose:
 				return
+			case choiceAbout, choiceLicence:
+				if gone, _ := a.session().Info(ctx, a.d.Info, c == choiceLicence, nil, nil); gone {
+					return
+				}
 			case choiceFeeds:
 				// With no settings there is no feed list to show.
 			}

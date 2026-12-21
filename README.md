@@ -1,10 +1,10 @@
 # reMarkable Paper Pro dashboard
 
-![The dashboard in landscape, drawn from sample data](internal/ui/paint/testdata/dashboard.png)
+![The dashboard in landscape, drawn from live data for London](docs/dashboard-landscape.png)
 
-*Drawn by the app's own painter from sample data; the test suite checks the
-real screen against this picture pixel by pixel, so it cannot drift from what
-the tablet shows.*
+*Live weather, air quality and BBC headlines for London, drawn by the app's
+own painter with `cmd/screenshot`. A computer has no tablet battery, so the
+battery reads as unknown.*
 
 A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
 temperature and rain outlook, five days ahead, air quality, Met Office
@@ -62,15 +62,19 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 ## Install
 
 There is no packaged download: it is built from source and copied to the
-tablet over SSH. It builds against the shared module,
-[reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
-which is not fetched for you: clone it into the same folder as the
-dashboard. In short, with Go 1.26 installed and the tablet prepared as
-[DEVELOPMENT.md](DEVELOPMENT.md) describes:
+tablet over SSH. In outline:
 
-```powershell
-git clone https://github.com/oernster/reMarkablePro-common.git
-```
+1. Turn on developer mode on the tablet (**this erases it**), connect over
+   USB at `10.11.99.1` with the root password from its settings, add an SSH
+   key and turn on SSH over Wi-Fi with `rm-ssh-over-wlan on`.
+2. Install xovi and AppLoad.
+3. Clone this repository and run its build and deploy scripts. The shared
+   module, [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
+   is fetched beside it automatically the first time.
+
+The shared module's
+[SETUP.md](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md)
+gives every step and menu. With Go 1.26 installed and the tablet prepared:
 
 ```powershell
 git clone https://github.com/oernster/reMarkablePro-dashboard.git
