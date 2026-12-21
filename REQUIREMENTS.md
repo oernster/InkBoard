@@ -1,6 +1,8 @@
 # reMarkablePro-dashboard: Requirements
 
-Status: DRAFT, not baselined. Open questions in Appendix B block baselining.
+Status: baselined 2026-12-21, version 1. Later changes arrive as numbered
+amendments with their reason; the amendments dated before the baseline stay
+where they were made, beside the requirement they changed.
 
 ## 1. Introduction
 
@@ -142,6 +144,12 @@ time turns red; the previous data stays on screen.
 **FR-004 Current conditions** (Must)
 The dashboard shall display the current temperature in °C, today's maximum and
 minimum in °C and a text description of the current weather code.
+Amendment (2026-12-21, measured): a "-20" with its "°C" ran 81 px into the
+weather icon in landscape. Where the temperature and its unit would reach the
+widest icon, the temperature is drawn smaller, to the largest size at which
+both clear it; one that fits keeps the full size.
+Acceptance: in both layouts "-5", "-20" and "-50" end clear of the widest
+icon; in landscape "7" and "35" keep the full size.
 
 **FR-005 Weather icon** (Must)
 The dashboard shall display a colour icon for the current weather code and
@@ -163,6 +171,17 @@ The dashboard shall display surface pressure in hPa.
 **FR-010 UV index** (Should)
 The dashboard shall display today's maximum UV index, coloured by the standard
 WHO UV bands.
+Amendment (2026-12-21, chosen by the owner): the band's name sits on a line of
+its own beneath the index, at the 52 px reading size, on a badge of the band's
+colour. Its text is black or white, whichever contrasts more with that colour:
+black on green, yellow and amber; white on red and purple. Beside the index,
+"Moderate", "Very high" and "Extreme" (247, 248 and 219 px) ran out of the
+126 px the readings column had left. The humidity, pressure and UV rows sit
+closer than on LAYOUT-MOCKUP.svg to make the room.
+Acceptance: in both layouts every band's badge lies inside the current
+conditions panel; with a UV of 11 and the wind from each quarter, the readings
+column shows its six lines apart; each band's text clears WCAG 2's 3:1 minimum
+for large text.
 
 **FR-011 Sun times** (Must)
 The dashboard shall display today's sunrise and sunset in local 24-hour time.

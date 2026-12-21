@@ -195,11 +195,11 @@ func TestLongestDateClearsTheSunTimes(t *testing.T) {
 	c := painter(t).newFrame()
 	const longest = "Wednesday 30 September 2026"
 	room := layout.Landscape.Header.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (layout.Landscape.Header.Min.X + dateX)
-	size := c.fitSize(longest, room, layout.DatePx)
+	size := c.fitSize(longest, room, layout.DatePx, false)
 	if got := c.TextWidth(longest, size, false); got > room || size < layout.MinReadingPx {
 		t.Errorf("size %d gives width %d for room %d", size, got, room)
 	}
-	if c.fitSize("Mon", room, layout.DatePx) != layout.DatePx {
+	if c.fitSize("Mon", room, layout.DatePx, false) != layout.DatePx {
 		t.Error("a short date must keep the full size")
 	}
 }

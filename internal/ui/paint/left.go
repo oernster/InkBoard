@@ -17,35 +17,45 @@ import (
 // layouts, the offset is measured from the edge it keeps to (the ...FromRight
 // and ...Up names), so landscape keeps its mock-up positions exactly.
 const (
-	dateX, dateY             = 32, 100
-	sunFromRight             = 300
-	sunRadiusSmall           = 16
-	sunHorizon               = 20
-	sunTextGap               = 30
-	sunriseY, sunsetY        = 48, 108
-	sunTextDrop              = 16
-	moonFromRight            = 66
-	moonRadius               = 44
-	moonEdge                 = 4
-	tempX, tempY             = 24, 276
-	unitGap, unitY           = 8, 106
-	maxMinX, maxMinY         = 32, 390
-	maxMinGap                = 32
-	iconY, conditionY        = 150, 346
-	iconBeforeReadings       = 220
-	conditionBeforeReadings  = 235
-	placeInset, placeY       = 24, 52
-	readingsFromRight        = 320
-	readingIcon              = 24
-	readingValue             = 80
-	readingUnitGap           = 12
-	windY, windTextY         = 102, 124
-	humidityY, humidityTextY = 201, 226
-	pressureY                = 306
-	badgeY, badgeW, badgeH   = 336, 64, 52
+	dateX, dateY       = 32, 100
+	sunFromRight       = 300
+	sunRadiusSmall     = 16
+	sunHorizon         = 20
+	sunTextGap         = 30
+	sunriseY, sunsetY  = 48, 108
+	sunTextDrop        = 16
+	moonFromRight      = 66
+	moonRadius         = 44
+	moonEdge           = 4
+	tempX, tempY       = 24, 276
+	unitGap, unitY     = 8, 106
+	maxMinX, maxMinY   = 32, 390
+	maxMinGap          = 32
+	iconY, conditionY  = 150, 346
+	iconBeforeReadings = 220
+	// iconReach is the farthest a full-size weather icon reaches left of
+	// its centre: Mainly clear and Showers by day, measured 2026-12-21 and
+	// held by TestWeatherIconsStayWithinTheirReach.
+	iconReach = 134
+	// iconClearance is the white kept between the temperature's unit and
+	// the weather icon.
+	iconClearance           = 16
+	conditionBeforeReadings = 235
+	placeInset, placeY      = 24, 52
+	readingsFromRight       = 320
+	readingIcon             = 24
+	readingValue            = 80
+	readingUnitGap          = 12
+	windY, windTextY        = 102, 124
+	// The readings below the wind sit closer than on the mock-up, so the UV
+	// band's name has a line of its own beneath the index (FR-010).
+	humidityY, humidityTextY = 187, 212
+	pressureY                = 272
+	badgeY, badgeW, badgeH   = 282, 64, 52
 	badgeRadius              = 8
-	uvTextY                  = 382
-	uvGap                    = 24
+	uvTextY                  = 328
+	bandGap                  = 10
+	bandPadX, bandPadY       = 12, 4
 	plotLeft, plotRight      = 116, 30
 	plotTop, plotBottomUp    = 62, 98
 	axisLabelX, axisLabelUp  = 96, 10
@@ -85,7 +95,7 @@ func (c frame) header(v application.DashboardView) {
 	// The date is the tablet's own; the sun and moon are Open-Meteo's.
 	c.sourceName(r, application.WeatherCredit)
 	room := r.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (r.Min.X + dateX)
-	c.Text(v.Date, r.Min.X+dateX, r.Min.Y+dateY, c.fitSize(v.Date, room, layout.DatePx), false, theme.Black, canvas.Start)
+	c.Text(v.Date, r.Min.X+dateX, r.Min.Y+dateY, c.fitSize(v.Date, room, layout.DatePx, false), false, theme.Black, canvas.Start)
 	w := v.Weather
 	if !w.HasData {
 		return
@@ -106,12 +116,26 @@ func (c frame) header(v application.DashboardView) {
 
 // fitSize is the largest size up to want at which s fits room, never below
 // the legibility floor (NFR-LEGIBLE-001).
-func (c frame) fitSize(s string, room, want int) int {
+func (c frame) fitSize(s string, room, want int, bold bool) int {
 	size := want
-	for size > layout.MinReadingPx && c.TextWidth(s, size, false) > room {
+	for size > layout.MinReadingPx && c.TextWidth(s, size, bold) > room {
 		size--
 	}
 	return size
+}
+
+// iconLeft is the farthest left the current conditions' weather icon can
+// reach in r.
+func iconLeft(r image.Rectangle) int {
+	return r.Max.X - readingsFromRight - iconBeforeReadings - iconReach
+}
+
+// temperatureSize is the size the temperature is drawn at in r: the largest
+// up to TemperaturePx at which it and its unit end clear of the weather
+// icon (a "-20" in landscape would otherwise run into it).
+func (c frame) temperatureSize(r image.Rectangle, temp string) int {
+	room := iconLeft(r) - iconClearance - (r.Min.X + tempX) - unitGap - c.TextWidth(unitCelsius, layout.UnitPx, false)
+	return c.fitSize(temp, room, layout.TemperaturePx, true)
 }
 
 // edge is a panel's outline colour: red once its data is stale (FR-023).
@@ -136,7 +160,7 @@ func (c frame) current(v application.DashboardView) {
 		c.message(r, noWeather)
 		return
 	}
-	end := c.Text(w.Temperature, r.Min.X+tempX, r.Min.Y+tempY, layout.TemperaturePx, true, theme.Black, canvas.Start)
+	end := c.Text(w.Temperature, r.Min.X+tempX, r.Min.Y+tempY, c.temperatureSize(r, w.Temperature), true, theme.Black, canvas.Start)
 	c.Text(unitCelsius, end+unitGap, r.Min.Y+unitY, layout.UnitPx, false, theme.Black, canvas.Start)
 	if w.Max != "" {
 		end = c.Text(labelMax+w.Max, r.Min.X+maxMinX, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Max, canvas.Start)
@@ -157,8 +181,21 @@ func (c frame) current(v application.DashboardView) {
 	badge := image.Rect(x, r.Min.Y+badgeY, x+badgeW, r.Min.Y+badgeY+badgeH)
 	c.Polygon(canvas.RoundRectPoints(badge, badgeRadius), theme.UVBand(w.UVBand))
 	c.Text(labelUV, badge.Min.X+badgeW/2, badge.Max.Y-(badgeH-layout.BadgePx)/2, layout.BadgePx, true, theme.Black, canvas.Middle)
-	end = c.Text(w.UVIndex, x+readingValue, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, canvas.Start)
-	c.Text(w.UVBand.String(), end+uvGap, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, canvas.Start)
+	c.Text(w.UVIndex, x+readingValue, r.Min.Y+uvTextY, layout.MaxMinPx, false, theme.Black, canvas.Start)
+	box := c.uvBandBox(r, w.UVBand.String())
+	bg := theme.UVBand(w.UVBand)
+	c.Polygon(canvas.RoundRectPoints(box, badgeRadius), bg)
+	ascent, _ := c.TextHeight(layout.MaxMinPx, false)
+	c.Text(w.UVBand.String(), box.Min.X+bandPadX, box.Min.Y+bandPadY+ascent, layout.MaxMinPx, false, theme.On(bg), canvas.Start)
+}
+
+// uvBandBox is the badge in r that names the UV band, at the reading size
+// on a line of its own under the index: beside it, "Moderate" or "Very
+// high" would run out of the column.
+func (c frame) uvBandBox(r image.Rectangle, band string) image.Rectangle {
+	x, top := r.Max.X-readingsFromRight, r.Min.Y+badgeY+badgeH+bandGap
+	ascent, descent := c.TextHeight(layout.MaxMinPx, false)
+	return image.Rect(x, top, x+c.TextWidth(band, layout.MaxMinPx, false)+2*bandPadX, top+ascent+descent+2*bandPadY)
 }
 
 // reading draws a value with its unit beside it in smaller type.
