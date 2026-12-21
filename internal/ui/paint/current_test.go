@@ -36,40 +36,42 @@ func listCases() [][]listRow {
 	return append(out, nil)
 }
 
+// temps are the temperatures the panel must hold, cold and hot.
+var temps = []string{"-5", "-20", "-50", "104", "7", "35"}
+
 // TestTheTemperatureAndItsListClearTheWeatherIcon holds the temperature,
-// its unit and the list after it short of the weather icon and of the
-// widest condition's name, in both layouts and units, with cold and hot
-// temperatures and every list; the temperature shrinks only as far as it
-// must (FR-010 amendment 3).
+// its unit and the list after it short of the weather icon, in both layouts
+// and units, with cold and hot temperatures and every list. The temperature
+// shrinks first and only as far as it must, then the list, never below
+// ReadingUnitPx (FR-010 amendments 3 and 4).
 func TestTheTemperatureAndItsListClearTheWeatherIcon(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()
 		r := g.Current
-		limit := c.beforeIcon(r, widestCondition(c))
-		// The limit, worked out apart from beforeIcon: short of the icon and
-		// of the widest condition's name, centred under it.
-		named := conditionX(r) - c.TextWidth(widestCondition(c), layout.ConditionPx, false)/2
-		if limit+iconClearance > min(iconLeft(r), named) {
-			t.Errorf("%v: the list may reach %d, into the icon at %d or the condition at %d", g.Layout, limit, iconLeft(r), named)
+		limit := beforeIcon(r)
+		if limit+iconClearance > iconLeft(r) {
+			t.Errorf("%v: the list may reach %d, into the icon at %d", g.Layout, limit, iconLeft(r))
 		}
 		for _, u := range domain.AllUnits() {
 			mark := application.TemperatureUnit(u)
 			for _, rows := range listCases() {
-				listW := c.listWidth(rows)
-				for _, temp := range []string{"-5", "-20", "-50", "104", "7", "35"} {
-					size := c.temperatureSize(r, temp, mark, listW, limit)
-					ends := func(px int) int {
+				for _, temp := range temps {
+					size, listPx := c.currentSizes(r, temp, mark, rows, limit)
+					ends := func(px, lpx int) int {
 						end := r.Min.X + tempX + c.TextWidth(temp, px, true) + unitGap + c.TextWidth(mark, unitSize(px), false)
-						if listW > 0 {
+						if listW := c.listWidth(rows, lpx); listW > 0 {
 							end += listGap + listW
 						}
 						return end
 					}
-					if ends(size) > limit {
-						t.Errorf("%v: %q%s at %d px with its list ends at %d, past %d", g.Layout, temp, mark, size, ends(size), limit)
+					if ends(size, listPx) > limit {
+						t.Errorf("%v: %q%s at %d px with its list at %d px ends at %d, past %d", g.Layout, temp, mark, size, listPx, ends(size, listPx), limit)
 					}
-					if size < layout.TemperaturePx && ends(size+1) <= limit {
+					if listPx < layout.MaxMinPx && ends(layout.MinReadingPx, listPx+1) <= limit {
+						t.Errorf("%v: %q%s's list shrank to %d px with the temperature at %d", g.Layout, temp, mark, listPx, size)
+					}
+					if size < layout.TemperaturePx && listPx == layout.MaxMinPx && ends(size+1, listPx) <= limit {
 						t.Errorf("%v: %q%s shrank to %d px though %d fits", g.Layout, temp, mark, size, size+1)
 					}
 				}
@@ -78,29 +80,48 @@ func TestTheTemperatureAndItsListClearTheWeatherIcon(t *testing.T) {
 	}
 }
 
-// TestTheListFitsItsPanel draws each list's rows from the widest place they
-// can start: every row stays inside the current conditions panel, clear of
-// the next, with both badges one height; the readings and the condition fit
-// the panel too.
+// TestTheBandSitsBesideTheUVIndex holds the UV row as one row: "UV" in
+// black, then a single badge holding the index and the band, "0: Low",
+// with no row of the band's own (FR-010 amendment 4).
+func TestTheBandSitsBesideTheUVIndex(t *testing.T) {
+	rows := listRows(application.WeatherView{Max: "9°", Min: "7°", UVIndex: "0", UVBand: domain.UVLow})
+	if len(rows) != 3 {
+		t.Fatalf("%d rows, want Max, Min and UV", len(rows))
+	}
+	if uv := rows[2]; uv.text != "UV" || uv.col != theme.Black || uv.badge != "0: Low" {
+		t.Errorf("the UV row is %+v", uv)
+	}
+}
+
+// TestTheListFitsItsPanel draws each list's rows at the size the widest
+// temperature leaves it, ending where the icon allows: every row stays
+// inside the current conditions panel, clear of the next and clear of the
+// widest condition's name; the readings and the condition fit the panel
+// too.
 func TestTheListFitsItsPanel(t *testing.T) {
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()
 		r := g.Current
 		inside := r.Inset(layout.Border)
-		ascent, descent := c.TextHeight(layout.MaxMinPx, false)
+		condAscent, condDescent := c.TextHeight(layout.ConditionPx, false)
+		condHalf := c.TextWidth(widestCondition(c), layout.ConditionPx, false) / 2
+		condition := image.Rect(r.Min.X+conditionX(r)-r.Min.X-condHalf, r.Min.Y+conditionY-condAscent,
+			r.Min.X+conditionX(r)-r.Min.X+condHalf, r.Min.Y+conditionY+condDescent)
 		for _, rows := range listCases() {
-			x := c.beforeIcon(r, widestCondition(c)) - c.listWidth(rows)
+			_, listPx := c.currentSizes(r, "104", application.TemperatureUnit(domain.Imperial), rows, beforeIcon(r))
+			ascent, descent := c.TextHeight(listPx, false)
+			x := beforeIcon(r) - c.listWidth(rows, listPx)
 			var last image.Rectangle
 			for i, row := range rows {
 				y := r.Min.Y + listTopY + i*listStep
-				box := image.Rect(x, y-ascent, x+c.rowWidth(row), y+descent)
-				if row.pill {
-					box = c.pillAt(x, y, row.text)
-					box.Max.X = x + c.rowWidth(row)
-					if box.Dy() != c.pillAt(0, 0, labelUV).Dy() {
-						t.Errorf("%v: %q's badge is %d high", g.Layout, row.text, box.Dy())
-					}
+				box := image.Rect(x, y-ascent, x+c.rowWidth(row, listPx), y+descent)
+				if row.badge != "" {
+					pill := c.pillAt(x, y, row.badge, listPx)
+					box.Min.Y, box.Max.Y = pill.Min.Y, pill.Max.Y
+				}
+				if box.Overlaps(condition) {
+					t.Errorf("%v: row %q %v meets the condition %v", g.Layout, row.text, box, condition)
 				}
 				if !box.In(inside) {
 					t.Errorf("%v: row %q %v leaves the panel %v", g.Layout, row.text, box, inside)

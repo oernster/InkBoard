@@ -205,7 +205,7 @@ and the UV move into a list down the right of the temperature, one to a
 line: "Max", "Min", then the "UV" badge with the index, then the band's
 badge. The temperature shrinks as far as it must for the list to end short
 of the weather icon and of the widest condition's name, never below the
-readings' 36 px; its unit shrinks and rises with it. The panel is 360 high
+readings' 52 px; its unit shrinks and rises with it. The panel is 360 high
 instead of 426, its rows no longer stacked beneath the temperature; the
 height it frees goes to the chart.
 Acceptance: in both layouts and both units, for temperatures from "-50" to
@@ -213,6 +213,18 @@ Acceptance: in both layouts and both units, for temperatures from "-50" to
 list end short of the icon and the widest condition; one pixel larger would
 not; every row lies inside the panel, clear of the next, with both badges
 one height.
+Amendment 4 (2026-12-21, asked for by the owner): the UV row reads "UV" in
+black, then one badge in the band's colour holding the index and the
+band's name, "0: Low"; the separate "UV" badge and band badge are gone.
+Two coloured badges side by side read as unconnected words; so did the
+band's badge on a line below. The list ends short of the weather icon alone:
+the condition's name under the icon sits below the list's rows. Where the
+list and the temperature at 52 px still do not fit (landscape with a long
+band name), the list's text shrinks as far as it must, never below 36 px.
+Acceptance: in both layouts and units, for temperatures from "-50" to
+"104" and every band at an index of 11, everything ends short of the icon;
+the list is no smaller than fits beside a 52 px temperature; no row meets
+the widest condition's name; the UV row holds one badge.
 
 **FR-011 Sun times** (Must)
 The dashboard shall display today's sunrise and sunset in local 24-hour time.
