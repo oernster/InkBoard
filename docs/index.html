@@ -44,9 +44,10 @@
     <span>InkBoard</span>
   </a>
   <div class="nav-right">
-    <a class="nav-link" href="#what">What it shows</a>
-    <a class="nav-link" href="#install">Install</a>
-    <a class="nav-link" href="#docs">Documents</a>
+    <a class="nav-link" href="features.html">What it shows</a>
+    <a class="nav-link" href="backup.html">Back up</a>
+    <a class="nav-link" href="install.html">Install</a>
+    <a class="nav-link" href="documents.html">Documents</a>
     <a class="btn-primary" href="https://github.com/oernster/InkBoard"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
   </div>
 </nav>
@@ -64,7 +65,7 @@
     It fills the screen whichever way the tablet is held.
   </p>
   <div class="hero-cta fade d3">
-    <a class="btn-primary" href="#install">How to install it</a>
+    <a class="btn-primary" href="install.html">How to install it</a>
     <a class="btn-secondary" href="https://github.com/oernster/InkBoard">Source on GitHub</a>
   </div>
   <div class="hero-shot fade d3">
@@ -86,41 +87,6 @@
   </div>
 </div>
 
-<section class="section" id="what">
-  <div class="section-label">What it shows</div>
-  <h2 class="section-title">One screen,<br>read from across the room.</h2>
-  <div class="features-grid">
-    <div class="feat">
-      <h3>Weather now</h3>
-      <p>Temperature, condition, wind with its direction, humidity and pressure, with today's high,
-      low and UV listed beside the temperature. Metric or imperial units, chosen from the menu.</p>
-    </div>
-    <div class="feat">
-      <h3>Today, hour by hour</h3>
-      <p>The day's temperature from midnight to midnight as a line over bars for the chance of rain,
-      each scale drawn in the colour of what it measures.</p>
-    </div>
-    <div class="feat">
-      <h3>Five days ahead</h3>
-      <p>Each day's high and low with its unit, plus sunrise, sunset and the moon's phase.</p>
-    </div>
-    <div class="feat">
-      <h3>Air quality</h3>
-      <p>The European Air Quality Index with PM2.5, PM10, NO2 and SO2.</p>
-    </div>
-    <div class="feat">
-      <h3>Weather warnings</h3>
-      <p>The first active warning: from the Met Office for a place in the UK, from the National
-      Weather Service for one in the US.</p>
-    </div>
-    <div class="feat">
-      <h3>Headlines you can read</h3>
-      <p>Headlines from the feed in use, chosen by category from 32 UK and international feeds or
-      your own. Tap one to read the whole story with its pictures, a page at a time.</p>
-    </div>
-  </div>
-</section>
-
 <div class="split-band">
   <section class="section">
     <div class="section-label">Worth knowing first</div>
@@ -134,7 +100,8 @@
       <div class="feat">
         <h3>It needs developer mode</h3>
         <p>It runs as an AppLoad app on xovi, which needs the tablet in developer mode. Turning that
-        on erases the tablet.</p>
+        on erases the tablet, so back up your documents first:
+        <a href="backup.html">how to back them up</a>.</p>
       </div>
       <div class="feat">
         <h3>It does not work offline</h3>
@@ -148,118 +115,6 @@
   </section>
 </div>
 
-<section class="section" id="install">
-  <div class="section-label">Install</div>
-  <h2 class="section-title">Built from source,<br>copied over SSH.</h2>
-  <p class="section-sub">There is no packaged download. The deployment guide, in outline:</p>
-  <h3 class="sub-title">First, keep your documents</h3>
-  <p class="section-sub">Turning on developer mode erases the tablet. Back up whatever is on it
-  and check the result before you start; restore it once the reset is done.</p>
-  <div class="features-grid pairs backup">
-    <div class="feat">
-      <h3>With a reMarkable account</h3>
-      <p><strong>Back up.</strong></p>
-      <ol>
-        <li>Connect to Wi-Fi and install any software update.</li>
-        <li>Without Connect, only files opened and synced in the last 50 days keep syncing:
-        open every older one you want to keep.</li>
-        <li>Menu, Settings, Cloud, <strong>Check sync</strong>; clear any errors.</li>
-        <li>Check every document is there in the reMarkable desktop, mobile or web app.</li>
-      </ol>
-      <p><strong>Restore.</strong> After the reset, pair the tablet with the same account during
-      setup (or Menu, Settings, Pair with the reMarkable cloud) and let it sync.</p>
-    </div>
-    <div class="feat">
-      <h3>Without an account</h3>
-      <p><strong>Back up.</strong></p>
-      <ol>
-        <li>Connect the tablet to the computer by USB.</li>
-        <li>Settings, General settings, Storage: turn on <strong>USB web interface</strong>.</li>
-        <li>Open <code class="inline">http://10.11.99.1</code> in a browser.</li>
-        <li>Download each document.</li>
-      </ol>
-      <p><strong>Restore.</strong> After the reset, turn the USB web interface on again and drag
-      the files back in: PDF, EPUB and .rmdoc, up to 100 MB each.</p>
-    </div>
-  </div>
-  <p class="backup-more">Every step, from reMarkable's own support articles, is in
-  <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#before-you-start-keep-your-documents">Keep your documents</a>.</p>
-  <h3 class="sub-title">Then install</h3>
-  <ol class="steps">
-    <li>Turn on <strong>developer mode</strong> on the tablet (<strong>this erases it</strong>; back up first, above),
-      connect over USB at <code class="inline">10.11.99.1</code> with the root password from its
-      settings, add an SSH key and turn on SSH over Wi-Fi with
-      <code class="inline">rm-ssh-over-wlan on</code>.</li>
-    <li>Install <strong>xovi</strong> and <strong>AppLoad</strong> with
-      <a href="https://github.com/x-n2o/remagic">remagic</a>, a community installer, built from a
-      fork at the commit this guide was tested with (the first commands below). It asks for the
-      root password once and takes a few minutes. After the tablet restarts, three quick presses
-      of the power button start xovi again.</li>
-    <li>With Go 1.26 installed, clone the repository and run its build and deploy scripts. The
-      shared module, reMarkablePro-common, is fetched beside it the first time.</li>
-    <li>Open AppLoad on the tablet and start InkBoard.</li>
-  </ol>
-  <p class="code-caption">Install xovi and AppLoad (once)</p>
-  <div class="code-pair">
-  <div class="code-block">
-    <div class="code-block-head">Windows: PowerShell</div>
-<pre>git clone https://github.com/x-n2o/remagic.git
-git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
-Set-Location remagic\cli
-go build -o remagic.exe .
-.\remagic.exe -host &lt;tablet address&gt; setup
-Set-Location ..\..</pre>
-  </div>
-  <div class="code-block">
-    <div class="code-block-head">Linux and macOS: terminal</div>
-<pre>git clone https://github.com/x-n2o/remagic.git
-git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
-cd remagic/cli
-go build -o remagic .
-./remagic -host &lt;tablet address&gt; setup
-cd ../..</pre>
-  </div>
-  </div>
-  <p class="code-caption">Build and deploy the app</p>
-  <div class="code-pair">
-  <div class="code-block">
-    <div class="code-block-head">Windows: PowerShell</div>
-<pre>git clone https://github.com/oernster/InkBoard.git
-Set-Location InkBoard
-.\build.ps1
-.\deploy.ps1 -Tablet &lt;tablet address&gt; -SettingsFile &lt;path to your settings.json&gt;</pre>
-  </div>
-  <div class="code-block">
-    <div class="code-block-head">Linux and macOS: terminal</div>
-<pre>git clone https://github.com/oernster/InkBoard.git
-cd InkBoard
-./build.sh
-./deploy.sh &lt;tablet address&gt; &lt;path to your settings.json&gt;</pre>
-  </div>
-  </div>
-  <div class="prose" style="margin-top:1.75rem;">
-    <p>Every step and menu is in the shared module's
-    <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md">SETUP.md</a>;
-    the settings file, updating, the log and removing it again are in
-    <a href="https://github.com/oernster/InkBoard/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
-  </div>
-</section>
-
-<div class="split-band">
-  <section class="section" id="docs">
-    <div class="section-label">Documents</div>
-    <h2 class="section-title">Everything else is on GitHub.</h2>
-    <div class="features-grid pairs">
-      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/README.md"><h3>README</h3><p>What it does, who it is for, where it keeps things and its data sources.</p></a>
-      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/DEVELOPMENT.md"><h3>DEVELOPMENT</h3><p>Tools, building, deploying, the settings file and the log.</p></a>
-      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/ARCHITECTURE.md"><h3>ARCHITECTURE</h3><p>The layers, the invariants and how failures are handled.</p></a>
-      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/TESTING.md"><h3>TESTING</h3><p>The gate and what each suite proves.</p></a>
-      <a class="feat doc-card" href="https://github.com/oernster/InkBoard/blob/main/REQUIREMENTS.md"><h3>REQUIREMENTS</h3><p>What it must do, rule by rule.</p></a>
-      <a class="feat doc-card" href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md"><h3>SETUP</h3><p>Preparing the tablet: developer mode, SSH, xovi and AppLoad.</p></a>
-    </div>
-  </section>
-</div>
-
 <footer>
   <div class="footer-inner">
     <div class="footer-top">
@@ -268,6 +123,11 @@ cd InkBoard
         <span>InkBoard</span>
       </a>
       <nav class="footer-links">
+        <a href="./">Home</a>
+        <a href="features.html">What it shows</a>
+        <a href="backup.html">Back up</a>
+        <a href="install.html">Install</a>
+        <a href="documents.html">Documents</a>
         <a href="https://github.com/oernster/InkBoard"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
         <a href="https://github.com/oernster/Inkquirer">Inkquirer, the newspaper</a>
         <a href="https://github.com/oernster/InkBoard/blob/main/LICENSE">Licence (GPL-3.0)</a>
