@@ -130,7 +130,7 @@ func TestWindowClosingWhileTheMenuIsOpenEndsTheRun(t *testing.T) {
 var sampleInfo = screens.Info{About: screens.About{Title: "Sample App"}, Licence: story.View{Title: "Sample Licence"}}
 
 // FR-033 amendment 5: About shows the app's About until Back; Licence shows
-// its licence read like a story; Back on either shows the dashboard again.
+// its licence read like a story; Back on either shows the menu again.
 func TestMenuShowsAboutAndLicence(t *testing.T) {
 	t.Parallel()
 	r := start(t, &settingsStore{s: validSettings()}, fakePainter{}, battery{}, snapshots{}, nil,
@@ -146,11 +146,12 @@ func TestMenuShowsAboutAndLicence(t *testing.T) {
 	r.screen.Tap(centre(geo.Menu[layout.MenuAbout]))
 	shows("about:Sample App")
 	r.screen.Tap(centre(geo.AboutBack))
-	shows("dashboard:")
-	openMenu(t, r)
+	shows(menuFrame)
 	r.screen.Tap(centre(geo.Menu[layout.MenuLicence]))
-	shows("story:Sample Licence:0:")
+	shows("licence:Sample Licence:0")
 	r.screen.Tap(centre(geo.StoryBack))
+	shows(menuFrame)
+	r.screen.Tap(centre(geo.Menu[layout.MenuBack]))
 	shows("dashboard:")
 	openMenu(t, r)
 	r.screen.Tap(centre(geo.Menu[layout.MenuAbout]))
@@ -173,8 +174,10 @@ func TestFaultScreenMenuShowsAboutAndLicence(t *testing.T) {
 	}
 	openMenu(t, r)
 	r.screen.Tap(centre(geo.Menu[layout.MenuLicence]))
-	shows("story:Sample Licence:0:")
+	shows("licence:Sample Licence:0")
 	r.screen.Tap(centre(geo.StoryBack))
+	shows(menuFrame)
+	r.screen.Tap(centre(geo.Menu[layout.MenuBack]))
 	shows("fault:")
 	openMenu(t, r)
 	r.screen.Tap(centre(geo.Menu[layout.MenuAbout]))

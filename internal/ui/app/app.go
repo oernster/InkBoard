@@ -61,8 +61,6 @@ const (
 	choiceBack choice = iota
 	choiceClose
 	choiceFeeds
-	choiceAbout
-	choiceLicence
 	choiceGone // the window closed or the run was cancelled
 )
 
@@ -113,17 +111,20 @@ func (a *App) session() screens.Session {
 }
 
 // menu shows the menu and waits for a choice; a minute without one counts as
-// Back.
-func (a *App) menu(ctx context.Context) choice {
-	switch a.session().Menu(ctx) {
+// Back. About and Licence come back to it (FR-033 amendment 5); refreshes due
+// meanwhile run through refresh; menu answers the wait then due.
+func (a *App) menu(ctx context.Context, next <-chan time.Time, refresh func() <-chan time.Time) (choice, <-chan time.Time) {
+	c, next := a.session().MenuWith(ctx, a.d.Info, layout.MenuAbout, layout.MenuLicence, next, refresh)
+	return a.choiceOf(c), next
+}
+
+// choiceOf is what the menu's answer c asks of the dashboard.
+func (a *App) choiceOf(c int) choice {
+	switch c {
 	case screens.Gone:
 		return choiceGone
 	case layout.MenuFeeds:
 		return choiceFeeds
-	case layout.MenuAbout:
-		return choiceAbout
-	case layout.MenuLicence:
-		return choiceLicence
 	case layout.MenuClose:
 		a.d.Log.Printf("closed from the menu")
 		return choiceClose
@@ -172,14 +173,11 @@ func (a *App) Run(ctx context.Context) {
 			if !a.menuHit(p) {
 				continue
 			}
-			switch c := a.menu(ctx); c {
+			var c choice
+			c, next = a.menu(ctx, next, refresh)
+			switch c {
 			case choiceGone, choiceClose:
 				return
-			case choiceAbout, choiceLicence:
-				var gone bool
-				if gone, next = a.session().Info(ctx, a.d.Info, c == choiceLicence, next, refresh); gone {
-					return
-				}
 			case choiceFeeds:
 				feed, picked, gone := a.pickFeed(ctx, s)
 				if gone {
@@ -216,13 +214,9 @@ func (a *App) faulted(ctx context.Context, detail string) {
 			if !a.menuHit(p) {
 				continue
 			}
-			switch c := a.menu(ctx); c {
+			switch c, _ := a.menu(ctx, nil, nil); c {
 			case choiceGone, choiceClose:
 				return
-			case choiceAbout, choiceLicence:
-				if gone, _ := a.session().Info(ctx, a.d.Info, c == choiceLicence, nil, nil); gone {
-					return
-				}
 			case choiceFeeds:
 				// With no settings there is no feed list to show.
 			}

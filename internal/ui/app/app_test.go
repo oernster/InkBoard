@@ -67,6 +67,9 @@ func (p fakePainter) Fault(title, detail string) *image.RGBA {
 }
 func (p fakePainter) Menu() *image.RGBA { return p.frame(menuFrame) }
 
+func (p fakePainter) Licence(v story.View, page int) *image.RGBA {
+	return p.frame(fmt.Sprintf("licence:%s:%d", v.Title, page))
+}
 func (p fakePainter) About(a screens.About) *image.RGBA { return p.frame("about:" + a.Title) }
 
 // Story frames read "story:<title>:<page>:<note>". Each paragraph is a page

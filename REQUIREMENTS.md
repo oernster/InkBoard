@@ -342,8 +342,9 @@ the dashboard". About shall show the app's name, its logo
 the open source projects the build ships, with Back. Licence shall show the
 licence the app is released under, page by page, with its web address.
 Acceptance: About shows "Dashboard" above the logo; Licence opens on page 1
-of the GNU General Public License, version 3; Back on either shows the
-dashboard as it was, as does a minute with no tap on About.
+of the GNU General Public License, version 3; Back on either shows the menu
+again; a minute with no tap on About (ten minutes on Licence, as on a story
+page) shows the dashboard as it was.
 
 **FR-034 Story page** (Must; added 2026-12-21)
 When the owner taps a headline on the dashboard, the dashboard shall show
