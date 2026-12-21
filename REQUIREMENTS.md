@@ -527,6 +527,15 @@ Acceptance: in both layouts the panels start below the banner and fit the
 screen; tapping a headline just inside its corner opens it; tapping the
 menu button opens the menu; a tap on the banner opens nothing.
 
+Amendment 1 (2026-12-21, asked for by the owner): the banner shall carry
+the app's logo at its top left, in line with the panels' left edge, as tall
+as the banner's text as drawn (from the top of the name's letters to the
+foot of the subtitle's descenders), the logo trimmed to its solid part so
+its transparent margin does not make it look smaller than the text.
+Acceptance: in both layouts the logo's top and foot match the text's ink
+within a pixel; a tap on the logo opens nothing, as on the rest of the
+banner.
+
 ### Place lookup and US warnings (approved 2026-12-21, asked for by the owner)
 
 Reason: the owner asked for a place to be found by software rather than by

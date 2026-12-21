@@ -48,9 +48,16 @@ type frame struct {
 // banner at the layout's scale (FR-048).
 func (p *Painter) newFrame() frame {
 	c := canvas.NewWhite(p.fonts, p.g.Width, p.g.Height)
-	mid := p.g.Width / 2
-	c.Text(p.about.Title, mid, layout.BannerTitleY, layout.BannerTitlePx, true, theme.Black, canvas.Middle)
-	c.Text(p.about.Subtitle, mid, layout.BannerSubtitleY, layout.BannerSubtitlePx, false, theme.Black, canvas.Middle)
+	title := screens.BannerLine{Text: p.about.Title, Y: layout.BannerTitleY, Px: layout.BannerTitlePx, Style: canvas.SansBold}
+	subtitle := screens.BannerLine{Text: p.about.Subtitle, Y: layout.BannerSubtitleY, Px: layout.BannerSubtitlePx, Style: canvas.Sans}
+	for _, l := range []screens.BannerLine{title, subtitle} {
+		c.StyledText(l.Text, p.g.Width/2, l.Y, l.Px, l.Style, theme.Black, canvas.Middle)
+	}
+	// The logo sits at the top left, as tall as the banner's text, in line
+	// with the panels' left edge (FR-048 amendment 1).
+	if p.about.Mark != nil {
+		c.Picture(p.about.Mark, screens.BannerLogo(c, p.about.Mark, p.g.OnScreen(p.g.Header.Min).X, title, subtitle))
+	}
 	return frame{Canvas: c.Within(p.g.Scale, p.g.Origin), p: p}
 }
 

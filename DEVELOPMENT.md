@@ -252,7 +252,11 @@ The battery reads as unknown, since a computer has none:
 go run ./cmd/screenshot -settings <path to a settings.json> -out docs
 ```
 
-Look at every headline before committing a picture: it is live news.
+The pictures name nobody. Choose a feed for the settings file whose stories
+name no person, in the headline or the text beneath it (a business or
+science feed often does; a news feed rarely does). Look at every line before
+committing a picture: it is live news, so the feed that worked last time may
+not work today.
 
 ## The icon and the fonts
 

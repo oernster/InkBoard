@@ -34,7 +34,8 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 
 ## What it does
 
-- A banner across the top naming the app, InkBoard, with its subtitle;
+- A banner across the top: the app's logo beside its name, InkBoard, over its
+  subtitle;
   every panel is drawn a little smaller beneath it so the whole layout
   still fits the screen.
 - Current conditions: temperature, condition, wind in km/h with its

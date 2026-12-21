@@ -149,7 +149,8 @@ drew the screen, so the two cannot disagree.
 
 Every dashboard frame (the dashboard and the fault screen) carries the
 banner across its top: the app's name and subtitle from its About, as
-About shows them (FR-048). The panels keep their rectangles in their own
+About shows them, with the logo at its top left as tall as that text
+(the shared `screens.BannerLogo`, FR-048 amendment 1). The panels keep their rectangles in their own
 units; the painter draws them through the shared canvas's `Within`, at
 `Geometry.Scale` from `Geometry.Origin`, so every shape and every type
 size shrinks together and text is set at the smaller size rather than
