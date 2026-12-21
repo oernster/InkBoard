@@ -98,7 +98,9 @@ setting and the file instead of showing weather.
 .\build.ps1
 ```
 
-It takes about a minute. In order, it:
+It takes about a minute. The steps are the shared module's
+`build-app.ps1`, the one every reMarkablePro app runs; `deploy.ps1` likewise
+runs its `deploy-app.ps1`. In order, it:
 
 1. Runs `test.ps1` (see [TESTING.md](TESTING.md)); a failure stops the build
    with "The gate failed; nothing was built."
@@ -110,7 +112,7 @@ It takes about a minute. In order, it:
 5. Draws the launcher icon with `cmd/genicon` into `build\dashboard\icon.png`.
 6. Writes `build\dashboard\external.manifest.json` from
    `appload\external.manifest.json` plus the version.
-7. Lists the three files and prints "Built <VERSION> in <folder>".
+7. Lists the three files and prints "Built dashboard <VERSION> in <folder>".
 
 Check it worked by the exit code, not the text:
 
@@ -198,7 +200,7 @@ ssh root@<tablet address> "rm -r /home/root/.config/remarkablepro-display /home/
 | What you see | Why | What to do |
 |---|---|---|
 | "Cannot reach <address> over SSH." | the tablet is asleep, off the network or the address changed | wake it, check its address, try `ssh root@<tablet address>` |
-| "Copying the app failed (is the dashboard still open on the tablet?)." | the binary is in use | close the dashboard, deploy again |
+| "Copying the app failed (is Dashboard still open on the tablet?)." | the binary is in use | close the dashboard, deploy again |
 | "Nothing built yet: run .\build.ps1 first." | `build\dashboard` is empty | build first |
 | A test passes having run nothing | the anti-virus quarantined the test binary | see the top of [TESTING.md](TESTING.md) |
 | The dashboard shows a settings fault | a value in the settings file is missing or out of range | the screen names the key; fix it and deploy with `-SettingsFile` |
@@ -207,7 +209,7 @@ ssh root@<tablet address> "rm -r /home/root/.config/remarkablepro-display /home/
 
 The launcher icon is drawn by `cmd/genicon` at build time from the same code
 as the dashboard's partly-cloudy icon, 512 by 512 with a transparent ground
-(the size AppLoad's own apps use). DejaVu Sans 2.37 regular and bold are
+(the size AppLoad's own apps use, the shared `screens.IconSize`). DejaVu Sans 2.37 regular and bold are
 embedded from the shared module's `ui/canvas/fonts`, with their licence
 beside them.
 

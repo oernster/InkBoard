@@ -156,7 +156,7 @@ func TestChoiceScreensMatchGoldensAtTheirLargest(t *testing.T) {
 }
 
 func TestIconMatchesGoldenAndIsTransparentAtTheCorners(t *testing.T) {
-	icon := painter(t).Icon(512)
+	icon := painter(t).Icon(screens.IconSize)
 	testkit.Golden(t, "icon", icon)
 	if a := icon.RGBAAt(0, 0).A; a != 0 {
 		t.Errorf("corner alpha %d, want transparent", a)
