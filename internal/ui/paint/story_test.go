@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"remarkablepro-common/testkit"
 	"strings"
 	"testing"
 
@@ -35,12 +36,12 @@ func TestStoryPagesMatchGolden(t *testing.T) {
 	if n := p.StoryPages(long); n < 3 {
 		t.Fatalf("the sample story fills %d pages; the goldens need at least three", n)
 	}
-	golden(t, "story-first", p.Story(long, 0))
-	golden(t, "story-middle", p.Story(long, 1))
-	golden(t, "story-last", p.Story(long, p.StoryPages(long)-1))
+	testkit.Golden(t, "story-first", p.Story(long, 0))
+	testkit.Golden(t, "story-middle", p.Story(long, 1))
+	testkit.Golden(t, "story-last", p.Story(long, p.StoryPages(long)-1))
 	short := sampleStory(1)
 	short.Note = story.NoFullText + "the page holds no article text"
-	golden(t, "story-summary", p.Story(short, 0))
+	testkit.Golden(t, "story-summary", p.Story(short, 0))
 }
 
 // samplePicture is a made-up picture: a colour gradient with a dark frame,
@@ -71,8 +72,8 @@ func TestStoryWithAPictureMatchesGolden(t *testing.T) {
 		{Picture: samplePicture(), Caption: "A sample caption describing the picture above it"},
 		{Text: "Take a look at the picture above."},
 	}, v.Body...)
-	golden(t, "story-picture", painter(t).Story(v, 0))
-	golden(t, "portrait-story-picture", painterIn(t, layout.Portrait).Story(v, 0))
+	testkit.Golden(t, "story-picture", painter(t).Story(v, 0))
+	testkit.Golden(t, "portrait-story-picture", painterIn(t, layout.Portrait).Story(v, 0))
 }
 
 func TestStoryPageIsHeldInsideTheStory(t *testing.T) {

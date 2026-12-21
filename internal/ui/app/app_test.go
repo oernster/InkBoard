@@ -18,6 +18,7 @@ import (
 	"remarkablepro-common/domain/news"
 	"remarkablepro-common/domain/surface"
 
+	"remarkablepro-common/testkit"
 	"remarkablepro-common/ui/screens"
 )
 
@@ -29,88 +30,8 @@ var (
 	now     = time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 )
 
-// waitLimit is how long a test waits for the app before failing.
-const waitLimit = 5 * time.Second
-
-// shown is a frame as the screen got it: what it was and the layout it was
-// drawn in, read off the frame's own shape.
-type shown struct {
-	kind   string
-	layout surface.Layout
-}
-
-// fakeScreen records frames; the test drives taps, turns and closing.
-type fakeScreen struct {
-	mu      sync.Mutex
-	frames  []shown
-	layout  surface.Layout
-	taps    chan image.Point
-	turns   chan struct{}
-	closed  chan struct{}
-	showErr error
-	notify  chan struct{}
-	// read counts the frames wait has handed back, so each wait answers the
-	// next frame shown rather than the latest.
-	read int
-}
-
-func newScreen() *fakeScreen {
-	return &fakeScreen{layout: geo.Layout, taps: make(chan image.Point), turns: make(chan struct{}),
-		closed: make(chan struct{}), notify: make(chan struct{}, 64)}
-}
-
-func (f *fakeScreen) Show(img *image.RGBA) error {
-	l := surface.Portrait
-	if img.Rect.Dx() > img.Rect.Dy() {
-		l = surface.Landscape
-	}
-	f.mu.Lock()
-	f.frames = append(f.frames, shown{kind: string(img.Pix), layout: l})
-	f.mu.Unlock()
-	f.notify <- struct{}{}
-	return f.showErr
-}
-
-func (f *fakeScreen) Layout() surface.Layout {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return f.layout
-}
-
-// turn is the tablet being turned to layout l, as AppLoad reports it. A
-// screen whose wait loop never takes the turn fails the test.
-func (f *fakeScreen) turn(t *testing.T, l surface.Layout) {
-	t.Helper()
-	f.mu.Lock()
-	f.layout = l
-	f.mu.Unlock()
-	select {
-	case f.turns <- struct{}{}:
-	case <-time.After(waitLimit):
-		t.Fatal("no wait loop took the turn")
-	}
-}
-
-func (f *fakeScreen) Turns() <-chan struct{}   { return f.turns }
-func (f *fakeScreen) Taps() <-chan image.Point { return f.taps }
-func (f *fakeScreen) Closed() <-chan struct{}  { return f.closed }
-
 // inPortrait starts the screen held portrait.
-func inPortrait(d *Deps) { d.Screen.(*fakeScreen).layout = surface.Portrait }
-
-func (f *fakeScreen) wait(t *testing.T) shown {
-	t.Helper()
-	select {
-	case <-f.notify:
-	case <-time.After(waitLimit):
-		t.Fatal("no frame shown")
-	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	got := f.frames[f.read]
-	f.read++
-	return got
-}
+func inPortrait(d *Deps) { d.Screen.(*testkit.Screen).Hold(surface.Portrait) }
 
 // fakePainter labels frames by writing their kind into the pixels; each frame
 // takes the shape of the painter's geometry, so the screen can tell which
@@ -244,7 +165,7 @@ func validSettings() domain.Settings {
 }
 
 type rig struct {
-	screen   *fakeScreen
+	screen   *testkit.Screen
 	settings *settingsStore
 	log      *log
 	ticks    chan time.Time
@@ -257,10 +178,10 @@ type rig struct {
 // option may change the collaborators before the run begins.
 func start(t *testing.T, st *settingsStore, p fakePainter, bat battery, snap snapshots, showErr error, options ...func(*Deps)) *rig {
 	t.Helper()
-	r := &rig{screen: newScreen(), settings: st, log: &log{}, ticks: make(chan time.Time), waits: make(chan time.Duration, 8), done: make(chan struct{})}
+	r := &rig{screen: testkit.NewScreen(geo.Layout), settings: st, log: &log{}, ticks: make(chan time.Time), waits: make(chan time.Duration, 8), done: make(chan struct{})}
 	ctx, cancel := context.WithCancel(context.Background())
 	r.cancel = cancel
-	r.screen.showErr = showErr
+	r.screen.ShowErr = showErr
 	refresher := application.NewRefresher(application.Sources{Weather: weather{}, Air: air{}, Warnings: warnings{}, News: headlines{}}, snap, clock{}, r.log)
 	d := Deps{Settings: st, Snapshots: snap, Battery: bat, Refresher: refresher, Clock: clock{}, Log: r.log,
 		Painters: Painters{Landscape: p.in(layout.Landscape), Portrait: p.in(layout.Portrait)},
@@ -277,20 +198,20 @@ func start(t *testing.T, st *settingsStore, p fakePainter, bat battery, snap sna
 func TestRunShowsCacheThenRefreshesOnTheInterval(t *testing.T) {
 	t.Parallel()
 	r := start(t, &settingsStore{s: validSettings()}, fakePainter{}, battery{}, snapshots{err: errDown}, nil)
-	if got := r.screen.wait(t); got.kind != "dashboard:"+application.NotUpdated {
-		t.Errorf("first frame %q", got.kind)
+	if got := r.screen.Wait(t); got.Kind != "dashboard:"+application.NotUpdated {
+		t.Errorf("first frame %q", got.Kind)
 	}
 	if d := <-r.waits; d != 0 {
 		t.Errorf("first refresh waits %v, want at once", d)
 	}
 	r.ticks <- now
-	if got := r.screen.wait(t); got.kind != "dashboard:Updated 09:00" {
-		t.Errorf("refreshed frame %q", got.kind)
+	if got := r.screen.Wait(t); got.Kind != "dashboard:Updated 09:00" {
+		t.Errorf("refreshed frame %q", got.Kind)
 	}
 	if d := <-r.waits; d != validSettings().RefreshInterval {
 		t.Errorf("next refresh waits %v", d)
 	}
-	close(r.screen.closed)
+	r.screen.Close()
 	<-r.done
 	if !strings.Contains(r.log.text(), "cache: down") {
 		t.Errorf("cache failure not logged:\n%s", r.log.text())
@@ -300,7 +221,7 @@ func TestRunShowsCacheThenRefreshesOnTheInterval(t *testing.T) {
 func TestFaultScreenEndsWhenCancelled(t *testing.T) {
 	t.Parallel()
 	r := start(t, &settingsStore{err: errDown}, fakePainter{}, battery{}, snapshots{}, nil)
-	r.screen.wait(t)
+	r.screen.Wait(t)
 	r.cancel()
 	<-r.done
 }
@@ -308,17 +229,17 @@ func TestFaultScreenEndsWhenCancelled(t *testing.T) {
 func TestFaultScreenEndsWhenTheWindowCloses(t *testing.T) {
 	t.Parallel()
 	r := start(t, &settingsStore{err: errDown}, fakePainter{}, battery{}, snapshots{}, nil)
-	r.screen.wait(t)
-	close(r.screen.closed)
+	r.screen.Wait(t)
+	r.screen.Close()
 	<-r.done
 }
 
 func TestPanicBecomesAFaultScreenAndAShowFailureIsLogged(t *testing.T) {
 	t.Parallel()
 	r := start(t, &settingsStore{s: validSettings()}, fakePainter{panicOnDashboard: true}, battery{}, snapshots{}, errDown)
-	got := r.screen.wait(t)
-	if !strings.HasPrefix(got.kind, "fault:"+InternalFault+":paint bug") {
-		t.Errorf("frame %q", got.kind)
+	got := r.screen.Wait(t)
+	if !strings.HasPrefix(got.Kind, "fault:"+InternalFault+":paint bug") {
+		t.Errorf("frame %q", got.Kind)
 	}
 	r.cancel()
 	<-r.done

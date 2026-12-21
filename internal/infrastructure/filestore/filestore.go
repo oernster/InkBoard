@@ -14,6 +14,7 @@ import (
 
 	"remarkablepro-common/domain/news"
 	"remarkablepro-common/infrastructure/atomic"
+	"remarkablepro-common/infrastructure/feeds"
 )
 
 const (
@@ -33,22 +34,17 @@ func NewSettings(path string, defaultFeed news.Feed) Settings {
 	return Settings{path: path, defaultFeed: defaultFeed}
 }
 
-type feedEntry struct {
-	Name string `json:"name"`
-	URL  string `json:"url"`
-}
-
 type settingsFile struct {
-	Latitude          *float64    `json:"latitude"`
-	Longitude         *float64    `json:"longitude"`
-	PlaceName         *string     `json:"placeName"`
-	TimeZone          *string     `json:"timeZone"`
-	WarningRegion     *string     `json:"warningRegion"`
-	HeadlineCount     *int        `json:"headlineCount"`
-	RefreshMinutes    *int        `json:"refreshMinutes"`
-	LowBatteryPercent *int        `json:"lowBatteryPercent"`
-	Feeds             []feedEntry `json:"feeds"`
-	Feed              *feedEntry  `json:"feed"`
+	Latitude          *float64      `json:"latitude"`
+	Longitude         *float64      `json:"longitude"`
+	PlaceName         *string       `json:"placeName"`
+	TimeZone          *string       `json:"timeZone"`
+	WarningRegion     *string       `json:"warningRegion"`
+	HeadlineCount     *int          `json:"headlineCount"`
+	RefreshMinutes    *int          `json:"refreshMinutes"`
+	LowBatteryPercent *int          `json:"lowBatteryPercent"`
+	Feeds             []feeds.Entry `json:"feeds"`
+	Feed              *feeds.Entry  `json:"feed"`
 }
 
 // Load reads and validates the settings. Every error names the file; a field
@@ -105,24 +101,19 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 
 // feeds is the feed in use and the owner's own list, with the defaults.
 func (f settingsFile) feeds(fallback news.Feed) (news.Feed, []news.Feed) {
-	own := make([]news.Feed, len(f.Feeds))
-	for i, e := range f.Feeds {
-		own[i] = e.domain()
-	}
+	own := feeds.Listed(f.Feeds)
 	switch {
 	case f.Feed != nil:
-		return f.Feed.domain(), own
+		return f.Feed.Feed(), own
 	case len(own) > 0:
 		return own[0], own
 	}
 	return fallback, own
 }
 
-func (e feedEntry) domain() news.Feed { return news.Feed{Name: e.Name, URL: e.URL} }
-
 // SaveFeed rewrites only the feed in use, keeping every other key as written.
 func (s Settings) SaveFeed(f news.Feed) error {
-	return s.saveKey("feed", feedEntry{Name: f.Name, URL: f.URL})
+	return s.saveKey("feed", feeds.EntryOf(f))
 }
 
 // saveKey sets one top-level key of the settings file to value.

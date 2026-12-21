@@ -54,10 +54,6 @@ const (
 	InternalFault = "The dashboard hit a problem"
 )
 
-// MenuMargin widens the menu button's tap target beyond its drawing, since a
-// finger is wider than the bars.
-const MenuMargin = 24
-
 // choice is what the menu ended with.
 type choice int
 
@@ -100,7 +96,7 @@ func New(d Deps) *App { return &App{d: d} }
 func (a *App) painter() Painter { return a.d.Painters.For(a.d.Screen.Layout()) }
 
 func (a *App) menuHit(p image.Point) bool {
-	return p.In(a.painter().Geometry().MenuControl.Inset(-MenuMargin))
+	return screens.MenuHit(a.painter().Geometry().MenuControl, p)
 }
 
 // session runs the shared menu, choice and story screens on this app's

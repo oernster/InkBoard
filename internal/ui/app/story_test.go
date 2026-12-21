@@ -70,11 +70,11 @@ func openStory(t *testing.T, src articles) storyRig {
 	timeouts := make(chan time.Time)
 	snap, opt := withStories(src, timeouts)
 	r := start(t, &settingsStore{s: validSettings()}, fakePainter{}, battery{}, snap, nil, opt)
-	r.screen.wait(t)
+	r.screen.Wait(t)
 	<-r.waits
-	r.screen.taps <- headlineTap(1, 2)
-	if got := r.screen.wait(t); got.kind != "story:Second:0:"+story.Fetching {
-		t.Fatalf("waiting frame %q", got.kind)
+	r.screen.Tap(headlineTap(1, 2))
+	if got := r.screen.Wait(t); got.Kind != "story:Second:0:"+story.Fetching {
+		t.Fatalf("waiting frame %q", got.Kind)
 	}
 	return storyRig{rig: r, timeouts: timeouts}
 }
@@ -82,8 +82,8 @@ func openStory(t *testing.T, src articles) storyRig {
 func TestTappingAHeadlineOpensItsStoryAndPagesThrough(t *testing.T) {
 	t.Parallel()
 	r := openStory(t, articles{paragraphs: []string{"a", "b", "c"}})
-	if got := r.screen.wait(t); got.kind != "story:Second:0:" {
-		t.Fatalf("story frame %q", got.kind)
+	if got := r.screen.Wait(t); got.Kind != "story:Second:0:" {
+		t.Fatalf("story frame %q", got.Kind)
 	}
 	if d := <-r.waits; d != screens.StoryTimeout {
 		t.Fatalf("story waits %v", d)
@@ -100,26 +100,26 @@ func TestTappingAHeadlineOpensItsStoryAndPagesThrough(t *testing.T) {
 		{centre(geo.StoryNext), ""},
 		{centre(geo.StoryPrev), "story:Second:1:"},
 	} {
-		r.screen.taps <- step.tap
+		r.screen.Tap(step.tap)
 		if step.want == "" {
 			continue
 		}
-		if got := r.screen.wait(t); got.kind != step.want {
-			t.Fatalf("after a tap: frame %q, want %q", got.kind, step.want)
+		if got := r.screen.Wait(t); got.Kind != step.want {
+			t.Fatalf("after a tap: frame %q, want %q", got.Kind, step.want)
 		}
 		<-r.waits
 	}
-	r.screen.taps <- centre(geo.StoryBack)
-	if got := r.screen.wait(t); !strings.HasPrefix(got.kind, "dashboard:") {
-		t.Fatalf("Back showed %q", got.kind)
+	r.screen.Tap(centre(geo.StoryBack))
+	if got := r.screen.Wait(t); !strings.HasPrefix(got.Kind, "dashboard:") {
+		t.Fatalf("Back showed %q", got.Kind)
 	}
 }
 
 func TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged(t *testing.T) {
 	t.Parallel()
 	r := openStory(t, articles{err: errDown})
-	if got := r.screen.wait(t); !strings.Contains(got.kind, story.NoFullText) {
-		t.Fatalf("frame %q", got.kind)
+	if got := r.screen.Wait(t); !strings.Contains(got.Kind, story.NoFullText) {
+		t.Fatalf("frame %q", got.Kind)
 	}
 	<-r.waits
 	r.cancel()
@@ -132,7 +132,7 @@ func TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged(t *testing.T) {
 func TestAStoryLeftAloneReturnsToTheDashboardAndRefreshesRunMeanwhile(t *testing.T) {
 	t.Parallel()
 	r := openStory(t, articles{paragraphs: []string{"a"}})
-	r.screen.wait(t)
+	r.screen.Wait(t)
 	<-r.waits
 	// A refresh falls due while the story is open: it runs and sets the next
 	// wait without leaving the story. Then the story times out.
@@ -141,19 +141,19 @@ func TestAStoryLeftAloneReturnsToTheDashboardAndRefreshesRunMeanwhile(t *testing
 		t.Fatalf("refresh during the story set a wait of %v", d)
 	}
 	r.timeouts <- now
-	if got := r.screen.wait(t); got.kind != "dashboard:Updated 09:00" {
-		t.Fatalf("after the timeout: %q", got.kind)
+	if got := r.screen.Wait(t); got.Kind != "dashboard:Updated 09:00" {
+		t.Fatalf("after the timeout: %q", got.Kind)
 	}
 }
 
 func TestAStoryEndsWithTheWindowAndTheRun(t *testing.T) {
 	t.Parallel()
 	r := openStory(t, articles{paragraphs: []string{"a"}})
-	r.screen.wait(t)
-	close(r.screen.closed)
+	r.screen.Wait(t)
+	r.screen.Close()
 	<-r.done
 	r2 := openStory(t, articles{paragraphs: []string{"a"}})
-	r2.screen.wait(t)
+	r2.screen.Wait(t)
 	r2.cancel()
 	<-r2.done
 }

@@ -88,7 +88,8 @@ battery. Every dashboard image carries the feed's name on the headline
 panel's border (FR-046). A test was seen to fail with the label left
 undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage
-adds; anything else fails. After a deliberate change, rewrite them and look
+adds; anything else fails. The check is the shared module's `testkit.Golden`,
+the one the newspaper uses. After a deliberate change, rewrite them and look
 at them before keeping them:
 
 ```powershell
@@ -106,7 +107,8 @@ screens' geometry and are checked in the shared module.
 
 ### The run loop never goes quiet
 
-`internal/ui/app` runs the loop against a fake screen and painter: the cached
+`internal/ui/app` runs the loop against the shared fake screen
+(`testkit.Screen`) and a fake painter: the cached
 frame comes first, then a refresh at once and then on the interval; the menu
 changes the news feed by category (saving it, emptying the headlines and
 refreshing at once; Back stepping out one screen at a time), closes the run,
