@@ -87,7 +87,7 @@ converts a time; it places what it is given.
 | Package | Implements | Notes |
 |---|---|---|
 | `openmeteo` | `WeatherSource`, `AirSource` | `wind_speed_unit=kmh`; `timezone=<zone>` so daily figures follow local days; `timeformat=unixtime` so every time is an instant (I-3); mismatched arrays refused |
-| `feeds` | `NewsSource` (BBC top stories), `WarningSource` (Met Office regional) | one RSS parser for both; an empty channel is "no warnings"; each headline keeps its link |
+| `feeds` | `NewsSource` (the feed in use), `WarningSource` (Met Office regional), the built-in `Catalogue` | one RSS parser for both; an empty channel is "no warnings"; each headline keeps its link; `DefaultFeed` is the catalogue's first, BBC News top stories |
 | `article` | `ArticleSource` | reads a story's paragraphs from its page inside `<article>`: the `data-block="text"` and `subheadline` blocks measured on BBC pages, else every paragraph outside a figure, aside or nav; a page capped at 4 MiB |
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
 | `filestore` | `SettingsStore`, `SnapshotStore` | JSON written through a temporary file and a rename; `SaveRotation` keeps every other key; the cache carries a format number |
@@ -104,8 +104,8 @@ with the system certificate pool (measured present on the tablet) and the
 |---|---|
 | `theme` | the palette and the colour roles; nothing else defines a colour (I-4) |
 | `layout` | panel rectangles for the 2160 by 1620 frame and every text size |
-| `paint` | draws a `DashboardView`, a story page, the menu, a fault screen or the launcher icon: DejaVu Sans embedded, every icon drawn as shapes in code |
-| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (turn the screen, close, back), a panic becomes a fault screen |
+| `paint` | draws a `DashboardView`, a story page, the menu, a choice screen, a fault screen or the launcher icon: DejaVu Sans embedded, every icon drawn as shapes in code |
+| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (turn the screen, change the news feed by category, close, back), a panic becomes a fault screen |
 
 `layout.HeadlineBlocks` is the one division of the headline panel: the
 painter draws headline i in block i and the run loop opens the story of the

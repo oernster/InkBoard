@@ -50,8 +50,28 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 
 ## Install
 
-See [DEVELOPMENT.md](DEVELOPMENT.md): build, write a settings file and deploy
-over SSH.
+There is no packaged download: it is built from source and copied to the
+tablet over SSH. In short, with Go 1.26 installed and the tablet prepared as
+[DEVELOPMENT.md](DEVELOPMENT.md) describes:
+
+```powershell
+git clone https://github.com/oernster/reMarkablePro-dashboard.git
+```
+
+```powershell
+Set-Location reMarkablePro-dashboard
+```
+
+```powershell
+.\build.ps1
+```
+
+```powershell
+.\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
+```
+
+Then open AppLoad on the tablet and start Dashboard. DEVELOPMENT.md covers
+the settings file, updating, the log and removing it again.
 
 ## Where it keeps things
 

@@ -58,7 +58,11 @@ in a zone an hour off UTC, so a missed conversion shows.
 
 `openmeteo` parses responses recorded from the live API (in `testdata`);
 `feeds` parses documents with the structure of the live BBC and Met Office
-feeds; `article` reads pages built with the block structure measured on BBC
+feeds. It also holds the built-in catalogue to what the screens can show (every
+address https, no name twice, no more categories or feeds than one screen
+holds); whether each catalogue feed is still live is measured by hand, since
+the suite never touches the network. `article` reads pages built with the
+block structure measured on BBC
 article pages, a page with only plain paragraphs and pages with no article
 (sample text, never a copied story); `filestore` and `sysfs` work in
 temporary folders. `qtfb` proves the
@@ -69,10 +73,13 @@ that an init reply asking for an absurd amount of shared memory is refused.
 
 `internal/ui/paint` paints fixed views and compares them pixel by pixel with
 the PNGs in `testdata`: a full dashboard, a stale one with eight headlines and
-no warning, an empty one, the fault screen, the menu, a story's first, middle
-and last pages, a story showing only its summary and the launcher icon.
-The menu's and the story page's tests also check that every label fits its
-button; another checks that the footer's update line never reaches the
+no warning, an empty one, the fault screen, the menu, the feed categories at
+their fullest, a feed list with a name too long for its button, a story's
+first, middle and last pages, a story showing only its summary and the
+launcher icon. The menu's and the story page's tests also check that every
+label fits its button; the choice screens' test checks that the grid holds
+the most choices the rules allow, inside the frame with no button
+overlapping another; another checks that the footer's update line never reaches the
 battery. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage
 adds; anything else fails. After a deliberate change, rewrite them and look
