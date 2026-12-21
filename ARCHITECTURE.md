@@ -314,10 +314,8 @@ Measured on the first runs:
 
 - The dashboard itself follows the turn in every direction on that mapping
   (confirmed on the tablet, 2026-12-21).
-
-Still open:
-
-- The battery drain over a day (NFR-BATT-001).
+- The battery falls by about 20% in 4 hours, so about 5% an hour (read on
+  the tablet, NFR-BATT-001).
 
 ---
 

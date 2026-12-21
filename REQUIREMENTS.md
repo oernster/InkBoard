@@ -944,7 +944,7 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | NFR-NET-001 | By its method: Request count in the log. |
 | NFR-NET-002 | `TestEveryRequestGivesUpAfterTheLimit` (`tests/stalled/stalled_test.go`); `TestARefreshEndsAtTheLimitWithEverySourceStalled` (`tests/stalled/stalled_test.go`) |
 | NFR-RATE-001 | By its method: Arithmetic: 96 cycles × 2 requests = 192. |
-| NFR-BATT-001 | By its method: Percentage read at start and after 4 hours. |
+| NFR-BATT-001 | By its method: Percentage read at start and after 4 hours. Measured: about 20% in 4 hours, so about 5% an hour. |
 | NFR-STORE-001 | By its method: `du -sh` on the tablet. |
 | NFR-LOG-001 | `TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged` (`internal/ui/app/story_test.go`); `TestLogRotatesAnOversizedFile` (common `infrastructure/runtime/runtime_test.go`) |
 | NFR-RECOVER-001 | By its method: Stopwatch on the tablet. |
