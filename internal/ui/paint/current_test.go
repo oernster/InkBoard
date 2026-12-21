@@ -117,7 +117,7 @@ func TestTheChartsKeysNameBothAndKeepApart(t *testing.T) {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Chart
-		rainStart := r.Max.X - plotRight - c.TextWidth(rainLegend, layout.AxisPx, false)
+		rainStart := rainKeyEnd(r) - c.TextWidth(rainLegend, layout.AxisPx, false)
 		for _, u := range domain.AllUnits() {
 			lineEnd := r.Min.X + plotLeft + c.TextWidth(application.TemperatureLegend(u), layout.AxisPx, false)
 			if rainStart-lineEnd < legendGap {

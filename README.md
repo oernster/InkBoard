@@ -44,8 +44,8 @@ figures, an indoor sensor or a ticking clock: none are offered.
   the menu.
 - Sunrise, sunset and the moon's phase.
 - A 24-hour temperature line over bars for the chance of rain, with a key
-  naming each in its own colour, the unit on the side and the hours along the
-  foot.
+  naming each in its own colour, the temperature scale down the left, the
+  chance of rain in percent down the right and the hours along the foot.
 - Five days ahead, each high and low with its unit.
 - The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
 - The first active weather warning: from the Met Office for a place in the

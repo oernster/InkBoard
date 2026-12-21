@@ -230,6 +230,16 @@ in its key's colour, the mauve pink the panel shows for theme purple,
 rather than from blue (cold) to red (warm); a line of another colour than
 its key did not read as the thing the key names.
 Acceptance: the line's pixels are the key's colour along the whole plot.
+Amendment 3 (2026-12-21, chosen by the owner): the bars shall have a scale.
+Down the plot's right, in the bars' key colour, each grid line a bar can
+reach carries the chance of rain a bar reaching it stands for; a certain
+chance fills half the plot, so the bottom three lines read "0%", "50%" and
+"100%". The bars' key reads "bars: chance of rain (%)" and ends under the
+scale. An hour label that would come within 20 px of the one before it is
+left off, so the narrower portrait plot labels every six hours.
+Acceptance: in both layouts "100%" fits between the plot and the border,
+the keys keep 40 px apart and no two hour labels drawn come within 20 px;
+landscape still draws every label over the plot.
 
 **FR-014 Rain chance** (Should)
 The dashboard shall draw the hourly precipitation probability for the next

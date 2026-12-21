@@ -3,7 +3,6 @@ package paint
 import (
 	"image"
 	"image/color"
-	"math"
 
 	"inkboard/internal/application"
 	"inkboard/internal/ui/layout"
@@ -56,10 +55,16 @@ const (
 	// index and the band's badge, each after uvGap. Both badges are one
 	// shape (FR-010 amendment 2): their word at the row's size, on its
 	// baseline, inside bandPadX and bandPadY.
-	uvRowGap                = 40
-	uvGap                   = 24
-	bandPadX, bandPadY      = 12, 4
-	plotLeft, plotRight     = 116, 30
+	uvRowGap            = 40
+	uvGap               = 24
+	bandPadX, bandPadY  = 12, 4
+	plotLeft, plotRight = 116, 130
+	// rainLabelGap is the room between the plot's right and the rain
+	// scale's labels, as the temperature's keep on the left.
+	rainLabelGap = plotLeft - axisLabelX
+	// hourLabelGap is the least room between two hour labels; one that
+	// would come closer to the label before it is left off.
+	hourLabelGap            = rainLabelGap
 	plotTop, plotBottomUp   = 62, 98
 	axisLabelX, axisLabelUp = 96, 10
 	gridDash, gridWidth     = 8, 2
@@ -85,7 +90,7 @@ const (
 )
 
 const (
-	rainLegend   = "bars: chance of rain"
+	rainLegend   = "bars: chance of rain (%)"
 	timeLegend   = "Time"
 	noWeather    = "Weather: no data yet"
 	noOutlook    = "No hourly forecast"
@@ -239,56 +244,6 @@ func (c frame) pillAt(x, y int, word string) image.Rectangle {
 func (c frame) reading(value, unit string, x, y int) {
 	end := c.Text(value, x, y, layout.ReadingPx, false, theme.Black, canvas.Start)
 	c.Text(unit, end+readingUnitGap, y, layout.ReadingUnitPx, false, theme.Black, canvas.Start)
-}
-
-func (c frame) chart(v application.DashboardView) {
-	r := c.p.g.Chart
-	c.Panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
-	c.sourceName(r, application.WeatherCredit)
-	w := v.Weather
-	if !w.HasData {
-		c.message(r, noWeather)
-		return
-	}
-	if len(w.Hours) == 0 || len(w.Axis) == 0 {
-		c.message(r, noOutlook)
-		return
-	}
-	left, right := float64(r.Min.X+plotLeft), float64(r.Max.X-plotRight)
-	top, bottom := float64(r.Min.Y+plotTop), float64(r.Max.Y-plotBottomUp)
-	lo, hi := w.Axis[0].Value, w.Axis[len(w.Axis)-1].Value
-	yFor := func(t float64) float64 { return bottom - (t-lo)/(hi-lo)*(bottom-top) }
-	for _, tick := range w.Axis {
-		y := yFor(tick.Value)
-		c.Text(tick.Label, r.Min.X+axisLabelX, int(y)+axisLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
-		for x := left; x < right; x += gridDash * dashCycle {
-			c.Fill(image.Rect(int(x), int(y)-gridWidth/2, int(math.Min(x+gridDash, right)), int(y)+gridWidth/2), theme.Black)
-		}
-	}
-	n := len(w.Hours)
-	step := (right - left) / float64(n)
-	pts := make([][2]float64, n)
-	for i, h := range w.Hours {
-		x := left + step*(float64(i)+0.5)
-		pts[i] = [2]float64{x, yFor(h.Temperature)}
-		bar := float64(h.RainChancePercent) / percentScale * (bottom - top) * rainScale
-		half := step * rainBarShare / 2
-		c.Fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
-		if h.Label != "" && c.overPlot(h.Label, x, left) {
-			c.Text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.Middle)
-		}
-	}
-	c.Polyline(pts, curveWidth, func(int) color.Color { return theme.TemperatureLine })
-	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
-	c.Text(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.TemperatureLine, canvas.Start)
-	c.Text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, canvas.End)
-}
-
-// overPlot is whether an hour's label centred on x starts at or after the
-// plot's left, so it stays clear of "Time" in the margin; the first hour's
-// can reach into it and is then left off (FR-013 amendment 1).
-func (c frame) overPlot(label string, x, left float64) bool {
-	return x-float64(c.TextWidth(label, layout.AxisPx, false))/2 >= left
 }
 
 func (c frame) forecast(v application.DashboardView) {
