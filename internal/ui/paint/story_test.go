@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"remarkablepro-display/internal/ui/layout"
+	"inkboard/internal/ui/layout"
 
 	"remarkablepro-common/application/story"
 	"remarkablepro-common/ui/screens"

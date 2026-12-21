@@ -5,10 +5,10 @@ import (
 	"image/color"
 	"math"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
-	"remarkablepro-display/internal/ui/theme"
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
+	"inkboard/internal/ui/theme"
 
 	"remarkablepro-common/domain/text"
 

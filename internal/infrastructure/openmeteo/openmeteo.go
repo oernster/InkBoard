@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"time"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 )
 
 // Default endpoints; tests substitute an httptest server.

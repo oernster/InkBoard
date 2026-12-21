@@ -1,8 +1,8 @@
 {
-  "id": "dashboard",
-  "name": "Dashboard",
+  "id": "inkboard",
+  "name": "InkBoard",
   "description": "Weather, air quality, warnings and headlines, refreshed on a timer.",
-  "application": "dashboard",
+  "application": "inkboard",
   "qtfb": true,
   "supportsRotation": true
 }

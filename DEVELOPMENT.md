@@ -18,11 +18,11 @@ time, so that first run needs the network.
 ## Getting the source
 
 ```powershell
-git clone https://github.com/oernster/reMarkablePro-dashboard.git
+git clone https://github.com/oernster/InkBoard.git
 ```
 
 ```powershell
-Set-Location reMarkablePro-dashboard
+Set-Location InkBoard
 ```
 
 The dashboard builds against the shared module, `remarkablepro-common`, which
@@ -104,12 +104,13 @@ runs its `deploy-app.ps1`. In order, it:
 1. Runs `test.ps1` (see [TESTING.md](TESTING.md)); a failure stops the build
    with "The gate failed; nothing was built."
 2. Reads `VERSION`.
-3. Empties `build\dashboard`.
-4. Builds `cmd/dashboard` for `linux/arm64` with `CGO_ENABLED=0`,
+3. Empties `build\inkboard`.
+4. Builds `cmd/inkboard` for `linux/arm64` with `CGO_ENABLED=0`,
    `-trimpath` and `-ldflags "-s -w -X main.version=<VERSION>"` into
-   `build\dashboard\dashboard`.
-5. Draws the launcher icon with `cmd/genicon` into `build\dashboard\icon.png`.
-6. Writes `build\dashboard\external.manifest.json` from
+   `build\inkboard\inkboard`.
+5. Scales the logo into the launcher icon with `cmd/genicon`, writing
+   `build\inkboard\icon.png`.
+6. Writes `build\inkboard\external.manifest.json` from
    `appload\external.manifest.json` plus the version.
 7. Lists the three files and prints "Built dashboard <VERSION> in <folder>".
 
@@ -125,21 +126,21 @@ A running binary cannot be replaced, so close the dashboard first, either
 from its own menu (Close the dashboard) or over SSH:
 
 ```powershell
-ssh root@<tablet address> 'pidof dashboard && kill $(pidof dashboard) || echo not running'
+ssh root@<tablet address> 'pidof inkboard && kill $(pidof inkboard) || echo not running'
 ```
 
-The app logs "remarkablepro-display stopping" when it closes. Then copy the
+The app logs "inkboard stopping" when it closes. Then copy the
 build across:
 
 ```powershell
 .\deploy.ps1 -Tablet <tablet address>
 ```
 
-It copies the three files in `build\dashboard` to
-`/home/root/xovi/exthome/appload/dashboard/`, marks the binary executable and
+It copies the three files in `build\inkboard` to
+`/home/root/xovi/exthome/appload/inkboard/`, marks the binary executable and
 never touches the settings file. The first install also needs the settings,
 which `-SettingsFile` uploads to
-`/home/root/.config/remarkablepro-display/settings.json`:
+`/home/root/.config/inkboard/settings.json`:
 
 ```powershell
 .\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
@@ -151,14 +152,14 @@ file on the tablet, including the feed chosen from the menu.
 To be sure the tablet runs what you built, compare the two hashes:
 
 ```powershell
-(Get-FileHash build\dashboard\dashboard).Hash.ToLower()
+(Get-FileHash build\inkboard\inkboard).Hash.ToLower()
 ```
 
 ```powershell
-ssh root@<tablet address> "sha256sum /home/root/xovi/exthome/appload/dashboard/dashboard"
+ssh root@<tablet address> "sha256sum /home/root/xovi/exthome/appload/inkboard/inkboard"
 ```
 
-Then open AppLoad on the tablet and start Dashboard.
+Then open AppLoad on the tablet and start InkBoard.
 
 ## Updating
 
@@ -170,15 +171,15 @@ with the last good data before the first refresh lands.
 
 There is no way to run it on Windows: the screen exists only inside AppLoad.
 On the tablet the log is
-`/home/root/.cache/remarkablepro-display/dashboard.log`. At start a log over
-512 KiB moves aside to `dashboard.log.1`, so at most two exist:
+`/home/root/.cache/inkboard/inkboard.log`. At start a log over
+512 KiB moves aside to `inkboard.log.1`, so at most two exist:
 
 ```powershell
-ssh root@<tablet address> "tail -n 40 /home/root/.cache/remarkablepro-display/dashboard.log"
+ssh root@<tablet address> "tail -n 40 /home/root/.cache/inkboard/inkboard.log"
 ```
 
-Each run starts with "remarkablepro-display <version> starting" and ends with
-"remarkablepro-display stopping"; every failed fetch, save or story is
+Each run starts with "inkboard <version> starting" and ends with
+"inkboard stopping"; every failed fetch, save or story is
 logged with its reason.
 
 ## Removing it
@@ -187,11 +188,11 @@ These delete the app, then its settings, cache and log, from the tablet.
 They cannot be undone; keep a copy of your settings first if you want them.
 
 ```powershell
-ssh root@<tablet address> "rm -r /home/root/xovi/exthome/appload/dashboard"
+ssh root@<tablet address> "rm -r /home/root/xovi/exthome/appload/inkboard"
 ```
 
 ```powershell
-ssh root@<tablet address> "rm -r /home/root/.config/remarkablepro-display /home/root/.cache/remarkablepro-display"
+ssh root@<tablet address> "rm -r /home/root/.config/inkboard /home/root/.cache/inkboard"
 ```
 
 ## When something goes wrong
@@ -199,8 +200,8 @@ ssh root@<tablet address> "rm -r /home/root/.config/remarkablepro-display /home/
 | What you see | Why | What to do |
 |---|---|---|
 | "Cannot reach <address> over SSH." | the tablet is asleep, off the network or the address changed | wake it, check its address, try `ssh root@<tablet address>` |
-| "Copying the app failed (is Dashboard still open on the tablet?)." | the binary is in use | close the dashboard, deploy again |
-| "Nothing built yet: run .\build.ps1 first." | `build\dashboard` is empty | build first |
+| "Copying the app failed (is InkBoard still open on the tablet?)." | the binary is in use | close the dashboard, deploy again |
+| "Nothing built yet: run .\build.ps1 first." | `build\inkboard` is empty | build first |
 | A test passes having run nothing | the anti-virus quarantined the test binary | see the top of [TESTING.md](TESTING.md) |
 | The dashboard shows a settings fault | a value in the settings file is missing or out of range | the screen names the key; fix it and deploy with `-SettingsFile` |
 
@@ -219,9 +220,10 @@ Look at every headline before committing a picture: it is live news.
 
 ## The icon and the fonts
 
-The launcher icon is drawn by `cmd/genicon` at build time from the same code
-as the dashboard's partly-cloudy icon, 512 by 512 with a transparent ground
-(the size AppLoad's own apps use, the shared `screens.IconSize`). DejaVu Sans 2.37 regular and bold are
+The launcher icon is the app's logo, `assets/app-icon.png`, scaled by
+`cmd/genicon` at build time to 512 by 512 (the size AppLoad's own apps use,
+`screens.IconSize`) with its transparency kept; the shared
+`genicon.FromLogo` refuses a logo smaller than that rather than blur it. DejaVu Sans 2.37 regular and bold are
 embedded from the shared module's `ui/canvas/fonts`, with their licence
 beside them.
 
@@ -238,7 +240,7 @@ shows.
 ## Versioning
 
 `VERSION` holds the only version. The binary receives it through
-`-ldflags -X` against `var version` in `cmd/dashboard/main.go` (`-X` cannot
+`-ldflags -X` against `var version` in `cmd/inkboard/main.go` (`-X` cannot
 reach a `const`); the build also writes it into the manifest.
 
 ## Cutting a release

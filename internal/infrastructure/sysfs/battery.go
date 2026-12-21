@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 )
 
 // Default locations under PowerSupplyRoot.

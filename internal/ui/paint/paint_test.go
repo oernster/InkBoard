@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
 
 	"remarkablepro-common/application/catalogue"
 	"remarkablepro-common/domain/news"
@@ -155,14 +155,6 @@ func TestChoiceScreensMatchGoldensAtTheirLargest(t *testing.T) {
 		if w := p.newFrame().TextWidth(catalogue.Title, screens.ChoiceTitlePx, true); w > g.Width {
 			t.Errorf("%s: the title is %d wide", g.Layout, w)
 		}
-	}
-}
-
-func TestIconMatchesGoldenAndIsTransparentAtTheCorners(t *testing.T) {
-	icon := painter(t).Icon(screens.IconSize)
-	testkit.Golden(t, "icon", icon)
-	if a := icon.RGBAAt(0, 0).A; a != 0 {
-		t.Errorf("corner alpha %d, want transparent", a)
 	}
 }
 

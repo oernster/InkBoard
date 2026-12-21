@@ -3,8 +3,8 @@ package paint
 import (
 	"image"
 
+	"inkboard/internal/ui/layout"
 	"remarkablepro-common/ui/screens"
-	"remarkablepro-display/internal/ui/layout"
 )
 
 // Wording of the menu's own buttons; About and Licence take the shared

@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 
 	"remarkablepro-common/application/catalogue"
 	"remarkablepro-common/domain/news"

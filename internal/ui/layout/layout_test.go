@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 )
 
 var layouts = map[string]Geometry{"landscape": Landscape, "portrait": Portrait}

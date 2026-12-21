@@ -77,7 +77,7 @@ the PNGs in `testdata`: a full dashboard, a stale one with eight headlines and
 no warning, an empty one, the fault screen, the menu, the feed categories at
 their fullest, a feed list with a name too long for its button, a story's
 first, middle and last pages, a story showing only its summary, a story
-opening with a picture and its caption and the launcher icon; then the portrait layout: a dashboard with eight headlines, one
+opening with a picture and its caption; then the portrait layout: a dashboard with eight headlines, one
 with a warning and six, an empty one, the fault screen, the menu, the feed
 categories, a story's first and last pages under a three-line headline and
 a story with a picture. The menu's and the story page's tests also check, in both layouts, that

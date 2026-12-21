@@ -1,9 +1,10 @@
-// Package display holds the files built into the dashboard from the
-// repository's root, for its About and Licence screens (FR-033 amendment 5):
-// the AppLoad manifest that names it, its logo and its licence. A Go package
+// Package inkboard holds the files built into InkBoard from the repository's
+// root, for its About and Licence screens (FR-033 amendment 5) and its
+// launcher icon: the AppLoad manifest that names it, its logo and its
+// licence, with the subtitle About shows under its name (FR-033 amendment 6). A Go package
 // can embed only files at or below its own folder, which is why this one
 // sits here; only the composition root imports it.
-package display
+package inkboard
 
 import _ "embed" // the files below
 
@@ -21,6 +22,9 @@ var Logo []byte
 //
 //go:embed LICENSE
 var Licence string
+
+// Subtitle is the line About shows under the app's name.
+const Subtitle = "Your world at a glance"
 
 // LicenceAddress is where Licence is published.
 const LicenceAddress = "https://www.gnu.org/licenses/gpl-3.0.html"

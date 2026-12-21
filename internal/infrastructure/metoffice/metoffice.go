@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
+	"inkboard/internal/domain"
 	"remarkablepro-common/infrastructure/feeds"
-	"remarkablepro-display/internal/domain"
 )
 
 // Regional is the address before the region code.

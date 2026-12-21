@@ -8,7 +8,7 @@ import (
 	"image/color"
 	"math"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 
 	shared "remarkablepro-common/ui/theme"
 )

@@ -16,13 +16,13 @@ import (
 	"os"
 	"path/filepath"
 
+	"inkboard/internal/application"
+	"inkboard/internal/infrastructure/filestore"
+	"inkboard/internal/infrastructure/metoffice"
+	"inkboard/internal/infrastructure/openmeteo"
+	"inkboard/internal/ui/shot"
 	"remarkablepro-common/infrastructure/feeds"
 	"remarkablepro-common/infrastructure/runtime"
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/infrastructure/filestore"
-	"remarkablepro-display/internal/infrastructure/metoffice"
-	"remarkablepro-display/internal/infrastructure/openmeteo"
-	"remarkablepro-display/internal/ui/shot"
 )
 
 func main() {

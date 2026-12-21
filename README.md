@@ -1,6 +1,8 @@
-# reMarkable Paper Pro dashboard
+# InkBoard
 
-![The dashboard in landscape, drawn from live data for London](docs/dashboard-landscape.png)
+*Your world at a glance.*
+
+![The dashboard in landscape, drawn from live data for London](docs/inkboard-landscape.png)
 
 *Live weather, air quality and BBC headlines for London, drawn by the app's
 own painter with `cmd/screenshot`. A computer has no tablet battery, so the
@@ -13,7 +15,7 @@ minutes. It runs as an AppLoad app and fills the screen whichever way the
 tablet is held, switching between its landscape and portrait layouts as the
 tablet turns.
 
-> **Commercial licences available.** reMarkablePro-dashboard is free and open
+> **Commercial licences available.** InkBoard is free and open
 > source under GPL-3.0. If those terms do not suit what you are building, such
 > as a closed-source product, a commercial licence can be bought from me
 > separately. It covers my own code; third-party libraries keep their own
@@ -77,11 +79,11 @@ The shared module's
 gives every step and menu. With Go 1.26 installed and the tablet prepared:
 
 ```powershell
-git clone https://github.com/oernster/reMarkablePro-dashboard.git
+git clone https://github.com/oernster/InkBoard.git
 ```
 
 ```powershell
-Set-Location reMarkablePro-dashboard
+Set-Location InkBoard
 ```
 
 ```powershell
@@ -92,16 +94,16 @@ Set-Location reMarkablePro-dashboard
 .\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
 ```
 
-Then open AppLoad on the tablet and start Dashboard. DEVELOPMENT.md covers
+Then open AppLoad on the tablet and start InkBoard. DEVELOPMENT.md covers
 the settings file, updating, the log and removing it again.
 
 ## Where it keeps things
 
 | What | Where on the tablet |
 |---|---|
-| The app | `/home/root/xovi/exthome/appload/dashboard/` |
-| Settings | `/home/root/.config/remarkablepro-display/settings.json` |
-| Cached data and the log | `/home/root/.cache/remarkablepro-display/` |
+| The app | `/home/root/xovi/exthome/appload/inkboard/` |
+| Settings | `/home/root/.config/inkboard/settings.json` |
+| Cached data and the log | `/home/root/.cache/inkboard/` |
 
 ## Stack
 

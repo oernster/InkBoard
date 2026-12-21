@@ -11,7 +11,7 @@ import (
 	"remarkablepro-common/archtest"
 )
 
-const module = "remarkablepro-display/"
+const module = "inkboard/"
 
 func TestTheTreeKeepsEveryInvariant(t *testing.T) {
 	t.Parallel()

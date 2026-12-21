@@ -4,9 +4,9 @@ import (
 	"image/color"
 	"testing"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/theme"
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/theme"
 )
 
 // TestBatteryColourBands holds FR-021 amendment 4 with a low threshold of

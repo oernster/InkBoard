@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
 
 	"remarkablepro-common/application/catalogue"
 	"remarkablepro-common/domain/news"
 
-	"remarkablepro-display/internal/ui/layout"
+	"inkboard/internal/ui/layout"
 )
 
 var (

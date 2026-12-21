@@ -9,10 +9,10 @@ import (
 	"image"
 	"time"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
-	"remarkablepro-display/internal/ui/paint"
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
+	"inkboard/internal/ui/paint"
 )
 
 // Shot is one picture and the file name it is saved under.

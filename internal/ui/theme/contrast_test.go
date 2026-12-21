@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 )
 
 // largeText is WCAG 2's AA contrast minimum for large text, which the UV

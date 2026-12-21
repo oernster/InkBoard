@@ -8,7 +8,7 @@ import (
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 
-	"remarkablepro-display/internal/ui/layout"
+	"inkboard/internal/ui/layout"
 )
 
 // Painter draws frames in one layout's geometry. It parses the embedded fonts

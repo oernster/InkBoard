@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 
 	"remarkablepro-common/domain/news"
 )

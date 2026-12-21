@@ -29,16 +29,16 @@ caught there.
 
 ## 2. Layers and packages
 
-Module path `remarkablepro-display` (no account name in the path, per I-5).
+Module path `inkboard` (no account name in the path, per I-5).
 One static binary, Go, `CGO_ENABLED=0`, built for `linux/arm64`.
 
 ```
-cmd/dashboard/                 composition root: builds everything, starts the loop
+cmd/inkboard/                 composition root: builds everything, starts the loop
 files.go                       the files built in from the repository's root for About
                                and Licence: the manifest, assets/app-icon.png and LICENSE
                                (a package can embed only files at or below its folder;
                                only the composition root imports it)
-cmd/genicon/                   draws the launcher icon at build time
+cmd/genicon/                   scales the logo into the launcher icon at build time
 internal/domain/               the dashboard's model and rules
 internal/application/          its use cases and the ports they need
 internal/infrastructure/       its adapters: Open-Meteo, the Met Office, sysfs, files
@@ -124,7 +124,7 @@ with the system certificate pool (measured present on the tablet) and the
 |---|---|
 | `theme` | the palette and the colour roles; nothing else here defines a colour (I-4) |
 | `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every panel's rectangle and the dashboard's text sizes; it embeds the shared screens' geometry (menu, choices, story) |
-| `paint` | draws a `DashboardView`, a fault screen or the launcher icon on the shared canvas, every icon drawn as shapes in code; the menu, a choice screen and a story page are the shared screens in the dashboard's wording |
+| `paint` | draws a `DashboardView` or a fault screen on the shared canvas, every icon drawn as shapes in code; the menu, a choice screen and a story page are the shared screens in the dashboard's wording |
 | `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen; the menu, choice and story loops are the shared `screens.Session` |
 
 `Geometry.HeadlineBlocks` is the one division of the headline panel: the
@@ -211,10 +211,10 @@ included, since their markup is the same as a story's photographs.
 
 | Path | What |
 |---|---|
-| `/home/root/xovi/exthome/appload/dashboard/` | binary, `external.manifest.json`, `icon.png`; replaced by each deploy |
-| `<config home>/remarkablepro-display/settings.json` | settings; a deploy touches it only when told to |
-| `<cache home>/remarkablepro-display/snapshot.json` | last good data per source |
-| `<cache home>/remarkablepro-display/dashboard.log` | the log, capped (NFR-LOG-001) |
+| `/home/root/xovi/exthome/appload/inkboard/` | binary, `external.manifest.json`, `icon.png`; replaced by each deploy |
+| `<config home>/inkboard/settings.json` | settings; a deploy touches it only when told to |
+| `<cache home>/inkboard/snapshot.json` | last good data per source |
+| `<cache home>/inkboard/inkboard.log` | the log, capped (NFR-LOG-001) |
 
 The homes come from Go's `os.UserConfigDir` and `os.UserCacheDir`, which on
 the tablet are `/home/root/.config` and `/home/root/.cache` when `HOME` is
@@ -261,7 +261,7 @@ folder over SSH.
 | Redraw | one full update per cycle | partial updates per panel | the whole frame changes every cycle; about 0.5 s every 15 minutes |
 | Refresh mode | the content mode, asked for once on opening | AppLoad's default quick UI mode | in the UI mode the panel showed pure green as grey (owner's eye, 2026-12-21) |
 | Font | DejaVu Sans, embedded | the bitmap font | scales to any size; redistributable with its notice (in the shared module, `ui/canvas/fonts/LICENSE-DejaVu.txt`) |
-| Icons | drawn in code as shapes | image files | no third-party artwork; colours stay in `theme`; the launcher icon comes from the same code |
+| Icons | drawn in code as shapes | image files | no third-party artwork; colours stay in `theme`; the launcher icon is the app's own logo |
 | Panel titles | none; an empty panel names itself in its message | titles on every panel | the approved layout has no titles; FR-024 is met in the message |
 | Choosing a feed and closing | one menu button opening a full-screen menu | separate controls in the footer | the footer has no room for a second control (measured: the update line and a 100% battery reading fill it; `TestFooterTextClearsTheWidestBattery` holds the gap between them); AppLoad's own close was not reachable from the full-screen window on the tablet |
 | Shared code | one sibling module, `remarkablepro-common`, reached by `replace` | copying the code into each app | the newspaper needs the same feeds, story reader, screen client and screens; one copy keeps them from drifting; the dashboard's 20 golden images stayed byte-identical through the move |

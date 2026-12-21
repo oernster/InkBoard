@@ -1,4 +1,4 @@
-# reMarkablePro-dashboard: Requirements
+# InkBoard: Requirements
 
 Status: baselined 2026-12-21, version 1. Later changes arrive as numbered
 amendments with their reason; the amendments dated before the baseline stay
@@ -341,10 +341,16 @@ the dashboard". About shall show the app's name, its logo
 (`assets/app-icon.png`), "by Oliver Ernster", "© Oliver Ernster 2026" and
 the open source projects the build ships, with Back. Licence shall show the
 licence the app is released under, page by page, with its web address.
-Acceptance: About shows "Dashboard" above the logo; Licence opens on page 1
+Acceptance: About shows "InkBoard" above the logo; Licence opens on page 1
 of the GNU General Public License, version 3; Back on either shows the menu
 again; a minute with no tap on About (ten minutes on Licence, as on a story
 page) shows the dashboard as it was.
+Amendment 6 (2026-12-21, asked for by the owner): the app is named InkBoard.
+AppLoad shall list it as "InkBoard" with the logo (`assets/app-icon.png`) as
+its icon. About shall show "Your world at a glance" under the name.
+Acceptance: AppLoad lists InkBoard with the logo; About shows "InkBoard"
+with "Your world at a glance" between it and the logo; the settings chosen
+before the rename still apply after it.
 
 **FR-034 Story page** (Must; added 2026-12-21)
 When the owner taps a headline on the dashboard, the dashboard shall show

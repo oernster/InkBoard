@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
 	"remarkablepro-common/domain/news"
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
 )
 
 var errDown = errors.New("source down")

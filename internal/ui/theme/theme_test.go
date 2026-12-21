@@ -4,7 +4,7 @@ import (
 	"image/color"
 	"testing"
 
-	"remarkablepro-display/internal/domain"
+	"inkboard/internal/domain"
 )
 
 // TestEveryHueIsAProbeHue holds NFR-COLOUR-002: each colour the theme

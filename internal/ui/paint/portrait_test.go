@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
+	"inkboard/internal/application"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
 
 	"remarkablepro-common/application/catalogue"
 	"remarkablepro-common/domain/surface"

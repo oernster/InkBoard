@@ -5,9 +5,9 @@ import (
 	"image/color"
 	"testing"
 
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
-	"remarkablepro-display/internal/ui/theme"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
+	"inkboard/internal/ui/theme"
 
 	"remarkablepro-common/ui/canvas"
 )

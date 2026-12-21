@@ -14,21 +14,21 @@ import (
 	"syscall"
 	"time"
 
+	"inkboard"
+	"inkboard/internal/application"
+	"inkboard/internal/infrastructure/filestore"
+	"inkboard/internal/infrastructure/metoffice"
+	"inkboard/internal/infrastructure/openmeteo"
+	"inkboard/internal/infrastructure/sysfs"
+	"inkboard/internal/ui/app"
+	"inkboard/internal/ui/layout"
+	"inkboard/internal/ui/paint"
 	"remarkablepro-common/infrastructure/article"
 	"remarkablepro-common/infrastructure/feeds"
 	"remarkablepro-common/infrastructure/picture"
 	"remarkablepro-common/infrastructure/qtfb"
 	"remarkablepro-common/infrastructure/runtime"
 	"remarkablepro-common/ui/screens"
-	display "remarkablepro-display"
-	"remarkablepro-display/internal/application"
-	"remarkablepro-display/internal/infrastructure/filestore"
-	"remarkablepro-display/internal/infrastructure/metoffice"
-	"remarkablepro-display/internal/infrastructure/openmeteo"
-	"remarkablepro-display/internal/infrastructure/sysfs"
-	"remarkablepro-display/internal/ui/app"
-	"remarkablepro-display/internal/ui/layout"
-	"remarkablepro-display/internal/ui/paint"
 )
 
 // version is set at build time from the VERSION file (-ldflags -X); -X can
@@ -36,10 +36,10 @@ import (
 var version = "0.0.0-dev"
 
 const (
-	appName      = "remarkablepro-display"
+	appName      = "inkboard"
 	settingsFile = "settings.json"
 	cacheFile    = "snapshot.json"
-	logFile      = "dashboard.log"
+	logFile      = "inkboard.log"
 	keyVariable  = "QTFB_KEY"
 	keyBits      = 32
 )
@@ -104,7 +104,7 @@ func run() int {
 		News:     feeds.NewNews(httpClient),
 	}, snapshots, clock, log)
 
-	info, err := screens.NewInfo(display.Manifest, display.Logo, display.Licence, display.LicenceAddress)
+	info, err := screens.NewInfo(inkboard.Manifest, inkboard.Logo, inkboard.Subtitle, inkboard.Licence, inkboard.LicenceAddress)
 	if err != nil {
 		log.Printf("about: %v", err)
 	}

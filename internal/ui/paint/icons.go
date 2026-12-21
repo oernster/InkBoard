@@ -5,8 +5,8 @@ import (
 	"image/color"
 	"math"
 
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/theme"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/theme"
 
 	"remarkablepro-common/ui/canvas"
 )

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
+	"inkboard/internal/domain"
+	"inkboard/internal/ui/layout"
 
 	"remarkablepro-common/domain/news"
 	"remarkablepro-common/domain/surface"
