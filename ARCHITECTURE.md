@@ -122,9 +122,9 @@ converts a time; it places what it is given.
 | `qtfb` (shared) | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
 | `runtime` (shared) | `Clock`, `Logger` | the only `time.Now`; a log capped at 512 KiB with one older copy; `KeepStderr` points standard error at the log |
 
-Every HTTP adapter shares one `http.Client` made in the composition root,
-with the system certificate pool (measured present on the tablet) and the
-20 s timeout. Every response body is read through a size cap; the JSON
+Every HTTP adapter shares one `http.Client`, made by `web.Client`, with the
+system certificate pool (measured present on the tablet) and the 20 s
+timeout, which covers the whole answer (NFR-NET-002). Every response body is read through a size cap; the JSON
 adapters share the common module's `webjson.Get`, which also tells a 404
 (nothing there) apart from a failure.
 

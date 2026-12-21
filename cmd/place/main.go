@@ -16,14 +16,13 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 
-	"inkboard/internal/application"
 	"inkboard/internal/application/place"
 	"inkboard/internal/infrastructure/filestore"
 	"inkboard/internal/infrastructure/openmeteo"
 	"inkboard/internal/infrastructure/postcodesio"
+	"inkboard/internal/infrastructure/web"
 	"inkboard/internal/infrastructure/zippopotam"
 
 	"remarkablepro-common/infrastructure/feeds"
@@ -61,7 +60,7 @@ func fail(err error) {
 }
 
 func run(ctx context.Context, out io.Writer, settingsPath string, q place.Query) error {
-	client := &http.Client{Timeout: application.SourceTimeout}
+	client := web.Client()
 	weather := openmeteo.New(client, openmeteo.ForecastURL, openmeteo.AirURL)
 	names := openmeteo.NewPlaces(weather, openmeteo.GeocodingURL)
 	svc := place.Services{

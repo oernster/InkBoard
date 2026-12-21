@@ -163,6 +163,12 @@ through the dashboard.
 
 ### The structure holds
 
+`tests/stalled` runs the real adapters against a server that takes each
+request and never finishes answering, silent or half way through: each
+request, a story's page and pictures included, gives up after exactly 20 s;
+a refresh with every source stalled ends after 20 s too, the last readings
+kept (NFR-NET-002). The clock is `testing/synctest`'s, so nothing waits.
+
 `tests/structural` runs the shared module's guards (`archtest`) over this
 tree: layer direction across both modules, domain purity, the colour home,
 that no postcode or email address is anywhere in the tree and the file length

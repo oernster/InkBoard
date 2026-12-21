@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"image"
-	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -22,6 +21,7 @@ import (
 	"inkboard/internal/infrastructure/nws"
 	"inkboard/internal/infrastructure/openmeteo"
 	"inkboard/internal/infrastructure/sysfs"
+	"inkboard/internal/infrastructure/web"
 	"inkboard/internal/ui/app"
 	"inkboard/internal/ui/layout"
 	"inkboard/internal/ui/paint"
@@ -95,7 +95,7 @@ func run() int {
 		return 1
 	}
 
-	httpClient := &http.Client{Timeout: application.SourceTimeout}
+	httpClient := web.Client()
 	weather := openmeteo.New(httpClient, openmeteo.ForecastURL, openmeteo.AirURL)
 	snapshots := filestore.NewSnapshots(filepath.Join(cacheDir, cacheFile))
 	clock := runtime.SystemClock{}

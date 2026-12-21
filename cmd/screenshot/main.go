@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"image/png"
 	"log"
-	"net/http"
 	"os"
 	"path/filepath"
 
@@ -22,6 +21,7 @@ import (
 	"inkboard/internal/infrastructure/metoffice"
 	"inkboard/internal/infrastructure/nws"
 	"inkboard/internal/infrastructure/openmeteo"
+	"inkboard/internal/infrastructure/web"
 	"inkboard/internal/ui/shot"
 	"remarkablepro-common/infrastructure/feeds"
 	"remarkablepro-common/infrastructure/runtime"
@@ -56,7 +56,7 @@ func run(settingsPath, out string) error {
 	if err != nil {
 		return fmt.Errorf("about: %w", err)
 	}
-	httpClient := &http.Client{Timeout: application.SourceTimeout}
+	httpClient := web.Client()
 	weather := openmeteo.New(httpClient, openmeteo.ForecastURL, openmeteo.AirURL)
 	clock := runtime.SystemClock{}
 	refresher := application.NewRefresher(application.Sources{

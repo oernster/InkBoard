@@ -893,10 +893,10 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | FR-010 | `TestTheTemperatureAndItsListClearTheWeatherIcon` (`internal/ui/paint/current_test.go`); `TestTheBandSitsBesideTheUVIndex` (`internal/ui/paint/current_test.go`) |
 | FR-011 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
 | FR-012 | `TestMoonPhaseNames` (`internal/domain/rules_test.go`); `TestMoonLitFraction` (`internal/domain/rules_test.go`) |
-| FR-013 | `TestComposeViewFormatsEveryPanel` (`internal/application/view_test.go`); `TestTheOutlookIsTheLocalDay` (`internal/application/view_test.go`) |
+| FR-013 | `TestTheOutlookIsTheLocalDay` (`internal/application/view_test.go`); `TestTheRainScaleLabelsTheLinesTheBarsReach` (`internal/ui/paint/chart_test.go`); `TestHourLabelsAreEvenAndAsManyAsFit` (`internal/ui/paint/chart_test.go`); `TestTheScalesAndKeysAreTheirMeasuresColours` (`internal/ui/paint/chart_test.go`); `TestTheChartsKeysNameBothAndKeepApart` (`internal/ui/paint/current_test.go`); `TestTheChartsSideNamesItsUnitsInsideItsMargin` (`internal/ui/paint/current_test.go`); `TestMidnightIsLabelledClearOfTime` (`internal/ui/paint/current_test.go`); `TestTheLineIsDrawnInItsKeysColour` (`internal/ui/paint/current_test.go`) |
 | FR-014 | `TestTheRainScaleLabelsTheLinesTheBarsReach` (`internal/ui/paint/chart_test.go`); `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`) |
 | FR-015 | `TestForecastTemperaturesFitWithTheirUnits` (`internal/ui/paint/forecast_test.go`) |
-| FR-016 | `TestEveryHueIsAProbeHue` (`internal/ui/theme/theme_test.go`); `TestAirBandColours` (`internal/ui/theme/theme_test.go`) |
+| FR-016 | `TestAirBandColours` (`internal/ui/theme/theme_test.go`) |
 | FR-017 | `TestWarnings` (`internal/infrastructure/metoffice/metoffice_test.go`); `TestWarningLevelFromTitle` (`internal/domain/rules_test.go`) |
 | FR-018 | `TestComposeViewShowsTheLayoutsOwnNumberOfHeadlines` (`internal/application/view_test.go`); `TestChooseFeedSavesItAndDropsTheOldHeadlines` (`internal/application/refresh_test.go`) |
 | FR-019 | `TestFitWordsCutsAtAWordBoundary` (common `domain/text/text_test.go`); `TestWrapWordsFillsLinesThenEllipsises` (common `domain/text/text_test.go`) |
@@ -906,14 +906,14 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | FR-023 | `TestRefreshKeepsPreviousPanelWhenASourceFails` (`internal/application/refresh_test.go`); `TestRefreshSurvivesAPanickingSourceAndASaveFailure` (`internal/application/refresh_test.go`) |
 | FR-024 | `TestComposeViewEmptySnapshotAndUnknownBattery` (`internal/application/view_test.go`) |
 | FR-025 | Not built (Could). |
-| FR-026 | `TestWarningsByAsksTheSourceTheSettingsName` (`internal/application/warnings_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
+| FR-026 | `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
 | FR-027 | `TestSettingsLoadAppliesDefaultsAndZone` (`internal/infrastructure/filestore/filestore_test.go`); `TestValidateAcceptsValidSettings` (`internal/domain/settings_test.go`) |
 | FR-028 | `TestValidateNamesTheBadField` (`internal/domain/settings_test.go`); `TestSettingsErrorsNameTheFileAndField` (`internal/infrastructure/filestore/filestore_test.go`) |
 | FR-029 | `TestLocalFollowsDaylightSaving` (`internal/domain/settings_test.go`); `TestTheOutlookIsTheLocalDay` (`internal/application/view_test.go`) |
 | FR-030 | `TestATurnRedrawsTheDashboardWithTheLayoutsOwnHeadlines` (`internal/ui/app/turn_test.go`); `TestFrameSizeIsTheLayouts` (`internal/ui/paint/paint_test.go`) |
 | FR-031 | Retired. |
 | FR-032 | `TestMenuClosesTheDashboard` (`internal/ui/app/menu_test.go`) |
-| FR-033 | `TestWindowClosingWhileTheMenuIsOpenEndsTheRun` (`internal/ui/app/menu_test.go`); `TestMenuShowsAboutAndLicence` (`internal/ui/app/menu_test.go`) |
+| FR-033 | `TestMenuShowsAboutAndLicence` (`internal/ui/app/menu_test.go`) |
 | FR-034 | `TestTappingAHeadlineOpensItsStoryAndPagesThrough` (`internal/ui/app/story_test.go`); `TestStoryPagesMatchGolden` (`internal/ui/paint/story_test.go`) |
 | FR-035 | `TestTappingAHeadlineOpensItsStoryAndPagesThrough` (`internal/ui/app/story_test.go`); `TestStoryButtonsAndPageCountFit` (`internal/ui/paint/story_test.go`) |
 | FR-036 | `TestTappingAHeadlineOpensItsStoryAndPagesThrough` (`internal/ui/app/story_test.go`) |
@@ -924,17 +924,17 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | FR-042 | `TestCatalogueFitsTheScreensAndEveryFeedIsUsable` (common `infrastructure/feeds/catalogue_test.go`) |
 | FR-041 | `TestComposeViewFormatsEveryPanel` (`internal/application/view_test.go`) |
 | FR-043 | `TestATurnRedrawsTheDashboardWithTheLayoutsOwnHeadlines` (`internal/ui/app/turn_test.go`); `TestATurnRedrawsTheMenuAndItsButtonsFollow` (`internal/ui/app/turn_test.go`) |
-| FR-044 | `TestTheRainScaleFitsTheRightMargin` (`internal/ui/paint/chart_test.go`); `TestHourLabelsAreEvenAndAsManyAsFit` (`internal/ui/paint/chart_test.go`) |
-| FR-045 | `TestPanelsFitTheFrameWithoutOverlapping` (`internal/ui/layout/layout_test.go`); `TestPortraitFillsItsHeadlinePanel` (`internal/ui/layout/layout_test.go`) |
+| FR-044 | `TestHourLabelsAreEvenAndAsManyAsFit` (`internal/ui/paint/chart_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-045 | `TestPortraitFillsItsHeadlinePanel` (`internal/ui/layout/layout_test.go`) |
 | FR-046 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
 | FR-047 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
 | FR-048 | `TestPanelsUndoesOnScreen` (`internal/ui/layout/banner_test.go`) |
-| FR-049 | `TestSnapshotsRejectBrokenOrForeignCache` (`internal/infrastructure/filestore/filestore_test.go`); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`) |
+| FR-049 | `TestFindGivesTheRequirementsExamples` (`internal/application/place/place_test.go`); `TestSeveralMatchesAreListedForAPick` (`internal/application/place/place_test.go`); `TestFailuresAreNamed` (`internal/application/place/place_test.go`); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`) |
 | FR-050 | `TestZoneReadsTheAutomaticZone` (`internal/infrastructure/openmeteo/places_test.go`) |
-| FR-051 | `TestFindGivesTheRequirementsExamples` (`internal/application/place/place_test.go`) |
-| FR-052 | `TestWarningsByAsksTheSourceTheSettingsName` (`internal/application/warnings_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
-| FR-053 | `TestValidateAcceptsValidSettings` (`internal/domain/settings_test.go`); `TestOnlyTheMetOfficeNeedsARegion` (`internal/domain/settings_test.go`) |
-| FR-054 | `TestImperialConvertsEveryReading` (`internal/application/units_test.go`); `TestForecastTemperaturesFitWithTheirUnits` (`internal/ui/paint/forecast_test.go`) |
+| FR-051 | `TestFindGivesTheRequirementsExamples` (`internal/application/place/place_test.go`); `TestMetOfficeRegionReadsRegionThenCountry` (`internal/domain/place_test.go`); `TestEveryScottishCouncilHasARegionOnOffer` (`internal/domain/place_test.go`) |
+| FR-052 | `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`); `TestWarningsReadsEachActualAlert` (`internal/infrastructure/nws/nws_test.go`); `TestNoAlertsIsAnEmptyListAndAFailureAnError` (`internal/infrastructure/nws/nws_test.go`) |
+| FR-053 | `TestOnlyTheMetOfficeNeedsARegion` (`internal/domain/settings_test.go`); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`); `TestWarningsByAsksTheSourceTheSettingsName` (`internal/application/warnings_test.go`) |
+| FR-054 | `TestImperialConvertsEveryReading` (`internal/application/units_test.go`); `TestUnitsAreMetricUnlessTheFileSaysOtherwise` (`internal/infrastructure/filestore/units_test.go`); `TestImperialDashboardsMatchGoldens` (`internal/ui/paint/forecast_test.go`); `TestUnitsChoiceMatchesGoldenWithEveryMarkWhole` (`internal/ui/paint/paint_test.go`) |
 | FR-055 | `TestChoosingUnitsSavesThemAndRedraws` (`internal/ui/app/units_test.go`); `TestUnitsChoiceMatchesGoldenWithEveryMarkWhole` (`internal/ui/paint/paint_test.go`) |
 | NFR-UNITS-001 | `TestImperialConvertsEveryReading` (`internal/application/units_test.go`); `TestImperialDashboardsMatchGoldens` (`internal/ui/paint/forecast_test.go`) |
 | NFR-LAYOUT-001 | `TestPanelsFitTheFrameWithoutOverlapping` (`internal/ui/layout/layout_test.go`) |
@@ -942,7 +942,7 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | NFR-COLOUR-001 | By its method: Greyscale screenshot review. |
 | NFR-COLOUR-002 | `TestEveryHueIsAProbeHue` (`internal/ui/theme/theme_test.go`) |
 | NFR-NET-001 | By its method: Request count in the log. |
-| NFR-NET-002 | No test yet; by its method: Test against a stalled server. |
+| NFR-NET-002 | `TestEveryRequestGivesUpAfterTheLimit` (`tests/stalled/stalled_test.go`); `TestARefreshEndsAtTheLimitWithEverySourceStalled` (`tests/stalled/stalled_test.go`) |
 | NFR-RATE-001 | By its method: Arithmetic: 96 cycles × 2 requests = 192. |
 | NFR-BATT-001 | By its method: Percentage read at start and after 4 hours. |
 | NFR-STORE-001 | By its method: `du -sh` on the tablet. |
