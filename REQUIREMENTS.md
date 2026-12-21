@@ -34,13 +34,14 @@ Out of scope (decided, not deferred):
   (FR-033, FR-040); every other setting is edited in the settings file.
 - Searching for feeds by typing; any online feed directory. The owner
   chose a built-in catalogue (FR-042) on 2026-12-21.
+- Any change to the reMarkable root partition made by this application.
+- Writing, syncing or reading the owner's notebooks.
 
 Brought into scope by the owner on 2026-12-21: reading a story's full text
 (FR-034 to FR-038) and choosing a news feed by category from a built-in
-catalogue or the owner's own list (FR-039 to FR-042). They replace two earlier out-of-scope lines: "BBC
-sections other than top stories" and "no reading of full articles".
-- Any change to the reMarkable root partition made by this application.
-- Writing, syncing or reading the owner's notebooks.
+catalogue or the owner's own list (FR-039 to FR-042). They replace two
+earlier out-of-scope lines: "BBC sections other than top stories" and "no
+reading of full articles".
 
 ### 1.4 Definitions
 
@@ -348,7 +349,7 @@ The dashboard shall carry a catalogue of UK and international news feeds in
 seven categories: Top stories, UK, World, Technology, Science, Sport and
 Business. A feed is included only when, measured, its headlines are read
 with links and the article reader finds the text of its first story.
-Acceptance: the 19 feeds measured on 2026-12-21 are listed under their
+Acceptance: the 18 feeds measured on 2026-12-21 are listed under their
 categories; each is a named https address, no name repeats within a
 category and no list holds more than one screen can show.
 
