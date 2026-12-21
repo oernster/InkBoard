@@ -39,7 +39,7 @@ func main() {
 	flag.Float64Var(&q.Longitude, "lon", 0, "a longitude, with -lat and -label")
 	flag.IntVar(&q.Pick, "pick", 0, "which match to take when several are listed, counted from one")
 	flag.StringVar(&q.Label, "label", "", "the name shown on the dashboard, in place of the one found")
-	flag.StringVar(&q.Region, "region", "", "the Met Office warnings region, needed for a Scottish place")
+	flag.StringVar(&q.Region, "region", "", "the Met Office warnings region, in place of the one found")
 	flag.Parse()
 	given := map[string]bool{}
 	flag.Visit(func(f *flag.Flag) { given[f.Name] = true })

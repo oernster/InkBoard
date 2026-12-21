@@ -28,18 +28,49 @@ func TestProviderForFollowsTheCountry(t *testing.T) {
 func TestMetOfficeRegionReadsRegionThenCountry(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
-		country, region, want string
-		ok                    bool
+		country, region, council, want string
+		ok                             bool
 	}{
-		{"England", "London", "se", true},
-		{"England", "Yorkshire and The Humber", "yh", true},
-		{"Wales", "", "wl", true},
-		{"Northern Ireland", "", "ni", true},
-		{"Scotland", "", "", false},
+		{"England", "London", "Westminster", "se", true},
+		{"England", "Yorkshire and The Humber", "Leeds", "yh", true},
+		{"England", "London", "Highland", "se", true},
+		{"Wales", "", "Cardiff", "wl", true},
+		{"Northern Ireland", "", "Belfast", "ni", true},
+		{"Scotland", "", "Glasgow City", "st", true},
+		{"Scotland", "", "City of Edinburgh", "dg", true},
+		{"Scotland", "", "Na h-Eileanan Siar", "he", true},
+		{"Scotland", "", "Aberdeen City", "gr", true},
+		{"Scotland", "", "", "", false},
+		{"Scotland", "", "Glasgow", "", false},
 	} {
-		if got, ok := MetOfficeRegion(c.country, c.region); got != c.want || ok != c.ok {
-			t.Errorf("%s, %q: %q %v", c.country, c.region, got, ok)
+		if got, ok := MetOfficeRegion(c.country, c.region, c.council); got != c.want || ok != c.ok {
+			t.Errorf("%s, %q, %q: %q %v", c.country, c.region, c.council, got, ok)
 		}
+	}
+}
+
+// TestEveryScottishCouncilHasARegionOnOffer checks OQ-PLACE-1's table: all
+// 32 council areas, each in a region the refusal offers, every region held.
+func TestEveryScottishCouncilHasARegionOnOffer(t *testing.T) {
+	t.Parallel()
+	const councils = 32
+	if len(scottishCouncils) != councils {
+		t.Errorf("%d council areas, want %d", len(scottishCouncils), councils)
+	}
+	held := map[string]bool{}
+	for council, code := range scottishCouncils {
+		held[code] = true
+		if !IsRegionCode(code) {
+			t.Errorf("%s: %q is not a region code", council, code)
+		}
+	}
+	for _, r := range ScottishRegions {
+		if !held[r[0]] {
+			t.Errorf("no council area in %s", r[1])
+		}
+	}
+	if len(held) != len(ScottishRegions) {
+		t.Errorf("councils in %d regions, %d offered", len(held), len(ScottishRegions))
 	}
 }
 

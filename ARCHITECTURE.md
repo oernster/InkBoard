@@ -65,7 +65,7 @@ parts come from there.
 | `AirBand`, `UVBand`, `WindBand` | value to band (EAQI, WHO UV, Beaufort-based wind) |
 | `MoonPhase`, `MoonLit` | Open-Meteo's phase fraction to a named phase and the lit share |
 | `Warning`, `WarningLevelFromTitle`, `WarningLevelFromSeverity` | yellow, amber or red from a Met Office title or a US alert's severity (FR-052) |
-| `Place`, `WarningProvider`, `ProviderFor`, `MetOfficeRegion`, `ScottishRegions` | where the dashboard is; which warnings a country gets; a UK place's Met Office region from its country and English region (FR-049 to FR-053) |
+| `Place`, `WarningProvider`, `ProviderFor`, `MetOfficeRegion`, `ScottishRegions` | where the dashboard is; which warnings a country gets; a UK place's Met Office region from its country, English region or Scottish council area (FR-049 to FR-053) |
 | `Panel[T]`, `Snapshot` | each panel's data with its fetch time; stale after two intervals (FR-003) |
 | `Battery` | low below the threshold, good from 70% (FR-021) |
 

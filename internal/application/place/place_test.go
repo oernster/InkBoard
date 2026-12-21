@@ -17,7 +17,8 @@ var (
 	berlin      = Candidate{Latitude: 52.532, Longitude: 13.3922, Name: "Berlin", Area: "Berlin"}
 	parisFR     = Candidate{Latitude: 48.85, Longitude: 2.35, Name: "Paris", Area: "Île-de-France Region", Country: "FR"}
 	parisUS     = Candidate{Latitude: 33.66, Longitude: -95.56, Name: "Paris", Area: "Texas", Country: "US"}
-	edinburgh   = Candidate{Latitude: 55.95, Longitude: -3.19, Name: "City of Edinburgh", Country: "gb", UKCountry: "Scotland"}
+	edinburgh   = Candidate{Latitude: 55.95, Longitude: -3.19, Name: "City of Edinburgh", Country: "gb", UKCountry: "Scotland", UKCouncil: "City of Edinburgh"}
+	unlisted    = Candidate{Latitude: 55.95, Longitude: -3.19, Name: "Example Council", Country: "gb", UKCountry: "Scotland", UKCouncil: "Example Council"}
 	errDown     = errors.New("service down")
 )
 
@@ -64,7 +65,7 @@ func (z zones) Zone(_ context.Context, lat, _ float64) (string, error) {
 
 func services() Services {
 	return Services{
-		UK:    uk{postcodes: map[string]Candidate{"SAMPLE 1": westminster, "SAMPLE 2": edinburgh}, nearest: westminster},
+		UK:    uk{postcodes: map[string]Candidate{"SAMPLE 1": westminster, "SAMPLE 2": edinburgh, "SAMPLE 3": unlisted}, nearest: westminster},
 		World: world{"us/10001": {newYork}, "de/10115": {berlin}},
 		Names: names{"Paris": {parisFR, parisUS}, "Westminster": {{Latitude: 51.5, Longitude: -0.14, Name: "Westminster", Country: "GB"}}},
 		Zones: zones{},
@@ -96,8 +97,10 @@ func TestFindGivesTheRequirementsExamples(t *testing.T) {
 			domain.Place{Latitude: 33.66, Longitude: -95.56, Name: "Paris", Zone: "America/Chicago", Warnings: domain.ProviderNWS}},
 		"a UK name, region from the nearest postcode": {Query{Name: "Westminster"},
 			domain.Place{Latitude: 51.5, Longitude: -0.14, Name: "Westminster", Zone: "Europe/London", Warnings: domain.ProviderMetOffice, Region: "se"}},
-		"a Scottish postcode with its region by hand": {Query{Country: "gb", Postcode: "SAMPLE 2", Region: "dg", Label: "Edinburgh"},
-			domain.Place{Latitude: 55.95, Longitude: -3.19, Name: "Edinburgh", Zone: "Europe/London", Warnings: domain.ProviderMetOffice, Region: "dg"}},
+		"a Scottish postcode, its region from its council area": {Query{Country: "gb", Postcode: "SAMPLE 2"},
+			domain.Place{Latitude: 55.95, Longitude: -3.19, Name: "City of Edinburgh", Zone: "Europe/London", Warnings: domain.ProviderMetOffice, Region: "dg"}},
+		"a region by hand over the council area's": {Query{Country: "gb", Postcode: "SAMPLE 2", Region: "ta", Label: "Edinburgh"},
+			domain.Place{Latitude: 55.95, Longitude: -3.19, Name: "Edinburgh", Zone: "Europe/London", Warnings: domain.ProviderMetOffice, Region: "ta"}},
 	} {
 		got, _, err := find(t, services(), c.q)
 		if err != nil || got != c.want {
@@ -132,18 +135,18 @@ func TestFailuresAreNamed(t *testing.T) {
 		q    Query
 		want error
 	}{
-		"nothing given":            {services(), Query{}, ErrQuery},
-		"two ways given":           {services(), Query{Name: "Paris", Postcode: "10001", Country: "us"}, ErrQuery},
-		"postcode alone":           {services(), Query{Postcode: "10001"}, ErrNoCountry},
-		"unknown UK postcode":      {services(), Query{Country: "gb", Postcode: "UNKNOWN"}, ErrNotFound},
-		"unknown country":          {services(), Query{Country: "zz", Postcode: "12345"}, ErrNotFound},
-		"unknown name":             {services(), Query{Name: "Nowhere"}, ErrNotFound},
-		"coordinates unnamed":      {services(), Query{HasCoordinates: true}, ErrName},
-		"name too long":            {services(), Query{Country: "us", Postcode: "10001", Label: long}, ErrName},
-		"zone unreadable":          {down, Query{Country: "us", Postcode: "10001"}, errDown},
-		"Scotland without -region": {services(), Query{Country: "gb", Postcode: "SAMPLE 2"}, ErrRegion},
-		"region of the wrong form": {services(), Query{Country: "gb", Postcode: "SAMPLE 1", Region: "SE"}, ErrRegion},
-		"nearest postcode down":    {noNearest, Query{Name: "Westminster"}, errDown},
+		"nothing given":                 {services(), Query{}, ErrQuery},
+		"two ways given":                {services(), Query{Name: "Paris", Postcode: "10001", Country: "us"}, ErrQuery},
+		"postcode alone":                {services(), Query{Postcode: "10001"}, ErrNoCountry},
+		"unknown UK postcode":           {services(), Query{Country: "gb", Postcode: "UNKNOWN"}, ErrNotFound},
+		"unknown country":               {services(), Query{Country: "zz", Postcode: "12345"}, ErrNotFound},
+		"unknown name":                  {services(), Query{Name: "Nowhere"}, ErrNotFound},
+		"coordinates unnamed":           {services(), Query{HasCoordinates: true}, ErrName},
+		"name too long":                 {services(), Query{Country: "us", Postcode: "10001", Label: long}, ErrName},
+		"zone unreadable":               {down, Query{Country: "us", Postcode: "10001"}, errDown},
+		"a council area no table holds": {services(), Query{Country: "gb", Postcode: "SAMPLE 3"}, ErrRegion},
+		"region of the wrong form":      {services(), Query{Country: "gb", Postcode: "SAMPLE 1", Region: "SE"}, ErrRegion},
+		"nearest postcode down":         {noNearest, Query{Name: "Westminster"}, errDown},
 	} {
 		if _, _, err := find(t, c.svc, c.q); !errors.Is(err, c.want) {
 			t.Errorf("%s: %v, want %v", name, err, c.want)
@@ -155,7 +158,7 @@ func TestFailuresAreNamed(t *testing.T) {
 // region a -region could take, each a valid region code.
 func TestAScottishPlaceListsItsRegions(t *testing.T) {
 	t.Parallel()
-	_, _, err := find(t, services(), Query{Country: "gb", Postcode: "SAMPLE 2"})
+	_, _, err := find(t, services(), Query{Country: "gb", Postcode: "SAMPLE 3"})
 	for _, r := range domain.ScottishRegions {
 		if !domain.IsRegionCode(r[0]) || err == nil || !strings.Contains(err.Error(), r[0]+"  "+r[1]) {
 			t.Errorf("%v does not offer %v", err, r)

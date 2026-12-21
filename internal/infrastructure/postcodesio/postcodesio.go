@@ -52,7 +52,7 @@ func (r result) candidate() place.Candidate {
 		area = r.Country
 	}
 	return place.Candidate{Latitude: r.Latitude, Longitude: r.Longitude, Name: r.AdminDistrict, Area: area,
-		Country: domain.CountryUK, UKCountry: r.Country, UKRegion: r.Region}
+		Country: domain.CountryUK, UKCountry: r.Country, UKRegion: r.Region, UKCouncil: r.AdminDistrict}
 }
 
 // Postcode finds one postcode, named by its council; an unknown one is

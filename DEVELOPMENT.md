@@ -123,8 +123,9 @@ go run ./cmd/place -settings <path to your settings.json> -lat <latitude> -lon <
 - When several places match, they are listed by number; nothing is
   written; run it again with `-pick <number>`.
 - `-label` replaces the name found; the screen takes up to 40 characters.
-- A place in Scotland needs its Met Office region with `-region`: the
-  command lists the six to choose from.
+- A place in Scotland gets its Met Office region from its council area.
+  `-region` overrides it; should a council area ever be unknown, the
+  command lists the six regions to choose from.
 - Nothing is written unless the lookup succeeds. The postcode or name
   typed goes to those services from the computer, once; the tablet sends
   only its coordinates, to Open-Meteo (also to the National Weather

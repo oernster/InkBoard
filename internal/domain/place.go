@@ -67,8 +67,9 @@ var metOfficeRegions = map[string]string{
 }
 
 // ScottishRegions are the Met Office's warnings regions in Scotland, code
-// then name, from its list of regional feeds as read on 2026-12-21; a
-// Scottish place names its own with -region (OQ-PLACE-1).
+// then name, from its list of regional feeds as read on 2026-12-21; offered
+// when a Scottish council area is not in scottishCouncils, so -region can
+// name one by hand.
 var ScottishRegions = [][2]string{
 	{"dg", "SW Scotland, Lothian Borders"},
 	{"gr", "Grampian"},
@@ -78,13 +79,44 @@ var ScottishRegions = [][2]string{
 	{"ta", "Central, Tayside & Fife"},
 }
 
+// scotland is postcodes.io's country word for a place in Scotland, whose
+// Met Office region follows from its council area.
+const scotland = "Scotland"
+
+// scottishCouncils maps each of Scotland's 32 council areas, as postcodes.io
+// names them, to the Met Office region holding it (OQ-PLACE-1). Read on
+// 2026-12-21 from the Met Office itself: the items of its six Scottish
+// regional warning feeds, each naming the council areas a warning covers
+// (archived copies, 2019 to 2026); also the region lists on its warnings page
+// during Storm Éowyn (archived 23 January 2025). The two agree. The Met
+// Office writes five of them differently: Aberdeen, Edinburgh, Dundee,
+// Glasgow and Midlothian Council.
+var scottishCouncils = map[string]string{
+	"Dumfries and Galloway": "dg", "East Lothian": "dg", "City of Edinburgh": "dg",
+	"Midlothian": "dg", "Scottish Borders": "dg", "West Lothian": "dg",
+	"Aberdeen City": "gr", "Aberdeenshire": "gr", "Moray": "gr",
+	"Highland": "he", "Na h-Eileanan Siar": "he",
+	"Orkney Islands": "os", "Shetland Islands": "os",
+	"Argyll and Bute": "st", "East Ayrshire": "st", "East Dunbartonshire": "st",
+	"East Renfrewshire": "st", "Glasgow City": "st", "Inverclyde": "st",
+	"North Ayrshire": "st", "North Lanarkshire": "st", "Renfrewshire": "st",
+	"South Ayrshire": "st", "South Lanarkshire": "st", "West Dunbartonshire": "st",
+	"Angus": "ta", "Clackmannanshire": "ta", "Dundee City": "ta", "Falkirk": "ta",
+	"Fife": "ta", "Perth and Kinross": "ta", "Stirling": "ta",
+}
+
 // MetOfficeRegion is the Met Office warnings region for a UK place from
-// postcodes.io's country and English region; false when none follows from
-// them, as for a Scottish place, whose region depends on its council area
-// (OQ-PLACE-1).
-func MetOfficeRegion(country, region string) (string, bool) {
+// postcodes.io's country, English region and council area (FR-051): an
+// English region or a country with one region maps directly; a Scottish
+// place maps by its council area. False when none follows, as for a
+// Scottish council area the table does not hold.
+func MetOfficeRegion(country, region, council string) (string, bool) {
 	if code, ok := metOfficeRegions[region]; ok {
 		return code, true
+	}
+	if country == scotland {
+		code, ok := scottishCouncils[council]
+		return code, ok
 	}
 	code, ok := metOfficeRegions[country]
 	return code, ok

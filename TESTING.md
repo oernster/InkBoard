@@ -67,8 +67,9 @@ in a zone an hour off UTC, so a missed conversion shows. `WarningsBy` and
 the credits are checked for each warnings provider. `place.Find` runs the
 requirements' worked examples against fakes answering what the services
 answered for the same public sample places, plus every refusal: several
-matches, a pick out of range, a name too long, a Scottish place without a
-region.
+matches, a pick out of range, a name too long, a Scottish council area no
+table holds. The domain suite holds the Scottish table to all 32 council
+areas, each in a region the refusal offers.
 
 ### The adapters read the real formats
 

@@ -679,7 +679,7 @@ nearest postcode (postcodes.io reverse lookup). England's regions, Wales and
 Northern Ireland map from postcodes.io's region and country; Scotland's six
 regions from its council area (OQ-PLACE-1).
 Acceptance: Buckingham Palace's postcode (region London) gives "se"; a place in Wales gives "wl";
-10001 gives "nws".
+a postcode in the City of Edinburgh gives "dg"; 10001 gives "nws".
 
 **FR-052 US warnings** (Must)
 While the settings name the National Weather Service, the dashboard shall
@@ -710,14 +710,29 @@ Acceptance: the present settings file (warningRegion "se", no `warnings`)
 validates unchanged; `"warnings": "metoffice"` without a region names
 warningRegion as the fault (FR-028).
 
-Open question OQ-PLACE-1 (to settle before FR-051 is built): which
-Scottish council areas fall in each of the Met Office's six Scottish
-regions. To be read from a Met Office source and recorded with it, not
-written from memory; until then a Scottish place is refused with a message
-asking for `-region`.
-Status (2026-12-21): open. The refusal lists the six Scottish regions with
-their names, as read from the Met Office's list of regional feeds, so the
-user can choose one; `-region` takes it.
+Open question OQ-PLACE-1, settled 2026-12-21: which Scottish council areas
+fall in each of the Met Office's six Scottish regions. Read from the Met
+Office, not from memory, in two sources that agree: the items of its six
+Scottish regional warning feeds (`/public/data/PWSCache/WarningsRSS/Region/`
+plus the region's code), each naming the council areas a warning covers, in
+the copies the Internet Archive holds from 2019 to 2026; and the region
+lists on its UK warnings page as archived on 23 January 2025, during Storm
+Éowyn. Together they hold all 32 council areas, none in two regions. The
+names below are postcodes.io's; the Met Office writes Aberdeen, Edinburgh,
+Dundee, Glasgow and Midlothian Council.
+
+| Region | Council areas |
+|---|---|
+| dg SW Scotland, Lothian Borders | City of Edinburgh, Dumfries and Galloway, East Lothian, Midlothian, Scottish Borders, West Lothian |
+| gr Grampian | Aberdeen City, Aberdeenshire, Moray |
+| he Highlands & Eilean Siar | Highland, Na h-Eileanan Siar |
+| os Orkney & Shetland | Orkney Islands, Shetland Islands |
+| st Strathclyde | Argyll and Bute, East Ayrshire, East Dunbartonshire, East Renfrewshire, Glasgow City, Inverclyde, North Ayrshire, North Lanarkshire, Renfrewshire, South Ayrshire, South Lanarkshire, West Dunbartonshire |
+| ta Central, Tayside & Fife | Angus, Clackmannanshire, Dundee City, Falkirk, Fife, Perth and Kinross, Stirling |
+
+A Scottish council area the table does not hold is refused with the six
+regions listed, so the user can choose one; `-region` takes it. It
+also overrides the table for any place.
 
 This amends NFR-PRIV-001: the tablet also sends its coordinates to the
 National Weather Service when the settings name it. The lookup sends the
@@ -860,5 +875,77 @@ disables xovi and with it the dashboard (A-4).
 
 ## Appendix C: Traceability
 
-Filled in as tests are written: each FR and NFR ID maps to the test that
-verifies it.
+Each requirement against what verifies it: the test that fails when it
+breaks; for a measure no test can take, the method in its own row.
+Tests named "common" live in the `reMarkablePro-common` module.
+
+| ID | Verified by |
+|---|---|
+| FR-001 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-002 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-003 | `TestComposeViewMarksStaleAndLowBattery` (`internal/application/view_test.go`); `TestPanelStaleness` (`internal/domain/rules_test.go`) |
+| FR-004 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-005 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-006 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-007 | `TestWindBandsFollowBeaufort` (`internal/domain/rules_test.go`); `TestWindArrowPointsDownwind` (`internal/domain/rules_test.go`) |
+| FR-008 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-009 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-010 | `TestTheTemperatureAndItsListClearTheWeatherIcon` (`internal/ui/paint/current_test.go`); `TestTheBandSitsBesideTheUVIndex` (`internal/ui/paint/current_test.go`) |
+| FR-011 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-012 | `TestMoonPhaseNames` (`internal/domain/rules_test.go`); `TestMoonLitFraction` (`internal/domain/rules_test.go`) |
+| FR-013 | `TestComposeViewFormatsEveryPanel` (`internal/application/view_test.go`); `TestTheOutlookIsTheLocalDay` (`internal/application/view_test.go`) |
+| FR-014 | `TestTheRainScaleLabelsTheLinesTheBarsReach` (`internal/ui/paint/chart_test.go`); `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`) |
+| FR-015 | `TestForecastTemperaturesFitWithTheirUnits` (`internal/ui/paint/forecast_test.go`) |
+| FR-016 | `TestEveryHueIsAProbeHue` (`internal/ui/theme/theme_test.go`); `TestAirBandColours` (`internal/ui/theme/theme_test.go`) |
+| FR-017 | `TestWarnings` (`internal/infrastructure/metoffice/metoffice_test.go`); `TestWarningLevelFromTitle` (`internal/domain/rules_test.go`) |
+| FR-018 | `TestComposeViewShowsTheLayoutsOwnNumberOfHeadlines` (`internal/application/view_test.go`); `TestChooseFeedSavesItAndDropsTheOldHeadlines` (`internal/application/refresh_test.go`) |
+| FR-019 | `TestFitWordsCutsAtAWordBoundary` (common `domain/text/text_test.go`); `TestWrapWordsFillsLinesThenEllipsises` (common `domain/text/text_test.go`) |
+| FR-020 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-021 | `TestBatteryColourBands` (`internal/ui/paint/battery_test.go`) |
+| FR-022 | `TestRunShowsCacheThenRefreshesOnTheInterval` (`internal/ui/app/app_test.go`) |
+| FR-023 | `TestRefreshKeepsPreviousPanelWhenASourceFails` (`internal/application/refresh_test.go`); `TestRefreshSurvivesAPanickingSourceAndASaveFailure` (`internal/application/refresh_test.go`) |
+| FR-024 | `TestComposeViewEmptySnapshotAndUnknownBattery` (`internal/application/view_test.go`) |
+| FR-025 | Not built (Could). |
+| FR-026 | `TestWarningsByAsksTheSourceTheSettingsName` (`internal/application/warnings_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
+| FR-027 | `TestSettingsLoadAppliesDefaultsAndZone` (`internal/infrastructure/filestore/filestore_test.go`); `TestValidateAcceptsValidSettings` (`internal/domain/settings_test.go`) |
+| FR-028 | `TestValidateNamesTheBadField` (`internal/domain/settings_test.go`); `TestSettingsErrorsNameTheFileAndField` (`internal/infrastructure/filestore/filestore_test.go`) |
+| FR-029 | `TestLocalFollowsDaylightSaving` (`internal/domain/settings_test.go`); `TestTheOutlookIsTheLocalDay` (`internal/application/view_test.go`) |
+| FR-030 | `TestATurnRedrawsTheDashboardWithTheLayoutsOwnHeadlines` (`internal/ui/app/turn_test.go`); `TestFrameSizeIsTheLayouts` (`internal/ui/paint/paint_test.go`) |
+| FR-031 | Retired. |
+| FR-032 | `TestMenuClosesTheDashboard` (`internal/ui/app/menu_test.go`) |
+| FR-033 | `TestWindowClosingWhileTheMenuIsOpenEndsTheRun` (`internal/ui/app/menu_test.go`); `TestMenuShowsAboutAndLicence` (`internal/ui/app/menu_test.go`) |
+| FR-034 | `TestTappingAHeadlineOpensItsStoryAndPagesThrough` (`internal/ui/app/story_test.go`); `TestStoryPagesMatchGolden` (`internal/ui/paint/story_test.go`) |
+| FR-035 | `TestTappingAHeadlineOpensItsStoryAndPagesThrough` (`internal/ui/app/story_test.go`); `TestStoryButtonsAndPageCountFit` (`internal/ui/paint/story_test.go`) |
+| FR-036 | `TestTappingAHeadlineOpensItsStoryAndPagesThrough` (`internal/ui/app/story_test.go`) |
+| FR-037 | `TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged` (`internal/ui/app/story_test.go`) |
+| FR-038 | `TestAStoryLeftAloneReturnsToTheDashboardAndRefreshesRunMeanwhile` (`internal/ui/app/story_test.go`) |
+| FR-039 | `TestSettingsFeedsDefaultAndChoose` (`internal/infrastructure/filestore/filestore_test.go`); `TestChooseFeedSavesItAndDropsTheOldHeadlines` (`internal/application/refresh_test.go`) |
+| FR-040 | `TestChoosingAFeedByCategorySavesItAndRefreshesAtOnce` (`internal/ui/app/feeds_test.go`); `TestTheUsersFeedsComeFirstWithTheOneInUseMarked` (`internal/ui/app/feeds_test.go`) |
+| FR-042 | `TestCatalogueFitsTheScreensAndEveryFeedIsUsable` (common `infrastructure/feeds/catalogue_test.go`) |
+| FR-041 | `TestComposeViewFormatsEveryPanel` (`internal/application/view_test.go`) |
+| FR-043 | `TestATurnRedrawsTheDashboardWithTheLayoutsOwnHeadlines` (`internal/ui/app/turn_test.go`); `TestATurnRedrawsTheMenuAndItsButtonsFollow` (`internal/ui/app/turn_test.go`) |
+| FR-044 | `TestTheRainScaleFitsTheRightMargin` (`internal/ui/paint/chart_test.go`); `TestHourLabelsAreEvenAndAsManyAsFit` (`internal/ui/paint/chart_test.go`) |
+| FR-045 | `TestPanelsFitTheFrameWithoutOverlapping` (`internal/ui/layout/layout_test.go`); `TestPortraitFillsItsHeadlinePanel` (`internal/ui/layout/layout_test.go`) |
+| FR-046 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
+| FR-047 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
+| FR-048 | `TestPanelsUndoesOnScreen` (`internal/ui/layout/banner_test.go`) |
+| FR-049 | `TestSnapshotsRejectBrokenOrForeignCache` (`internal/infrastructure/filestore/filestore_test.go`); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`) |
+| FR-050 | `TestZoneReadsTheAutomaticZone` (`internal/infrastructure/openmeteo/places_test.go`) |
+| FR-051 | `TestFindGivesTheRequirementsExamples` (`internal/application/place/place_test.go`) |
+| FR-052 | `TestWarningsByAsksTheSourceTheSettingsName` (`internal/application/warnings_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
+| FR-053 | `TestValidateAcceptsValidSettings` (`internal/domain/settings_test.go`); `TestOnlyTheMetOfficeNeedsARegion` (`internal/domain/settings_test.go`) |
+| FR-054 | `TestImperialConvertsEveryReading` (`internal/application/units_test.go`); `TestForecastTemperaturesFitWithTheirUnits` (`internal/ui/paint/forecast_test.go`) |
+| FR-055 | `TestChoosingUnitsSavesThemAndRedraws` (`internal/ui/app/units_test.go`); `TestUnitsChoiceMatchesGoldenWithEveryMarkWhole` (`internal/ui/paint/paint_test.go`) |
+| NFR-UNITS-001 | `TestImperialConvertsEveryReading` (`internal/application/units_test.go`); `TestImperialDashboardsMatchGoldens` (`internal/ui/paint/forecast_test.go`) |
+| NFR-LAYOUT-001 | `TestPanelsFitTheFrameWithoutOverlapping` (`internal/ui/layout/layout_test.go`) |
+| NFR-LEGIBLE-001 | `TestLongestDateClearsTheSunTimes` (`internal/ui/paint/paint_test.go`); `TestTheTemperatureAndItsListClearTheWeatherIcon` (`internal/ui/paint/current_test.go`) |
+| NFR-COLOUR-001 | By its method: Greyscale screenshot review. |
+| NFR-COLOUR-002 | `TestEveryHueIsAProbeHue` (`internal/ui/theme/theme_test.go`) |
+| NFR-NET-001 | By its method: Request count in the log. |
+| NFR-NET-002 | No test yet; by its method: Test against a stalled server. |
+| NFR-RATE-001 | By its method: Arithmetic: 96 cycles × 2 requests = 192. |
+| NFR-BATT-001 | By its method: Percentage read at start and after 4 hours. |
+| NFR-STORE-001 | By its method: `du -sh` on the tablet. |
+| NFR-LOG-001 | `TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged` (`internal/ui/app/story_test.go`); `TestLogRotatesAnOversizedFile` (common `infrastructure/runtime/runtime_test.go`) |
+| NFR-RECOVER-001 | By its method: Stopwatch on the tablet. |
+| NFR-PRIV-001 | By its method: Code review of every request. |

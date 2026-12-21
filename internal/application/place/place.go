@@ -22,10 +22,11 @@ type Candidate struct {
 	Area string
 	// Country is its ISO 3166 alpha-2 code; empty when not known.
 	Country string
-	// UKCountry and UKRegion are postcodes.io's for a UK place, which its
-	// Met Office region follows from.
+	// UKCountry, UKRegion and UKCouncil are postcodes.io's for a UK place,
+	// which its Met Office region follows from.
 	UKCountry string
 	UKRegion  string
+	UKCouncil string
 }
 
 // UKPostcodes finds a UK postcode and the postcode nearest to coordinates.
@@ -165,8 +166,8 @@ func choose(found []Candidate, pick int) (Candidate, error) {
 }
 
 // region is a UK place's Met Office region: the one given by hand, else the
-// one its postcode's country and region map to, read from the nearest
-// postcode when it was found another way (FR-051).
+// one its postcode's country, region and council area map to, read from the
+// nearest postcode when it was found another way (FR-051).
 func region(ctx context.Context, svc Services, c Candidate, given string) (string, error) {
 	if given != "" {
 		if !domain.IsRegionCode(given) {
@@ -179,9 +180,9 @@ func region(ctx context.Context, svc Services, c Candidate, given string) (strin
 		if err != nil {
 			return "", err
 		}
-		c.UKCountry, c.UKRegion = near.UKCountry, near.UKRegion
+		c.UKCountry, c.UKRegion, c.UKCouncil = near.UKCountry, near.UKRegion, near.UKCouncil
 	}
-	code, ok := domain.MetOfficeRegion(c.UKCountry, c.UKRegion)
+	code, ok := domain.MetOfficeRegion(c.UKCountry, c.UKRegion, c.UKCouncil)
 	if !ok {
 		return "", fmt.Errorf("%w; %s has more than one:\n%s", ErrRegion, c.UKCountry, scottish())
 	}

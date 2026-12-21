@@ -48,7 +48,7 @@ func TestPostcodeReadsTheCouncilAndRegion(t *testing.T) {
 	t.Parallel()
 	srv := server(t)
 	c, err := New(srv.Client(), srv.URL+"/").Postcode(context.Background(), sample)
-	want := place.Candidate{Latitude: 51.50101, Longitude: -0.141563, Name: "Westminster", Area: "London", Country: "gb", UKCountry: "England", UKRegion: "London"}
+	want := place.Candidate{Latitude: 51.50101, Longitude: -0.141563, Name: "Westminster", Area: "London", Country: "gb", UKCountry: "England", UKRegion: "London", UKCouncil: "Westminster"}
 	if err != nil || c != want {
 		t.Errorf("%+v, %v", c, err)
 	}
