@@ -23,38 +23,45 @@ const (
 
 // Screen is a connected qtfb window.
 type Screen struct {
-	fd       int
-	shm      []byte
-	log      application.Logger
-	mu       sync.Mutex
-	rotation domain.Rotation
-	taps     chan image.Point
-	closed   chan struct{}
-	once     sync.Once
+	fd     int
+	shm    []byte
+	log    application.Logger
+	mu     sync.Mutex
+	turn   Turn
+	size   image.Point
+	taps   chan image.Point
+	turns  chan struct{}
+	closed chan struct{}
+	once   sync.Once
 }
 
-// Open connects with the key AppLoad put in QTFB_KEY and maps the surface.
-func Open(key int32, log application.Logger) (*Screen, error) {
+// Open connects with the key AppLoad put in QTFB_KEY, asks for a surface of
+// size and maps it. The surface keeps that size; each frame shown is the
+// shape FrameSize gives for the turn AppLoad last reported.
+func Open(key int32, size image.Point, log application.Logger) (*Screen, error) {
+	if !validSize(size) {
+		return nil, fmt.Errorf("%w: %v", ErrFrameSize, size)
+	}
 	fd, err := unix.Socket(unix.AF_UNIX, unix.SOCK_SEQPACKET, 0)
 	if err != nil {
 		return nil, fmt.Errorf("qtfb socket: %w", err)
 	}
-	shm, err := handshake(fd, key)
+	shm, err := handshake(fd, key, size)
 	if err != nil {
 		unix.Close(fd)
 		return nil, err
 	}
-	s := &Screen{fd: fd, shm: shm, log: log, rotation: domain.RotationUpright,
-		taps: make(chan image.Point, tapQueue), closed: make(chan struct{})}
+	s := &Screen{fd: fd, shm: shm, log: log, turn: TurnNone, size: size,
+		taps: make(chan image.Point, tapQueue), turns: make(chan struct{}, 1), closed: make(chan struct{})}
 	go s.read()
 	return s, nil
 }
 
-func handshake(fd int, key int32) ([]byte, error) {
+func handshake(fd int, key int32, size image.Point) ([]byte, error) {
 	if err := unix.Connect(fd, &unix.SockaddrUnix{Name: SocketPath}); err != nil {
 		return nil, fmt.Errorf("qtfb connect %s: %w", SocketPath, err)
 	}
-	if err := send(fd, encodeInit(key)); err != nil {
+	if err := send(fd, encodeInit(key, size)); err != nil {
 		return nil, fmt.Errorf("qtfb init: %w", err)
 	}
 	reply := make([]byte, serverMessage)
@@ -62,7 +69,7 @@ func handshake(fd int, key int32) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("qtfb init reply: %w", err)
 	}
-	shmKey, size, err := decodeInitReply(reply[:n])
+	shmKey, shmSize, err := decodeInitReply(reply[:n], size)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +79,7 @@ func handshake(fd int, key int32) ([]byte, error) {
 		return nil, fmt.Errorf("qtfb open %s: %w", path, err)
 	}
 	defer unix.Close(shmFd)
-	shm, err := unix.Mmap(shmFd, 0, size, unix.PROT_READ|unix.PROT_WRITE, unix.MAP_SHARED)
+	shm, err := unix.Mmap(shmFd, 0, shmSize, unix.PROT_READ|unix.PROT_WRITE, unix.MAP_SHARED)
 	if err != nil {
 		return nil, fmt.Errorf("qtfb map %s: %w", path, err)
 	}
@@ -87,17 +94,29 @@ func send(fd int, m []byte) error {
 	}
 }
 
-// Show packs a frame into the surface and asks for a full refresh. The
-// rotation is kept so taps can be turned back into frame coordinates.
-func (s *Screen) Show(frame *image.RGBA, r domain.Rotation) error {
+// Show packs a frame into the surface against the current turn and asks for
+// a full refresh. A frame drawn before a turn arrived no longer fits and is
+// refused; the turn's own signal makes the caller draw again.
+func (s *Screen) Show(frame *image.RGBA) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := Pack(s.shm, frame, r); err != nil {
+	if err := Pack(s.shm, frame, s.size, s.turn); err != nil {
 		return err
 	}
-	s.rotation = r
 	return send(s.fd, encodeUpdateAll())
 }
+
+// Layout is the layout frames must be drawn in now.
+func (s *Screen) Layout() domain.Layout {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return LayoutOf(FrameSize(s.size, s.turn))
+}
+
+// Turns signals each time AppLoad reports a turn; Layout then says which
+// layout to draw in. Signals do not queue up: one waiting stands for any
+// number of turns since.
+func (s *Screen) Turns() <-chan struct{} { return s.turns }
 
 // Taps delivers touch and pen releases in frame coordinates.
 func (s *Screen) Taps() <-chan image.Point { return s.taps }
@@ -138,8 +157,19 @@ func (s *Screen) read() {
 			s.log.Printf("qtfb window closed")
 			return
 		}
-		if code, ok := decodeRotation(buf[:n]); ok {
-			s.log.Printf("qtfb: AppLoad reports rotation %d (0 upright, 1 left, 2 right, 3 half turn)", code)
+		if t, ok, err := decodeRotation(buf[:n]); ok {
+			if err != nil {
+				s.log.Printf("%v; keeping the current turn", err)
+				continue
+			}
+			s.mu.Lock()
+			s.turn = t
+			s.mu.Unlock()
+			s.log.Printf("qtfb: AppLoad reports rotation %d (0 none, 1 left, 2 right, 3 half turn)", t)
+			select {
+			case s.turns <- struct{}{}:
+			default:
+			}
 			continue
 		}
 		if buf[0] != msgUserInput {
@@ -151,7 +181,7 @@ func (s *Screen) read() {
 			continue
 		}
 		s.mu.Lock()
-		p := ToFrame(image.Pt(x, y), s.rotation)
+		p := ToFrame(image.Pt(x, y), s.size, s.turn)
 		s.mu.Unlock()
 		select {
 		case s.taps <- p:

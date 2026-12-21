@@ -1,14 +1,14 @@
-// Package layout is the only home for panel geometry (invariant I-4). The
-// rectangles are those of LAYOUT-MOCKUP.svg, which the owner approved.
+// Package layout is the only home for panel geometry (invariant I-4). A
+// Geometry holds every rectangle of one layout: Landscape is the one on
+// LAYOUT-MOCKUP.svg, Portrait the one on PORTRAIT-MOCKUP.svg (FR-044), both
+// approved by the owner. The app draws in the layout its settings name.
 package layout
 
-import "image"
+import (
+	"image"
+	"math"
 
-// Frame size: the landscape picture, the same size as the qtfb surface the
-// app asks for (FR-030).
-const (
-	Width  = 2160
-	Height = 1620
+	"remarkablepro-display/internal/domain"
 )
 
 // Panel geometry shared by every panel.
@@ -20,90 +20,114 @@ const (
 
 func rect(x, y, w, h int) image.Rectangle { return image.Rect(x, y, x+w, y+h) }
 
-// Panels, left column then right column.
-var (
-	Header   = rect(24, 24, 1276, 150)
-	Current  = rect(24, 194, 1276, 426)
-	Chart    = rect(24, 640, 1276, 560)
-	Forecast = rect(24, 1220, 1276, 376)
-	Air      = rect(1324, 24, 812, 360)
-	Warning  = rect(1324, 404, 812, 110)
-	News     = rect(1324, 534, 812, 920)
-	Footer   = rect(1324, 1474, 812, 122)
-)
+// AirSpots are the places inside the air-quality panel, from its top-left
+// corner: the face's centre, the band's baseline, the two value columns'
+// centres and the two value rows' baselines.
+type AirSpots struct {
+	Face  image.Point
+	BandY int
+	Cols  [2]int
+	Rows  [2]int
+}
 
-// NewsWithoutWarning is the headline panel when no warning is shown; it takes
-// the warning's place.
-var NewsWithoutWarning = image.Rect(News.Min.X, Warning.Min.Y, News.Max.X, News.Max.Y)
+// Geometry is every rectangle of one layout, in frame pixels.
+type Geometry struct {
+	Layout        domain.Layout
+	Width, Height int
+
+	Header, Current, Chart, Forecast, Air, Warning, Footer image.Rectangle
+	// News is the headline panel while a warning is shown;
+	// NewsWithoutWarning takes the warning's place too.
+	News, NewsWithoutWarning image.Rectangle
+	// NewsColumns is how many columns the headlines fill, top to bottom then
+	// left to right. HeadlineFloor is the least height a headline is given:
+	// zero shows every headline asked for, however short its block.
+	NewsColumns   int
+	HeadlineFloor int
+	AirSpots      AirSpots
+	// MenuControl is the menu button in the footer's right-hand corner.
+	MenuControl image.Rectangle
+
+	// The menu's buttons, top to bottom (FR-033).
+	MenuFeeds, MenuClose, MenuBack image.Rectangle
+
+	// Story page areas (FR-034 to FR-036). StoryPageCount holds "Page n of
+	// m", between Previous and Next or beside them.
+	StoryBody, StoryBack, StoryPrev, StoryNext, StoryPageCount image.Rectangle
+
+	choice choiceGrid
+}
+
+// choiceGrid is a choice screen's grid of buttons (FR-040).
+type choiceGrid struct {
+	columns, w, h, colGap, rowGap int
+}
 
 // NewsPanel is the headline panel: the warning's place is added to it when no
 // warning is shown.
-func NewsPanel(warningShown bool) image.Rectangle {
+func (g Geometry) NewsPanel(warningShown bool) image.Rectangle {
 	if warningShown {
-		return News
+		return g.News
 	}
-	return NewsWithoutWarning
+	return g.NewsWithoutWarning
 }
 
-// HeadlineBlocks divides a headline panel into n equal blocks, top to bottom:
+// HeadlineBlocks divides a headline panel into blocks for up to n headlines:
 // the painter draws headline i in block i and a tap in block i opens it
-// (FR-034). n below one gives none.
-func HeadlineBlocks(panel image.Rectangle, n int) []image.Rectangle {
+// (FR-034). Blocks fill each column top to bottom, then the next column. With
+// a HeadlineFloor, only as many rows as keep every block that high are used
+// (FR-045), so fewer than n blocks may come back. n below one gives none.
+func (g Geometry) HeadlineBlocks(panel image.Rectangle, n int) []image.Rectangle {
 	if n < 1 {
 		return nil
 	}
 	inner := panel.Inset(Pad)
-	h := inner.Dy() / n
+	rows := (n + g.NewsColumns - 1) / g.NewsColumns
+	if g.HeadlineFloor > 0 {
+		rows = min(rows, inner.Dy()/g.HeadlineFloor)
+	}
+	if rows < 1 {
+		return nil
+	}
+	n = min(n, rows*g.NewsColumns)
+	h := inner.Dy() / rows
+	w := (inner.Dx() - (g.NewsColumns-1)*HeadlineColumnGap) / g.NewsColumns
 	out := make([]image.Rectangle, n)
 	for i := range out {
-		out[i] = rect(inner.Min.X, inner.Min.Y+i*h, inner.Dx(), h)
+		col, row := i/rows, i%rows
+		out[i] = rect(inner.Min.X+col*(w+HeadlineColumnGap), inner.Min.Y+row*h, w, h)
 	}
 	return out
 }
 
-// The story page (FR-034 to FR-036): title and time at the top, the text in
-// the middle, a row of buttons along the bottom.
+// Story page text baselines, shared by both layouts: the title's first line,
+// the published time and the note.
 const (
-	// Baselines of the title's first line, the published time and the note.
 	StoryTitleY = 110
 	StoryMetaY  = 270
 	StoryNoteY  = 325
 
 	storyMargin  = 80
 	storyBodyTop = 350
-	storyBarTop  = 1420
 	storyBarH    = 160
 	storyGap     = 20
 	storyBackW   = 880
 	storyTurnW   = 380
 )
 
-// Story page areas.
-var (
-	StoryBody = image.Rect(storyMargin, storyBodyTop, Width-storyMargin, storyBarTop-storyGap)
-	StoryBack = rect(storyMargin/2, storyBarTop, storyBackW, storyBarH)
-	StoryNext = rect(Width-storyMargin/2-storyTurnW, storyBarTop, storyTurnW, storyBarH)
-	StoryPrev = rect(StoryNext.Min.X-storyGap-storyTurnW, storyBarTop, storyTurnW, storyBarH)
-	// StoryPageCount holds "Page n of m", between Back and Previous.
-	StoryPageCount = image.Rect(StoryBack.Max.X, storyBarTop, StoryPrev.Min.X, storyBarTop+storyBarH)
-)
-
-// MenuControl is the menu button in the footer's right-hand corner; the menu
-// turns the screen (FR-031) or closes the dashboard (FR-032).
-var MenuControl = rect(2040, 1474, 96, 122)
-
-// The menu screen: four wide buttons stacked in the middle of the frame.
+// The menu: buttons of one size stacked in the middle of the frame.
 const (
-	menuButtons   = 4
 	menuButtonW   = 1100
-	menuButtonH   = 240
-	menuButtonGap = 90
+	menuButtonH   = 200
+	menuButtonGap = 60
+	// menuControlW is the menu button's width at the footer's right end.
+	menuControlW = 96
 )
 
-// stack is n buttons of one size stacked in the middle of the frame, top to
+// stack is n buttons of one size stacked in the middle of a frame, top to
 // bottom.
-func stack(n, w, h, gap int) []image.Rectangle {
-	left, top := (Width-w)/2, (Height-(n*h+(n-1)*gap))/2
+func stack(width, height, n, w, h, gap int) []image.Rectangle {
+	left, top := (width-w)/2, (height-(n*h+(n-1)*gap))/2
 	out := make([]image.Rectangle, n)
 	for i := range out {
 		out[i] = rect(left, top+i*(h+gap), w, h)
@@ -111,47 +135,59 @@ func stack(n, w, h, gap int) []image.Rectangle {
 	return out
 }
 
-var menuStack = stack(menuButtons, menuButtonW, menuButtonH, menuButtonGap)
+// menuButtons fills in the menu's three buttons and the corner control.
+func (g *Geometry) menuButtons() {
+	m := stack(g.Width, g.Height, menuButtonCount, menuButtonW, menuButtonH, menuButtonGap)
+	g.MenuFeeds, g.MenuClose, g.MenuBack = m[0], m[1], m[2]
+	g.MenuControl = rect(g.Footer.Max.X-menuControlW, g.Footer.Min.Y, menuControlW, g.Footer.Dy())
+}
 
-// The menu's buttons, top to bottom.
-var (
-	MenuTurn  = menuStack[0]
-	MenuFeeds = menuStack[1]
-	MenuClose = menuStack[2]
-	MenuBack  = menuStack[3]
-)
+// menuButtonCount is the menu's three choices: feeds, close, back.
+const menuButtonCount = 3
 
-// A choice screen (FR-040): a title, then a grid of choices filled row by
-// row, then Back centred beneath them. The category list and each category's
-// feed list use it.
+// A choice screen: a title, then the grid filled row by row, then Back
+// centred beneath it.
 const (
 	ChoiceTitleY   = 130
-	choiceColumns  = 2
-	choiceRows     = 4
-	choiceW        = 1000
-	choiceH        = 190
-	choiceColGap   = 40
-	choiceRowGap   = 40
 	choiceGridTop  = 200
 	choiceBackDrop = 80
 	// ChoiceSlots is how many choices one screen holds, Back aside.
-	ChoiceSlots = choiceColumns * choiceRows
+	ChoiceSlots = 8
 )
 
 // ChoiceButtons are the rectangles of n choices, at most ChoiceSlots, then
 // Back last.
-func ChoiceButtons(n int) []image.Rectangle {
+func (g Geometry) ChoiceButtons(n int) []image.Rectangle {
+	c := g.choice
 	n = min(n, ChoiceSlots)
-	left := (Width - (choiceColumns*choiceW + (choiceColumns-1)*choiceColGap)) / 2
+	rows := ChoiceSlots / c.columns
+	left := (g.Width - (c.columns*c.w + (c.columns-1)*c.colGap)) / 2
 	out := make([]image.Rectangle, n+1)
 	for i := range n {
-		col, row := i%choiceColumns, i/choiceColumns
-		out[i] = rect(left+col*(choiceW+choiceColGap), choiceGridTop+row*(choiceH+choiceRowGap), choiceW, choiceH)
+		col, row := i%c.columns, i/c.columns
+		out[i] = rect(left+col*(c.w+c.colGap), choiceGridTop+row*(c.h+c.rowGap), c.w, c.h)
 	}
-	gridBottom := choiceGridTop + choiceRows*choiceH + (choiceRows-1)*choiceRowGap
-	out[n] = rect((Width-choiceW)/2, gridBottom+choiceBackDrop, choiceW, choiceH)
+	gridBottom := choiceGridTop + rows*c.h + (rows-1)*c.rowGap
+	out[n] = rect((g.Width-c.w)/2, gridBottom+choiceBackDrop, c.w, c.h)
 	return out
 }
+
+// Headline blocks: a title, a gap, then up to HeadlineDescLines lines of
+// description. LineSpacing is the distance between lines of running text as
+// a multiple of the type size.
+const (
+	HeadlineDescGap   = 12
+	HeadlineDescLines = 2
+	HeadlineColumnGap = 2 * Pad
+	LineSpacing       = 1.25
+)
+
+// SummaryLineH is the distance between two lines of a headline's description.
+var SummaryLineH = int(math.Ceil(SummaryPx * LineSpacing))
+
+// HeadlineFullBlock is the height of a headline with its title and every
+// description line it may show: portrait gives no block less (FR-045).
+var HeadlineFullBlock = HeadlinePx + HeadlineDescGap + HeadlineDescLines*SummaryLineH
 
 // Text sizes in pixels. Readings and headline titles are at least
 // MinReadingPx high, the size the owner found comfortable (NFR-LEGIBLE-001).

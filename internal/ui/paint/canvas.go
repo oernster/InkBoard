@@ -1,4 +1,4 @@
-// Package paint draws a DashboardView into a landscape image. It places what
+// Package paint draws a DashboardView into an image in one layout's geometry. It places what
 // the application formatted; it never formats a reading itself.
 package paint
 
@@ -14,6 +14,8 @@ import (
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
 	"golang.org/x/image/vector"
+
+	"remarkablepro-display/internal/ui/layout"
 )
 
 // DejaVu Sans 2.37; licence in fonts/LICENSE-DejaVu.txt.
@@ -38,16 +40,17 @@ type faceKey struct {
 	bold bool
 }
 
-// Painter draws frames. It parses the embedded fonts once and keeps the
-// faces it has made.
+// Painter draws frames in one layout's geometry. It parses the embedded fonts
+// once and keeps the faces it has made.
 type Painter struct {
+	g             layout.Geometry
 	regular, bold *opentype.Font
 	faces         map[faceKey]font.Face
 }
 
-// New parses the embedded fonts. A failure is a build defect, since the font
-// files are part of the binary.
-func New() (*Painter, error) {
+// New parses the embedded fonts for a painter drawing in g. A failure is a
+// build defect, since the font files are part of the binary.
+func New(g layout.Geometry) (*Painter, error) {
 	regular, err := opentype.Parse(regularTTF)
 	if err != nil {
 		return nil, fmt.Errorf("embedded regular font: %w", err)
@@ -56,8 +59,12 @@ func New() (*Painter, error) {
 	if err != nil {
 		return nil, fmt.Errorf("embedded bold font: %w", err)
 	}
-	return &Painter{regular: regular, bold: bold, faces: map[faceKey]font.Face{}}, nil
+	return &Painter{g: g, regular: regular, bold: bold, faces: map[faceKey]font.Face{}}, nil
 }
+
+// Geometry is the layout this painter draws in, which taps on its frames are
+// read against.
+func (p *Painter) Geometry() layout.Geometry { return p.g }
 
 func (p *Painter) face(size int, isBold bool) font.Face {
 	key := faceKey{size, isBold}

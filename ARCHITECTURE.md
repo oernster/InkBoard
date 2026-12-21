@@ -5,7 +5,8 @@ on the tablet; the first run there settles the items marked unverified in
 section 9.
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md) and the approved
-screen layout in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg).
+screen layouts in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) (landscape) and
+[PORTRAIT-MOCKUP.svg](PORTRAIT-MOCKUP.svg) (portrait).
 
 ## 1. Invariants
 
@@ -43,7 +44,7 @@ tests/structural/              the invariant guards
 
 | Type or rule | Owns |
 |---|---|
-| `Settings` | validation with one named error per field (FR-028); `Local`, the one zone conversion; `Rotation` and `Flipped` |
+| `Settings` | validation with one named error per field (FR-028); `Local`, the one zone conversion; `HeadlineLimit`, the headlines a layout shows |
 | `Weather`, `Current`, `Hour`, `Day` | the forecast; wind direction turned downwind for the arrow |
 | `Condition` | WMO code to condition and its text |
 | `AirBand`, `UVBand`, `WindBand` | value to band (EAQI, WHO UV, Beaufort-based wind) |
@@ -66,7 +67,7 @@ type NewsSource    interface { Headlines(ctx, url string) ([]domain.Headline, er
 type ArticleSource interface { Article(ctx, link string) ([]string, error) }
 type BatteryReader interface { Battery() (domain.Battery, error) }
 type SnapshotStore interface { Load() (domain.Snapshot, error); Save(domain.Snapshot) error }
-type SettingsStore interface { Load() (domain.Settings, error); SaveRotation(domain.Rotation) error; SaveFeed(domain.Feed) error }
+type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(domain.Feed) error }
 type Clock         interface { Now() time.Time }
 type Logger        interface { Printf(format string, args ...any) }
 ```
@@ -74,8 +75,7 @@ type Logger        interface { Printf(format string, args ...any) }
 | Use case | Does | Serves |
 |---|---|---|
 | `Refresher.Refresh` | fetches the four sources at once, each with a 20 s timeout and its own recover; keeps each success with its fetch time, keeps the previous panel on failure, saves the snapshot | FR-022, FR-023, NFR-NET-001/002 |
-| `ComposeView` | turns settings, snapshot, battery and the moment into a `DashboardView`: every string formatted, every time local, every band chosen, the temperature axis picked | FR-001 to FR-021, FR-029 |
-| `Flip` | turns the rotation and saves it; a failed save still turns the screen | FR-031 |
+| `ComposeView` | turns settings, the layout the screen is in, snapshot, battery and the moment into a `DashboardView`: every string formatted, every time local, every band chosen, the temperature axis picked, the headlines cut to the layout's own limit | FR-001 to FR-021, FR-029, FR-045 |
 | `ChooseFeed` | puts a feed in use and saves it, dropping the old feed's headlines so they never appear under the new name; a failed save still changes the feed | FR-040 |
 | `ComposeStory` | fetches a story's text; falls back to the feed's summary with the reason when there is no https link, the fetch fails or the page has no text | FR-034, FR-037 |
 
@@ -90,8 +90,8 @@ converts a time; it places what it is given.
 | `feeds` | `NewsSource` (the feed in use), `WarningSource` (Met Office regional), the built-in `Catalogue` | one RSS parser for both; an empty channel is "no warnings"; each headline keeps its link; `DefaultFeed` is the catalogue's first, BBC News top stories |
 | `article` | `ArticleSource` | reads a story's paragraphs from its page inside `<article>`: the `data-block="text"` and `subheadline` blocks measured on BBC pages, else every paragraph outside a figure, aside or nav; a page capped at 4 MiB |
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
-| `filestore` | `SettingsStore`, `SnapshotStore` | JSON written through a temporary file and a rename; `SaveRotation` keeps every other key; the cache carries a format number |
-| `qtfb` | the screen | portable: a 2160 by 1620 surface asked for through custom initialize, the frame packed upright or half a turn into RGB565, taps turned back, the wire messages; Linux only: socket, shared memory, the reader goroutine |
+| `filestore` | `SettingsStore`, `SnapshotStore` | JSON written through a temporary file and a rename; `SaveFeed` keeps every other key; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
+| `qtfb` | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
 | `runtime` | `Clock`, `Logger` | the only `time.Now`; a log capped at 512 KiB with one older copy; `KeepStderr` points standard error at the log |
 
 Every HTTP adapter shares one `http.Client` made in the composition root,
@@ -103,13 +103,46 @@ with the system certificate pool (measured present on the tablet) and the
 | Package | Does |
 |---|---|
 | `theme` | the palette and the colour roles; nothing else defines a colour (I-4) |
-| `layout` | panel rectangles for the 2160 by 1620 frame and every text size |
-| `paint` | draws a `DashboardView`, a story page, the menu, a choice screen, a fault screen or the launcher icon: DejaVu Sans embedded, every icon drawn as shapes in code |
-| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (turn the screen, change the news feed by category, close, back), a panic becomes a fault screen |
+| `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every rectangle, plus every text size |
+| `paint` | draws a `DashboardView`, a story page, the menu, a choice screen, a fault screen or the launcher icon in one geometry, which it answers as `Geometry()`: DejaVu Sans embedded, every icon drawn as shapes in code |
+| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen |
 
-`layout.HeadlineBlocks` is the one division of the headline panel: the
+`Geometry.HeadlineBlocks` is the one division of the headline panel: the
 painter draws headline i in block i and the run loop opens the story of the
-block tapped, so the two cannot disagree.
+block tapped, so the two cannot disagree. Landscape gives one column and a
+block for every headline the settings ask for; portrait gives two columns,
+filled top to bottom then left to right, with only as many rows as keep each
+block tall enough for a title and two lines of description (eight headlines,
+six while a warning is shown; FR-045). `main` builds one painter per
+layout; the run loop reads taps against the geometry of the painter that
+drew the screen, so the two cannot disagree.
+
+### 2.5 Following the tablet's turn (FR-030, FR-043)
+
+AppLoad fixes a surface's size for the life of its connection and refuses a
+second connection of another size while the first is open (its source, read
+2026-12-21), so the dashboard never changes the surface. With
+`supportsRotation` in the manifest, AppLoad reports a rotation code on
+connecting and on every turn, then shows the surface turned by that code
+while the tablet's own interface turns with the tablet. The dashboard keeps
+one 1620 by 2160 surface and draws each frame in the shape the turned
+surface has on the screen: landscape for codes 1 and 2, portrait for 0 and
+3. `qtfb.Pack` turns the frame against the code; the two turns cancel, so
+the picture is upright and fills the screen. Taps come back through the
+same mapping (`qtfb.ToFrame`).
+
+`qtfb.Screen` records each code, answers the layout it means through
+`Layout()` and signals on `Turns()`. Every wait loop in `app` (the
+dashboard, the menu, a story, a choice screen, a fault screen) takes that
+signal and draws its own screen again with the painter for the new layout. A
+frame drawn just before a turn no longer fits the surface; `Show` refuses it
+with a log line. The turn's own signal then brings the redraw.
+
+| Decision | Chosen | Rejected (with the reason) |
+|---|---|---|
+| How the layout is chosen | the rotation code AppLoad reports | a menu choice that saved the layout and closed the app: the owner rejected choosing it by hand; the accelerometer: lying flat it cannot tell the orientation; AppLoad already knows |
+| How the picture turns | one fixed surface, each frame turned against the code | reconnecting with a surface of the new shape: AppLoad refuses it while the first connection is open; closing first races the window's own close (a probe crashed doing it) |
+| Turning by hand | removed | a half turn on top of AppLoad's would read upside down |
 
 ## 3. One refresh cycle
 
@@ -118,13 +151,12 @@ timer (interval from settings)
   → Refresher.Refresh       four sources at once; partial failure kept
   → SnapshotStore.Save      the cache survives a restart (NFR-RECOVER-001)
   → ComposeView             strings, local times, bands
-  → paint.Dashboard         image.RGBA, 2160 by 1620
+  → paint.Dashboard         image.RGBA, the layout's own size
   → qtfb.Screen.Show        pack as RGB565 (117 ms measured by the probe), full update
 ```
 
 A tap on the menu button (its drawing plus a 24 px margin) shows the menu.
-"Turn the screen" turns it and saves the rotation; "Close the dashboard"
-ends the loop, after which `main` sends AppLoad the terminate message;
+"Close the dashboard" ends the loop, after which `main` sends AppLoad the terminate message;
 "Back" or a minute without a choice redraws the dashboard as it was. "Change
 news feed" lists the categories ("My feeds" first when the settings file
 lists the owner's own, then the built-in catalogue, `feeds.Catalogue`); a tap
@@ -136,7 +168,8 @@ catalogue reaches the UI through `Deps`, since the UI never imports
 infrastructure; every entry was measured with the feed parser and the
 article reader before it was listed (FR-042).
 The fault screens use the same menu; there "Change news feed" returns to the
-fault screen, since without valid settings there is no feed list.
+fault screen, since without valid settings there is no feed list. A fault
+screen follows the tablet's turn like every other screen.
 
 A tap on a headline shows its story page at once with the feed's summary and
 "Fetching the full text", then the text the `article` reader found, split
@@ -202,8 +235,8 @@ folder over SSH.
 | Font | DejaVu Sans, embedded | the bitmap font | scales to any size; redistributable with its notice (`internal/ui/paint/fonts/LICENSE-DejaVu.txt`) |
 | Icons | drawn in code as shapes | image files | no third-party artwork; colours stay in `theme`; the launcher icon comes from the same code |
 | Panel titles | none; an empty panel names itself in its message | titles on every panel | the approved layout has no titles; FR-024 is met in the message |
-| Turning and closing | one menu button opening a full-screen menu | separate controls in the footer | the footer has no room for a second control (measured: the update line and a 100% battery reading fill it; `TestFooterTextClearsTheWidestBattery` holds the gap between them); AppLoad's own close was not reachable from the full-screen window on the tablet |
-| AppLoad rotation | `supportsRotation` in the manifest; rotation messages logged | ignoring them | AppLoad 0.6.0 draws an app without it untransformed; with it, AppLoad reports the window's rotation (messages 7 and 8) |
+| Choosing a feed and closing | one menu button opening a full-screen menu | separate controls in the footer | the footer has no room for a second control (measured: the update line and a 100% battery reading fill it; `TestFooterTextClearsTheWidestBattery` holds the gap between them); AppLoad's own close was not reachable from the full-screen window on the tablet |
+| AppLoad rotation | `supportsRotation` in the manifest; each rotation code drives the layout and the packing (section 2.5) | ignoring them | AppLoad 0.6.0 draws an app without it untransformed and sends no turn; with it, AppLoad reports the window's rotation (messages 7 and 8) and turns the surface by it |
 
 ## 9. Measured on the tablet; still open
 
@@ -211,17 +244,22 @@ Measured on the first runs:
 
 - AppLoad starts the app with `HOME=/home/root`, so the settings and the log
   are where section 4 says.
-- A tap reaches the corner control: the saved rotation changed when it was
-  tapped.
-- AppLoad draws the qtfb surface upright in the tablet's interface: a
-  portrait surface showed as a portrait box on a landscape screen
-  (photographs, 2026-12-21). The surface is therefore landscape.
-- With `supportsRotation`, AppLoad reported rotation 0 on connecting.
+- A tap reaches the corner control and opens the menu.
+- Without `supportsRotation`, AppLoad draws the qtfb surface upright in the
+  tablet's interface and sends no turn: a portrait surface showed as a
+  banded box on a landscape screen (photographs, 2026-12-21).
+- With it, AppLoad reports a rotation code on connecting (0 at most
+  launches; one launch gave 1) and on every turn. A probe keeping one 1620
+  by 2160 surface and turning its frame against the code filled the screen
+  upright through codes 0, 2, 3, 0, 1 and 0 with no reconnection (probe 3,
+  confirmed by the owner, 2026-12-21). The mapping in `qtfb.ToFrame` is that
+  probe's.
 
 Still open:
 
-- How the picture sits against the way the tablet is held, which decides
-  whether the app should follow AppLoad's rotation by itself.
+- The dashboard itself turning on the tablet: built and tested here on the
+  probe's measured mapping, not yet seen there. That includes a launch with
+  the tablet already held landscape.
 - The battery drain over a day (NFR-BATT-001).
 
 ---

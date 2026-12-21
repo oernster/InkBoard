@@ -11,22 +11,17 @@ import (
 	"remarkablepro-display/internal/ui/theme"
 )
 
-// Offsets inside the right-hand panels, from each panel's top-left corner on
-// LAYOUT-MOCKUP.svg.
+// Offsets inside the other panels, from each panel's top-left corner on
+// LAYOUT-MOCKUP.svg. The air-quality panel's own places are the layout's
+// AirSpots, since its size differs between the layouts.
 const (
-	faceX, faceY               = 156, 146
-	bandY                      = 326
-	airCol1, airCol2           = 436, 666
-	airRow1, airRow2           = 116, 266
 	airLabelDrop               = 45
 	triLeft, triTop            = 36, 26
 	triWidth, triBottom        = 64, 86
 	triEdge                    = 6
 	bangY                      = 78
 	warnTextX, warnTextY       = 120, 72
-	descGap                    = 12
-	lineSpacing                = 1.25
-	maxDescLines               = 2
+	columnRule                 = 2
 	footerTextY                = 66
 	batteryW, batteryH         = 76, 44
 	batteryTop, batteryEdge    = 30, 5
@@ -36,6 +31,7 @@ const (
 	creditsUp                  = 14
 	faultTitleY, faultTextY    = 600, 720
 	faultMargin, faultMaxLines = 200, 8
+	faultAdviceLines           = 2
 )
 
 var airLabels = [4]string{"PM2.5", "PM10", "NO2", "SO2"}
@@ -49,26 +45,26 @@ const (
 )
 
 func (c canvas) air(v application.DashboardView) {
-	r := layout.Air
+	r, at := c.p.g.Air, c.p.g.AirSpots
 	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Air.Stale))
 	a := v.Air
 	if !a.HasData {
 		c.message(r, noAir)
 		return
 	}
-	c.airFace(a.Band, float64(r.Min.X+faceX), float64(r.Min.Y+faceY))
-	c.text(a.Band.String(), r.Min.X+faceX, r.Min.Y+bandY, layout.AirBandPx, false, theme.Black, Middle)
+	c.airFace(a.Band, float64(r.Min.X+at.Face.X), float64(r.Min.Y+at.Face.Y))
+	c.text(a.Band.String(), r.Min.X+at.Face.X, r.Min.Y+at.BandY, layout.AirBandPx, false, theme.Black, Middle)
 	values := [4]string{a.PM25, a.PM10, a.NO2, a.SO2}
 	for i, value := range values {
-		x := r.Min.X + []int{airCol1, airCol2}[i%2]
-		y := r.Min.Y + []int{airRow1, airRow2}[i/2]
+		x := r.Min.X + at.Cols[i%len(at.Cols)]
+		y := r.Min.Y + at.Rows[i/len(at.Cols)]
 		c.text(value, x, y, layout.AirValuePx, false, theme.Black, Middle)
 		c.text(airLabels[i], x, y+airLabelDrop, layout.AirLabelPx, false, theme.Black, Middle)
 	}
 }
 
 func (c canvas) warning(w domain.Warning, stale bool) {
-	r := layout.Warning
+	r := c.p.g.Warning
 	c.panel(r, layout.Radius, layout.Border, theme.Warning(w.Level), edge(stale))
 	x, y := float64(r.Min.X), float64(r.Min.Y)
 	c.outline([][2]float64{
@@ -81,31 +77,41 @@ func (c canvas) warning(w domain.Warning, stale bool) {
 }
 
 func (c canvas) news(v application.DashboardView) {
-	r := layout.NewsPanel(len(v.Warnings) > 0)
+	g := c.p.g
+	r := g.NewsPanel(len(v.Warnings) > 0)
 	c.panel(r, layout.Radius, layout.Border, nil, edge(v.News.Stale))
 	hs := v.News.Headlines
 	if !v.News.HasData || len(hs) == 0 {
 		c.message(r, noNews)
 		return
 	}
-	blocks := layout.HeadlineBlocks(r, len(hs))
+	// The blocks may be fewer than the headlines: a portrait panel shows only
+	// as many as fit whole (FR-045).
+	blocks := g.HeadlineBlocks(r, len(hs))
 	width := blocks[0].Dx()
-	lineH := int(math.Ceil(layout.SummaryPx * lineSpacing))
-	lines := min(maxDescLines, (blocks[0].Dy()-layout.HeadlinePx-descGap)/lineH)
-	for i, h := range hs {
-		top, x := blocks[i].Min.Y, blocks[i].Min.X
+	lines := min(layout.HeadlineDescLines, (blocks[0].Dy()-layout.HeadlinePx-layout.HeadlineDescGap)/layout.SummaryLineH)
+	for i, b := range blocks {
+		h, top, x := hs[i], b.Min.Y, b.Min.X
 		title := domain.FitWords(h.Title, c.fits(width, layout.HeadlinePx, true))
 		c.text(title, x, top+layout.HeadlinePx, layout.HeadlinePx, true, theme.Black, Start)
 		desc := domain.WrapWords(h.Description, c.fits(width, layout.SummaryPx, false), lines)
 		for j, line := range desc {
-			y := top + layout.HeadlinePx + descGap + layout.SummaryPx + j*lineH
+			y := top + layout.HeadlinePx + layout.HeadlineDescGap + layout.SummaryPx + j*layout.SummaryLineH
 			c.text(line, x, y, layout.SummaryPx, false, theme.Black, Start)
+		}
+	}
+	// A rule down the middle of each gap between columns.
+	inner := r.Inset(layout.Pad)
+	for _, b := range blocks {
+		if b.Min.X > inner.Min.X && b.Min.Y == inner.Min.Y {
+			x := b.Min.X - layout.HeadlineColumnGap/2
+			c.fill(image.Rect(x-columnRule/2, inner.Min.Y, x+columnRule/2, inner.Max.Y), theme.Black)
 		}
 	}
 }
 
 func (c canvas) footer(v application.DashboardView) {
-	r := layout.Footer
+	r := c.p.g.Footer
 	c.panel(r, layout.Radius, layout.Border, nil, theme.Black)
 	updated := color.Color(theme.Black)
 	if v.Stale {
@@ -113,7 +119,7 @@ func (c canvas) footer(v application.DashboardView) {
 	}
 	y := r.Min.Y + footerTextY
 	c.text(v.Updated, r.Min.X+layout.Pad, y, layout.UpdatedPx, false, updated, Start)
-	c.text(v.Battery.Text, batteryTextEnd, y, layout.UpdatedPx, false, theme.Black, End)
+	c.text(v.Battery.Text, c.batteryTextEnd(), y, layout.UpdatedPx, false, theme.Black, End)
 	c.battery(v.Battery, c.batteryBox(v.Battery.Text))
 	c.text(v.Credits, r.Min.X+layout.Pad, r.Max.Y-creditsUp, layout.CreditsPx, false, theme.Black, Start)
 	c.menuButton()
@@ -121,13 +127,13 @@ func (c canvas) footer(v application.DashboardView) {
 
 // batteryTextEnd is where the battery percentage ends, just left of the menu
 // button.
-var batteryTextEnd = layout.MenuControl.Min.X - batteryGap
+func (c canvas) batteryTextEnd() int { return c.p.g.MenuControl.Min.X - batteryGap }
 
 // batteryBox is the battery body's rectangle for a given percentage text:
 // the drawing sits left of the text, its nub between them.
 func (c canvas) batteryBox(text string) image.Rectangle {
-	textStart := batteryTextEnd - c.textWidth(text, layout.UpdatedPx, false)
-	top := layout.Footer.Min.Y + batteryTop
+	textStart := c.batteryTextEnd() - c.textWidth(text, layout.UpdatedPx, false)
+	top := c.p.g.Footer.Min.Y + batteryTop
 	return image.Rect(textStart-batteryGap-nubW-batteryW, top, textStart-batteryGap-nubW, top+batteryH)
 }
 
@@ -152,9 +158,9 @@ func (c canvas) battery(b application.BatteryView, body image.Rectangle) {
 	}
 }
 
-// newFrame starts a white landscape frame.
+// newFrame starts a white frame the size of the painter's layout.
 func (p *Painter) newFrame() canvas {
-	c := canvas{img: image.NewRGBA(image.Rect(0, 0, layout.Width, layout.Height)), p: p}
+	c := canvas{img: image.NewRGBA(image.Rect(0, 0, p.g.Width, p.g.Height)), p: p}
 	c.fill(c.img.Bounds(), theme.White)
 	return c
 }
@@ -180,14 +186,21 @@ func (p *Painter) Dashboard(v application.DashboardView) *image.RGBA {
 // turned or closed.
 func (p *Painter) Fault(title, detail string) *image.RGBA {
 	c := p.newFrame()
-	c.text(title, layout.Width/2, faultTitleY, layout.FaultTitlePx, true, theme.Black, Middle)
-	width := layout.Width - 2*faultMargin
-	lineH := int(math.Ceil(layout.FaultTextPx * lineSpacing))
+	mid := p.g.Width / 2
+	c.text(title, mid, faultTitleY, layout.FaultTitlePx, true, theme.Black, Middle)
+	width := p.g.Width - 2*faultMargin
+	lineH := int(math.Ceil(layout.FaultTextPx * layout.LineSpacing))
 	lines := domain.WrapWords(detail, c.fits(width, layout.FaultTextPx, false), faultMaxLines)
-	lines = append(lines, "", faultAdvice)
+	lines = append(append(lines, ""), c.fitAdvice(width)...)
 	for i, line := range lines {
-		c.text(line, layout.Width/2, faultTextY+i*lineH, layout.FaultTextPx, false, theme.Black, Middle)
+		c.text(line, mid, faultTextY+i*lineH, layout.FaultTextPx, false, theme.Black, Middle)
 	}
 	c.menuButton()
 	return c.img
+}
+
+// fitAdvice is the fault screen's advice, wrapped to width: one line in
+// landscape, two in portrait's narrower frame.
+func (c canvas) fitAdvice(width int) []string {
+	return domain.WrapWords(faultAdvice, c.fits(width, layout.FaultTextPx, false), faultAdviceLines)
 }

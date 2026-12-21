@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 
+	"remarkablepro-display/internal/ui/layout"
 	"remarkablepro-display/internal/ui/paint"
 )
 
@@ -26,7 +27,7 @@ func main() {
 }
 
 func write(path string) error {
-	p, err := paint.New()
+	p, err := paint.New(layout.Landscape)
 	if err != nil {
 		return err
 	}

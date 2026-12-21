@@ -7,7 +7,6 @@ import (
 
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
 )
 
 var (
@@ -31,7 +30,7 @@ func openFeeds(t *testing.T, st *settingsStore, snap snapshots, marked string) *
 	<-r.waits
 	openMenu(t, r)
 	<-r.waits // the menu's timeout
-	r.screen.taps <- centre(layout.MenuFeeds)
+	r.screen.taps <- centre(geo.MenuFeeds)
 	expectChoices(t, r, categoriesFrame+marked)
 	return r
 }
@@ -46,7 +45,7 @@ func expectChoices(t *testing.T, r *rig, want string) {
 }
 
 // tapChoice taps choice i of a screen holding n.
-func tapChoice(r *rig, i, n int) { r.screen.taps <- centre(layout.ChoiceButtons(n)[i]) }
+func tapChoice(r *rig, i, n int) { r.screen.taps <- centre(geo.ChoiceButtons(n)[i]) }
 
 func TestChoosingAFeedByCategorySavesItAndRefreshesAtOnce(t *testing.T) {
 	t.Parallel()
@@ -135,7 +134,7 @@ func TestChangeNewsFeedOnAFaultScreenReturnsToIt(t *testing.T) {
 	r := start(t, &settingsStore{err: errDown}, fakePainter{}, battery{}, snapshots{}, nil)
 	fault := r.screen.wait(t)
 	openMenu(t, r)
-	r.screen.taps <- centre(layout.MenuFeeds)
+	r.screen.taps <- centre(geo.MenuFeeds)
 	if got := r.screen.wait(t); got.kind != fault.kind {
 		t.Fatalf("after Change news feed: %q", got.kind)
 	}

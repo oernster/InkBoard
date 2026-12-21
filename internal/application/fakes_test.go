@@ -73,9 +73,8 @@ func (f *fakeStore) Save(s domain.Snapshot) error {
 }
 
 type fakeSettingsStore struct {
-	rotation domain.Rotation
-	feed     domain.Feed
-	err      error
+	feed domain.Feed
+	err  error
 }
 
 func (f *fakeSettingsStore) SaveFeed(feed domain.Feed) error {
@@ -84,11 +83,6 @@ func (f *fakeSettingsStore) SaveFeed(feed domain.Feed) error {
 }
 
 func (f *fakeSettingsStore) Load() (domain.Settings, error) { return domain.Settings{}, nil }
-
-func (f *fakeSettingsStore) SaveRotation(r domain.Rotation) error {
-	f.rotation = r
-	return f.err
-}
 
 type fixedClock struct{ t time.Time }
 

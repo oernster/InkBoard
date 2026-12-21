@@ -76,15 +76,15 @@ type settingsFile struct {
 	HeadlineCount     *int        `json:"headlineCount"`
 	RefreshMinutes    *int        `json:"refreshMinutes"`
 	LowBatteryPercent *int        `json:"lowBatteryPercent"`
-	Rotation          *int        `json:"rotation"`
 	Feeds             []feedEntry `json:"feeds"`
 	Feed              *feedEntry  `json:"feed"`
 }
 
 // Load reads and validates the settings. Every error names the file; a field
-// problem also names the field (FR-028). A missing rotation means upright
-// (0); a missing feed in use means the first of the owner's feeds, else the
-// default feed (FR-039).
+// problem also names the field (FR-028). A missing feed in use means the
+// first of the owner's feeds, else the default feed (FR-039). Keys the app no
+// longer reads, such as the rotation and layout older versions saved, are
+// ignored, so an older file still loads.
 func (s Settings) Load() (domain.Settings, error) {
 	raw, err := os.ReadFile(s.path)
 	if err != nil {
@@ -124,15 +124,11 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 	if err != nil || *f.TimeZone == "" {
 		return domain.Settings{}, fmt.Errorf("%w timeZone: unknown zone %q", domain.ErrInvalidSetting, *f.TimeZone)
 	}
-	rotation := domain.RotationUpright
-	if f.Rotation != nil {
-		rotation = domain.Rotation(*f.Rotation)
-	}
 	return domain.Settings{
 		Latitude: *f.Latitude, Longitude: *f.Longitude, PlaceName: *f.PlaceName, Zone: zone,
 		WarningRegion: *f.WarningRegion, HeadlineCount: *f.HeadlineCount,
 		RefreshInterval:   time.Duration(*f.RefreshMinutes) * time.Minute,
-		LowBatteryPercent: *f.LowBatteryPercent, Rotation: rotation,
+		LowBatteryPercent: *f.LowBatteryPercent,
 	}, nil
 }
 
@@ -152,11 +148,6 @@ func (f settingsFile) feeds(fallback domain.Feed) (domain.Feed, []domain.Feed) {
 }
 
 func (e feedEntry) domain() domain.Feed { return domain.Feed{Name: e.Name, URL: e.URL} }
-
-// SaveRotation rewrites only the rotation, keeping every other key as written.
-func (s Settings) SaveRotation(r domain.Rotation) error {
-	return s.saveKey("rotation", int(r))
-}
 
 // SaveFeed rewrites only the feed in use, keeping every other key as written.
 func (s Settings) SaveFeed(f domain.Feed) error {

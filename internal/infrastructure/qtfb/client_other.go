@@ -17,10 +17,16 @@ var ErrUnsupported = errors.New("qtfb needs Linux")
 type Screen struct{}
 
 // Open always fails off Linux.
-func Open(int32, application.Logger) (*Screen, error) { return nil, ErrUnsupported }
+func Open(int32, image.Point, application.Logger) (*Screen, error) { return nil, ErrUnsupported }
 
 // Show always fails off Linux.
-func (*Screen) Show(*image.RGBA, domain.Rotation) error { return ErrUnsupported }
+func (*Screen) Show(*image.RGBA) error { return ErrUnsupported }
+
+// Layout is landscape off Linux, where nothing is ever shown.
+func (*Screen) Layout() domain.Layout { return domain.LayoutLandscape }
+
+// Turns never signals off Linux.
+func (*Screen) Turns() <-chan struct{} { return nil }
 
 // Taps never delivers off Linux.
 func (*Screen) Taps() <-chan image.Point { return nil }

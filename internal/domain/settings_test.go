@@ -11,9 +11,9 @@ func validSettings() Settings {
 	return Settings{
 		Latitude: 51.5, Longitude: -0.1, PlaceName: "Sample Town", Zone: time.UTC,
 		WarningRegion: "se", HeadlineCount: 6, RefreshInterval: 15 * time.Minute,
-		LowBatteryPercent: 20, Rotation: RotationUpright,
-		Feed:  Feed{"Sample News", "https://example.com/news.xml"},
-		Feeds: []Feed{{"Sample News", "https://example.com/news.xml"}, {"Other News", "https://example.org/rss"}},
+		LowBatteryPercent: 20,
+		Feed:              Feed{"Sample News", "https://example.com/news.xml"},
+		Feeds:             []Feed{{"Sample News", "https://example.com/news.xml"}, {"Other News", "https://example.org/rss"}},
 	}
 }
 
@@ -63,7 +63,6 @@ func TestValidateNamesTheBadField(t *testing.T) {
 		{"refreshMinutes", func(s *Settings) { s.RefreshInterval = MaxRefresh + time.Minute }},
 		{"lowBatteryPercent", func(s *Settings) { s.LowBatteryPercent = -1 }},
 		{"lowBatteryPercent", func(s *Settings) { s.LowBatteryPercent = maxPercent + 1 }},
-		{"rotation", func(s *Settings) { s.Rotation = 90 }},
 		{"feeds", func(s *Settings) { s.Feeds = make([]Feed, MaxChoices+1) }},
 		{"feeds", func(s *Settings) { s.Feeds = []Feed{{" ", "https://example.com"}} }},
 		{"feeds", func(s *Settings) { s.Feeds = []Feed{{strings.Repeat("x", maxFeedNameLength+1), "https://example.com"}} }},
@@ -86,22 +85,14 @@ func TestValidateNamesTheBadField(t *testing.T) {
 	}
 }
 
-func TestRotationFlipsBetweenTheTwoLandscapes(t *testing.T) {
-	t.Parallel()
-	if got := RotationUpright.Flipped(); got != RotationHalf {
-		t.Errorf("90 flipped = %d, want 270", got)
-	}
-	if got := RotationHalf.Flipped(); got != RotationUpright {
-		t.Errorf("270 flipped = %d, want 90", got)
-	}
-}
-
-func TestWithRotationLeavesTheOriginalUnchanged(t *testing.T) {
+func TestHeadlineLimitIsTheOwnersCountInLandscapeOnly(t *testing.T) {
 	t.Parallel()
 	s := validSettings()
-	flipped := s.WithRotation(RotationHalf)
-	if s.Rotation != RotationUpright || flipped.Rotation != RotationHalf {
-		t.Errorf("original %d, copy %d", s.Rotation, flipped.Rotation)
+	if got := s.HeadlineLimit(LayoutLandscape); got != s.HeadlineCount {
+		t.Errorf("landscape limit %d, want the owner's %d", got, s.HeadlineCount)
+	}
+	if got := s.HeadlineLimit(LayoutPortrait); got != MaxHeadlines {
+		t.Errorf("portrait limit %d, want %d", got, MaxHeadlines)
 	}
 }
 

@@ -13,21 +13,23 @@ import (
 // names the field so the owner can correct it (FR-028).
 var ErrInvalidSetting = errors.New("invalid setting")
 
-// Rotation is the angle the landscape picture is turned on the landscape
-// drawing surface: upright; half a turn for a tablet held the other way up
-// (FR-030).
-type Rotation int
+// Layout is the shape the dashboard is drawn in. It follows the way the
+// tablet is held (FR-043); nothing chooses or stores it.
+type Layout string
 
 const (
-	RotationUpright Rotation = 0
-	RotationHalf    Rotation = 180
-	fullTurn                 = 360
-	halfTurn                 = 180
+	LayoutLandscape Layout = "landscape"
+	LayoutPortrait  Layout = "portrait"
 )
 
-// Flipped turns the picture through half a turn (FR-031).
-func (r Rotation) Flipped() Rotation {
-	return Rotation((int(r) + halfTurn) % fullTurn)
+// HeadlineLimit is how many headlines the dashboard shows at most in layout
+// l: the owner's count in landscape; in portrait as many as fit (FR-045),
+// which never exceeds MaxHeadlines, the most a refresh keeps.
+func (s Settings) HeadlineLimit(l Layout) int {
+	if l == LayoutPortrait {
+		return MaxHeadlines
+	}
+	return s.HeadlineCount
 }
 
 // Limits on settings. Refresh bounds keep requests well inside the Open-Meteo
@@ -53,7 +55,6 @@ type Settings struct {
 	HeadlineCount     int
 	RefreshInterval   time.Duration
 	LowBatteryPercent int
-	Rotation          Rotation
 	// Feed is the news feed in use (FR-039); Feeds is the owner's own list,
 	// which may be empty (FR-040).
 	Feed  Feed
@@ -87,8 +88,6 @@ func (s Settings) Validate() error {
 		return invalid("refreshMinutes", "must be between %v and %v, got %v", MinRefresh, MaxRefresh, s.RefreshInterval)
 	case s.LowBatteryPercent < 0 || s.LowBatteryPercent > maxPercent:
 		return invalid("lowBatteryPercent", "must be between 0 and %d, got %d", maxPercent, s.LowBatteryPercent)
-	case s.Rotation != RotationUpright && s.Rotation != RotationHalf:
-		return invalid("rotation", "must be %d or %d, got %d", RotationUpright, RotationHalf, s.Rotation)
 	}
 	if err := s.Feed.Check(); err != nil {
 		return invalid("feed", "%v", err)
@@ -103,12 +102,6 @@ func (s Settings) Validate() error {
 // time changes zone (invariant I-3).
 func (s Settings) Local(t time.Time) time.Time {
 	return t.In(s.Zone)
-}
-
-// WithRotation returns a copy holding a new rotation.
-func (s Settings) WithRotation(r Rotation) Settings {
-	s.Rotation = r
-	return s
 }
 
 func invalid(field, format string, args ...any) error {

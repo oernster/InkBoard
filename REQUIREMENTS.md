@@ -29,7 +29,8 @@ Out of scope (decided, not deferred):
 - Imperial units anywhere.
 - More than one location.
 - A ticking clock; the "Updated" time (FR-002) is the only time of day shown.
-- Portrait layout.
+- Choosing the layout or the picture's angle by hand. Both follow the way
+  the tablet is held (FR-030, FR-043).
 - A settings screen on the tablet for anything beyond the menu's choices
   (FR-033, FR-040); every other setting is edited in the settings file.
 - Searching for feeds by typing; any online feed directory. The owner
@@ -41,7 +42,9 @@ Brought into scope by the owner on 2026-12-21: reading a story's full text
 (FR-034 to FR-038) and choosing a news feed by category from a built-in
 catalogue or the owner's own list (FR-039 to FR-042). They replace two
 earlier out-of-scope lines: "BBC sections other than top stories" and "no
-reading of full articles".
+reading of full articles". Also brought into scope on 2026-12-21: a
+portrait layout that follows the tablet's turn (FR-043, FR-044), replacing
+the lines "Portrait layout" and "Following the tablet's turn while running".
 
 ### 1.4 Definitions
 
@@ -89,7 +92,7 @@ One: the owner, who reads the dashboard and edits the settings file over SSH.
 | Network | Wi-Fi; SSH over Wi-Fi enabled |
 | Power | Mains or a USB power bank; automatic sleep and power-off disabled by the owner |
 | App host | xovi with AppLoad 0.6.0, installed and loaded in xochitl (2026-12-21) |
-| App drawing surface | AppLoad qtfb shared memory, 1620 × 2160 portrait by default, RGB565; 6,998,400 bytes as expected. AppLoad draws it upright in the tablet's interface, so in a landscape interface it shows as a portrait box; the app therefore asks for 2160 × 1620 through custom initialize (FR-030) |
+| App drawing surface | AppLoad qtfb shared memory, 1620 × 2160 portrait by default, RGB565; 6,998,400 bytes as expected. Without `supportsRotation`, AppLoad draws it upright in the tablet's interface and sends no rotation, so a turned tablet shows it as a banded box. With it, AppLoad reports a rotation code (0 to 3) on connecting and on every turn and turns the surface by it; the app keeps 1620 × 2160 and turns each frame against the code (FR-030). A second connection asking for another size is refused while the first is open (measured with three probes, 2026-12-21) |
 | Touch input | Arrives in framebuffer coordinates (a tap at the top edge reported y=91) |
 | System clock | UTC, matching an internet-synchronised PC to the second |
 | System time zone | UTC ("Universal"); `/usr/share/zoneinfo/Europe/London` is present and loads |
@@ -240,8 +243,10 @@ FR-041 sets out).
 
 **FR-027 Settings file** (Must)
 The application shall read latitude, longitude, place name, time zone, Met
-Office region, headline count, refresh interval, low-battery threshold and
-landscape rotation from one settings file under `/home`.
+Office region, headline count, refresh interval and low-battery threshold
+from one settings file under `/home`. The headline count applies to the
+landscape layout (FR-045). A `rotation` or `layout` key left by an earlier
+version is ignored.
 
 **FR-028 Invalid settings** (Must)
 If the settings file is missing or invalid, then the dashboard shall say which
@@ -253,24 +258,22 @@ file, never in the tablet's system zone (which is UTC).
 Acceptance: with the zone set to Europe/London, a time of 15:53 UTC on
 2026-07-01 shows as "16:53"; the same time on 2026-12-21 shows as "15:53".
 
-**FR-030 Landscape** (Must; amended 2026-12-21: AppLoad draws the surface
-upright in the tablet's landscape interface, measured from photographs, so
-the surface is now landscape)
-The dashboard shall ask AppLoad for a landscape drawing surface 2160 wide
-by 1620 high, drawing on it upright or turned half a turn by the angle in
-the settings file (0 or 180 degrees, default 0), with touch positions turned
-to match.
-Acceptance: with the tablet's interface in landscape, the dashboard fills
-the screen and reads upright at one of the two angles; at each angle a tap
-on the visual top-left corner is reported at coordinates near (0, 0).
+**FR-030 Surface** (Must; amended 2026-12-21 three times, the last for
+automatic rotation: measured with three probes on the tablet, AppLoad turns
+the surface by the rotation code it reports while the tablet's interface
+turns with the tablet; it refuses a second connection of another size)
+When the dashboard starts, it shall ask AppLoad for one drawing surface 1620
+wide by 2160 high, keep it for the whole run and draw each frame turned
+against the rotation code AppLoad last reported, with touch positions turned
+back to match, so the picture reads upright whichever way the tablet is held.
+Acceptance: inspection of packed test frames for all four codes (the
+surface edge each frame corner lands on matches the measured direction of
+AppLoad's turn); on the tablet, the dashboard fills the screen upright held
+each of the four ways; a tap on a button opens what it names.
 
-**FR-031 Flip** (Must; amended 2026-12-21: reached through the menu)
-When the owner chooses "Turn the screen" in the menu, the dashboard shall
-turn its picture through 180 degrees and save the new angle to the settings
-file.
-Acceptance: shown upside down at 0 degrees, opening the menu and choosing
-"Turn the screen" shows it the right way up at 180 degrees; it is still at
-180 after the application is closed and reopened.
+**FR-031 Flip** (Retired 2026-12-21: a picture turned by hand on top of
+AppLoad's own turn reads upside down; FR-030 now keeps it upright. The number
+is not reused.)
 
 **FR-032 Close** (Must; added 2026-12-21: AppLoad's own close was not
 reachable from the full-screen window)
@@ -280,11 +283,14 @@ Acceptance: from the dashboard or a fault screen, the menu button in the
 bottom right corner then "Close the dashboard" returns the tablet to AppLoad;
 the log records "closed from the menu".
 
-**FR-033 Menu** (Must; added 2026-12-21)
+**FR-033 Menu** (Must; added 2026-12-21; amended the same day twice, the
+last removing "Turn the screen" and the layout choice for automatic
+rotation)
 The dashboard shall show a menu button in the bottom right corner of the
-dashboard and of every fault screen; a tap on it shall show a menu of "Turn
-the screen", "Close the dashboard" and "Back". If no choice is made within
-one minute, then the dashboard shall leave the menu as Back does.
+dashboard and of every fault screen; a tap on it shall show a menu of
+"Change news feed" (FR-040), "Close the dashboard" and "Back". If
+no choice is made within one minute, then the dashboard shall leave the menu
+as Back does.
 Acceptance: tapping the button shows the menu; Back shows the dashboard as
 it was, as does a minute with no choice.
 
@@ -358,12 +364,48 @@ The credits line shall name the news feed in use.
 Acceptance: with a feed named "Example News" in use, the credits end with
 "Example News".
 
+**FR-043 Layout follows the tablet** (Must; added 2026-12-21 as a menu
+choice; replaced the same day: the owner rejected choosing the layout by
+hand)
+When AppLoad reports a rotation, the dashboard shall draw whatever is
+showing (the dashboard, a story page, the menu, a feed choice or a fault
+screen) again in the landscape layout for codes 1 and 2 and in the portrait
+layout for codes 0 and 3. Taps from then on are read against that layout. A
+story keeps its page; it shows its last page instead when it takes fewer
+pages in the new layout.
+Acceptance: the app's turn tests, one per screen, each turning the screen
+and then tapping a button of the new layout; on the tablet, turning it while
+any screen shows redraws that screen filling the screen in the new layout.
+
+**FR-044 Portrait layout** (Must; added 2026-12-21)
+While the layout is portrait, every screen (the dashboard, the story page,
+the menu, the feed choices and the fault screens) shall be laid out for a
+surface 1620 wide by 2160 high, showing the same panels and controls as in
+landscape.
+Acceptance: inspection of a golden image of each screen in portrait, against
+the portrait mock-up the owner approves; every panel and control of the
+landscape screen appears, none overlapping and none outside the surface.
+Amendment (2026-12-21): measurement after approval showed the current
+conditions need the full width (the readings for "UV 11 Very high" and a
+"-20°C" temperature do not fit 960 px), so the air quality panel moved beside
+the chart and the forecast shrank from 300 to 290 px; PORTRAIT-MOCKUP.svg
+shows the amended layout.
+
+**FR-045 Portrait headlines** (Must; added 2026-12-21)
+While the layout is portrait, the dashboard shall show as many headlines as
+fit in its headline panel, in two columns filled top to bottom then left to
+right, each with its title and two lines of description; the headline count
+in the settings file governs landscape only.
+Acceptance: with the portrait mock-up's panel sizes and a feed of 20
+stories, the panel shows the 8 newest with no warning shown and the 6 newest
+with one; a tap on each block opens that block's story.
+
 ### 3.2 Non-functional requirements
 
 | ID | Requirement | Measured by |
 |---|---|---|
 | NFR-UNITS-001 | Every quantity is metric: °C, km/h, hPa, mm, µg/m³, 24-hour time | Inspection of a screenshot |
-| NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling | Screenshot on the tablet |
+| NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling, in either layout | Screenshot on the tablet |
 | NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable); descriptions, axis labels and the footer may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
 | NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
 | NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |

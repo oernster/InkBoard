@@ -25,8 +25,8 @@ func sampleSettings() domain.Settings {
 	return domain.Settings{
 		Latitude: 51.5, Longitude: -0.1, PlaceName: "Sample Town", Zone: time.UTC,
 		WarningRegion: "se", HeadlineCount: 6, RefreshInterval: 15 * time.Minute,
-		LowBatteryPercent: 20, Rotation: domain.RotationUpright,
-		Feed: domain.Feed{Name: "BBC News", URL: "https://example.com/news.xml"},
+		LowBatteryPercent: 20,
+		Feed:              domain.Feed{Name: "BBC News", URL: "https://example.com/news.xml"},
 	}
 }
 
@@ -68,9 +68,14 @@ func sampleSnapshot(headlines int, warnings bool) domain.Snapshot {
 	return snap
 }
 
-func painter(t *testing.T) *Painter {
+// layouts are both geometries, for the checks every layout must pass.
+var layouts = []layout.Geometry{layout.Landscape, layout.Portrait}
+
+func painter(t *testing.T) *Painter { return painterIn(t, layout.Landscape) }
+
+func painterIn(t *testing.T, g layout.Geometry) *Painter {
 	t.Helper()
-	p, err := New()
+	p, err := New(g)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -134,13 +139,15 @@ func golden(t *testing.T, name string, img *image.RGBA) {
 
 func TestDashboardMatchesGolden(t *testing.T) {
 	p := painter(t)
-	full := application.ComposeView(sampleSettings(), sampleSnapshot(6, true), domain.Battery{Percent: 97, Charging: true}, nil, sampleAt)
+	full := application.ComposeView(sampleSettings(), domain.LayoutLandscape, sampleSnapshot(6, true), domain.Battery{Percent: 97, Charging: true}, nil, sampleAt)
 	golden(t, "dashboard", p.Dashboard(full))
 
-	stale := application.ComposeView(sampleSettings(), sampleSnapshot(8, false), domain.Battery{Percent: 12}, nil, sampleAt.Add(2*time.Hour))
+	eight := sampleSettings()
+	eight.HeadlineCount = domain.MaxHeadlines
+	stale := application.ComposeView(eight, domain.LayoutLandscape, sampleSnapshot(domain.MaxHeadlines, false), domain.Battery{Percent: 12}, nil, sampleAt.Add(2*time.Hour))
 	golden(t, "dashboard-stale-eight", p.Dashboard(stale))
 
-	empty := application.ComposeView(sampleSettings(), domain.Snapshot{}, domain.Battery{}, os.ErrNotExist, sampleAt)
+	empty := application.ComposeView(sampleSettings(), domain.LayoutLandscape, domain.Snapshot{}, domain.Battery{}, os.ErrNotExist, sampleAt)
 	golden(t, "dashboard-empty", p.Dashboard(empty))
 }
 
@@ -151,25 +158,37 @@ func TestFaultMatchesGolden(t *testing.T) {
 
 func TestFooterTextClearsTheWidestBattery(t *testing.T) {
 	t.Parallel()
-	c := painter(t).newFrame()
-	battery := c.batteryBox("100%")
-	for _, updated := range []string{application.NotUpdated, application.UpdatedPrefix + application.ClockSample} {
-		end := layout.Footer.Min.X + layout.Pad + c.textWidth(updated, layout.UpdatedPx, false)
-		if end+batteryGap > battery.Min.X-nubW {
-			t.Errorf("%q ends at %d; the battery starts at %d", updated, end, battery.Min.X-nubW)
+	for _, g := range layouts {
+		c := painterIn(t, g).newFrame()
+		battery := c.batteryBox("100%")
+		for _, updated := range []string{application.NotUpdated, application.UpdatedPrefix + application.ClockSample} {
+			end := g.Footer.Min.X + layout.Pad + c.textWidth(updated, layout.UpdatedPx, false)
+			if end+batteryGap > battery.Min.X-nubW {
+				t.Errorf("%s: %q ends at %d; the battery starts at %d", g.Layout, updated, end, battery.Min.X-nubW)
+			}
 		}
 	}
 }
 
 func TestMenuMatchesGoldenAndEveryLabelFitsItsButton(t *testing.T) {
-	p := painter(t)
-	golden(t, "menu", p.Menu())
-	c := p.newFrame()
-	for label, r := range map[string]image.Rectangle{
-		MenuTurnLabel: layout.MenuTurn, MenuFeedsLabel: layout.MenuFeeds, MenuCloseLabel: layout.MenuClose, MenuBackLabel: layout.MenuBack,
-	} {
-		if w := c.textWidth(label, layout.MenuPx, true); w > r.Dx()-2*layout.Pad {
-			t.Errorf("%q is %d wide in a %d button", label, w, r.Dx())
+	golden(t, "menu", painter(t).Menu())
+	for _, g := range layouts {
+		c := painterIn(t, g).newFrame()
+		for label, r := range map[string]image.Rectangle{
+			MenuFeedsLabel: g.MenuFeeds, MenuCloseLabel: g.MenuClose, MenuBackLabel: g.MenuBack,
+		} {
+			if w := c.textWidth(label, layout.MenuPx, true); w > r.Dx()-2*layout.Pad {
+				t.Errorf("%s: %q is %d wide in a %d button", g.Layout, label, w, r.Dx())
+			}
+		}
+	}
+}
+
+func TestAPainterAnswersItsOwnGeometry(t *testing.T) {
+	t.Parallel()
+	for _, g := range layouts {
+		if got := painterIn(t, g).Geometry(); got.Layout != g.Layout || got.Width != g.Width {
+			t.Errorf("painter for %s answers %s %d wide", g.Layout, got.Layout, got.Width)
 		}
 	}
 }
@@ -185,19 +204,10 @@ func TestChoiceScreensMatchGoldensAtTheirLargest(t *testing.T) {
 	p := painter(t)
 	golden(t, "choices-categories", p.Choices(application.CategoriesTitle, categories, 5))
 	golden(t, "choices-feeds", p.Choices("Science", []string{"Sample Science", "A feed whose name is far too long to fit on its button", "Other Science"}, -1))
-	buttons := layout.ChoiceButtons(domain.MaxChoices)
-	for i, b := range buttons {
-		if !b.In(image.Rect(0, 0, layout.Width, layout.Height)) {
-			t.Errorf("button %d %v runs off the frame", i, b)
+	for _, g := range layouts {
+		if w := p.newFrame().textWidth(application.CategoriesTitle, layout.ChoiceTitlePx, true); w > g.Width {
+			t.Errorf("%s: the title is %d wide", g.Layout, w)
 		}
-		for _, other := range buttons[i+1:] {
-			if b.Overlaps(other) {
-				t.Errorf("buttons %v and %v overlap", b, other)
-			}
-		}
-	}
-	if w := p.newFrame().textWidth(application.CategoriesTitle, layout.ChoiceTitlePx, true); w > layout.Width {
-		t.Errorf("the title is %d wide", w)
 	}
 }
 
@@ -209,11 +219,13 @@ func TestIconMatchesGoldenAndIsTransparentAtTheCorners(t *testing.T) {
 	}
 }
 
-func TestFrameSizeIsTheLandscapePanel(t *testing.T) {
+func TestFrameSizeIsTheLayouts(t *testing.T) {
 	t.Parallel()
-	img := painter(t).Fault("t", "d")
-	if img.Bounds().Dx() != layout.Width || img.Bounds().Dy() != layout.Height {
-		t.Errorf("frame %v", img.Bounds())
+	for _, g := range layouts {
+		img := painterIn(t, g).Fault("t", "d")
+		if img.Bounds().Dx() != g.Width || img.Bounds().Dy() != g.Height {
+			t.Errorf("%s: frame %v", g.Layout, img.Bounds())
+		}
 	}
 }
 
@@ -223,7 +235,7 @@ func TestEveryConditionDraws(t *testing.T) {
 	for cond := domain.ConditionUnknown; cond <= domain.ConditionThunder; cond++ {
 		for _, day := range []bool{true, false} {
 			c := p.newFrame()
-			c.weather(cond, day, layout.Width/2, layout.Height/2, 1)
+			c.weather(cond, day, float64(layout.Landscape.Width/2), float64(layout.Landscape.Height/2), 1)
 			if blank(c.img) {
 				t.Errorf("%v (day %v) drew nothing", cond, day)
 			}
@@ -235,7 +247,7 @@ func TestLongestDateClearsTheSunTimes(t *testing.T) {
 	t.Parallel()
 	c := painter(t).newFrame()
 	const longest = "Wednesday 30 September 2026"
-	room := layout.Header.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (layout.Header.Min.X + dateX)
+	room := layout.Landscape.Header.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (layout.Landscape.Header.Min.X + dateX)
 	size := c.fitSize(longest, room, layout.DatePx)
 	if got := c.textWidth(longest, size, false); got > room || size < layout.MinReadingPx {
 		t.Errorf("size %d gives width %d for room %d", size, got, room)

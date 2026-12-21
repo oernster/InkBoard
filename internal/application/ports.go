@@ -46,11 +46,10 @@ type SnapshotStore interface {
 	Save(domain.Snapshot) error
 }
 
-// SettingsStore reads the settings file and records a new rotation or a new
-// feed in use, each keeping every other setting as written.
+// SettingsStore reads the settings file and records a new feed in use,
+// keeping every other setting as written.
 type SettingsStore interface {
 	Load() (domain.Settings, error)
-	SaveRotation(domain.Rotation) error
 	SaveFeed(domain.Feed) error
 }
 

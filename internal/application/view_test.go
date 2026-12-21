@@ -55,7 +55,7 @@ func fullSnapshot(at time.Time) domain.Snapshot {
 
 func TestComposeViewFormatsEveryPanel(t *testing.T) {
 	t.Parallel()
-	v := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{Percent: 97, Charging: true}, nil, viewNow)
+	v := ComposeView(viewSettings(), domain.LayoutLandscape, fullSnapshot(viewNow), domain.Battery{Percent: 97, Charging: true}, nil, viewNow)
 
 	checks := map[string][2]string{
 		"date":     {v.Date, "Monday 21 December 2026"},
@@ -96,7 +96,7 @@ func TestComposeViewFormatsEveryPanel(t *testing.T) {
 
 func TestComposeViewForecastStartsTomorrowAndOutlookAtThisHour(t *testing.T) {
 	t.Parallel()
-	v := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{}, nil, viewNow)
+	v := ComposeView(viewSettings(), domain.LayoutLandscape, fullSnapshot(viewNow), domain.Battery{}, nil, viewNow)
 	if len(v.Weather.Days) != ForecastDays || v.Weather.Days[0].Name != "Tue" || v.Weather.Days[0].Max != "10°" {
 		t.Errorf("days %+v", v.Weather.Days)
 	}
@@ -118,7 +118,7 @@ func TestTemperatureAxisSpansTheOutlook(t *testing.T) {
 		}
 		return strings.Join(out, " ")
 	}
-	wide := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{}, nil, viewNow).Weather.Axis
+	wide := ComposeView(viewSettings(), domain.LayoutLandscape, fullSnapshot(viewNow), domain.Battery{}, nil, viewNow).Weather.Axis
 	if got := labels(wide); got != "0° 7° 14° 21° 28°" {
 		t.Errorf("2 to 25 degrees: %s", got)
 	}
@@ -136,7 +136,7 @@ func TestComposeViewWithoutTodayInTheForecast(t *testing.T) {
 	t.Parallel()
 	snap := fullSnapshot(viewNow)
 	snap.Weather.Value.Days = snap.Weather.Value.Days[:1]
-	v := ComposeView(viewSettings(), snap, domain.Battery{}, nil, viewNow)
+	v := ComposeView(viewSettings(), domain.LayoutLandscape, snap, domain.Battery{}, nil, viewNow)
 	if v.Weather.Max != "" || v.Weather.Sunrise != "" || len(v.Weather.Days) != 0 {
 		t.Errorf("no entry for today must leave today's fields empty: %+v", v.Weather)
 	}
@@ -144,7 +144,7 @@ func TestComposeViewWithoutTodayInTheForecast(t *testing.T) {
 
 func TestComposeViewEmptySnapshotAndUnknownBattery(t *testing.T) {
 	t.Parallel()
-	v := ComposeView(viewSettings(), domain.Snapshot{}, domain.Battery{}, errors.New("no gauge"), viewNow)
+	v := ComposeView(viewSettings(), domain.LayoutLandscape, domain.Snapshot{}, domain.Battery{}, errors.New("no gauge"), viewNow)
 	if v.Weather.HasData || v.Air.HasData || v.News.HasData {
 		t.Error("empty snapshot shows data")
 	}
@@ -153,10 +153,27 @@ func TestComposeViewEmptySnapshotAndUnknownBattery(t *testing.T) {
 	}
 }
 
+func TestComposeViewShowsTheLayoutsOwnNumberOfHeadlines(t *testing.T) {
+	t.Parallel()
+	hs := make([]domain.Headline, domain.MaxHeadlines)
+	snap := domain.Snapshot{News: domain.Fresh(hs, viewNow)}
+	s := viewSettings()
+	if got := len(ComposeView(s, domain.LayoutLandscape, snap, domain.Battery{}, nil, viewNow).News.Headlines); got != s.HeadlineCount {
+		t.Errorf("landscape shows %d, want the owner's %d", got, s.HeadlineCount)
+	}
+	if got := len(ComposeView(s, domain.LayoutPortrait, snap, domain.Battery{}, nil, viewNow).News.Headlines); got != domain.MaxHeadlines {
+		t.Errorf("portrait shows %d, want all %d kept", got, domain.MaxHeadlines)
+	}
+	snap.News = domain.Fresh(hs[:1], viewNow)
+	if got := len(ComposeView(s, domain.LayoutLandscape, snap, domain.Battery{}, nil, viewNow).News.Headlines); got != 1 {
+		t.Errorf("fewer kept than the limit shows %d, want 1", got)
+	}
+}
+
 func TestComposeViewMarksStaleAndLowBattery(t *testing.T) {
 	t.Parallel()
 	later := viewNow.Add(time.Hour)
-	v := ComposeView(viewSettings(), fullSnapshot(viewNow), domain.Battery{Percent: 15}, nil, later)
+	v := ComposeView(viewSettings(), domain.LayoutLandscape, fullSnapshot(viewNow), domain.Battery{Percent: 15}, nil, later)
 	if !v.Stale || !v.Weather.Stale || !v.Air.Stale || !v.News.Stale || !v.WarningsStale {
 		t.Error("hour-old data with a 15-minute interval must be stale")
 	}

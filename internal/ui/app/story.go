@@ -14,12 +14,12 @@ import (
 const StoryTimeout = 10 * time.Minute
 
 // headlineAt is the headline drawn where p was tapped, if any (FR-034).
-func headlineAt(v application.DashboardView, p image.Point) (domain.Headline, bool) {
+func headlineAt(g layout.Geometry, v application.DashboardView, p image.Point) (domain.Headline, bool) {
 	hs := v.News.Headlines
 	if !v.News.HasData {
 		return domain.Headline{}, false
 	}
-	for i, block := range layout.HeadlineBlocks(layout.NewsPanel(len(v.Warnings) > 0), len(hs)) {
+	for i, block := range g.HeadlineBlocks(g.NewsPanel(len(v.Warnings) > 0), len(hs)) {
 		if p.In(block) {
 			return hs[i], true
 		}
@@ -30,15 +30,18 @@ func headlineAt(v application.DashboardView, p image.Point) (domain.Headline, bo
 // story shows a headline's story until Back, the timeout, the window closing
 // or ctx ending (FR-034 to FR-038). Refreshes due meanwhile still run through
 // refresh, which answers the wait for the next one; story answers how it
-// ended and the wait then due.
+// ended and the wait then due. A turn lays the story out again in the other
+// layout; the page kept is the last one there if the story now takes fewer.
 func (a *App) story(ctx context.Context, s domain.Settings, h domain.Headline,
 	next <-chan time.Time, refresh func() <-chan time.Time) (choice, <-chan time.Time) {
 	v := application.StoryWaiting(s, h)
 	page, pages := 0, 1
 	draw := func() {
-		a.guard(s.Rotation, func() {
-			pages = len(a.d.Painter.StoryPages(v))
-			a.show(a.d.Painter.Story(v, page), s.Rotation)
+		a.guard(func() {
+			p := a.painter()
+			pages = len(p.StoryPages(v))
+			page = max(0, min(page, pages-1))
+			a.show(p.Story(v, page))
 		})
 	}
 	draw()
@@ -59,13 +62,16 @@ func (a *App) story(ctx context.Context, s domain.Settings, h domain.Headline,
 			return choiceBack, next
 		case <-next:
 			next = refresh()
+		case <-a.d.Screen.Turns():
+			draw()
 		case p := <-a.d.Screen.Taps():
+			g := a.painter().Geometry()
 			switch {
-			case p.In(layout.StoryBack):
+			case p.In(g.StoryBack):
 				return choiceBack, next
-			case p.In(layout.StoryPrev) && page > 0:
+			case p.In(g.StoryPrev) && page > 0:
 				page--
-			case p.In(layout.StoryNext) && page < pages-1:
+			case p.In(g.StoryNext) && page < pages-1:
 				page++
 			default:
 				continue

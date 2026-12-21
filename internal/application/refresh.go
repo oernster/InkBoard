@@ -71,7 +71,9 @@ func (r Refresher) Refresh(ctx context.Context, s domain.Settings, prev domain.S
 	run("news", func(c context.Context) error {
 		hs, err := r.sources.News.Headlines(c, s.Feed.URL)
 		return r.keep(err, &mu, func(at time.Time) {
-			next.News = domain.Fresh(domain.NewestFirst(hs, s.HeadlineCount), at)
+			// The most any layout shows is kept; the view trims it to the
+			// layout's own limit (FR-045).
+			next.News = domain.Fresh(domain.NewestFirst(hs, domain.MaxHeadlines), at)
 		})
 	})
 	wg.Wait()
@@ -91,16 +93,6 @@ func (r Refresher) keep(err error, mu *sync.Mutex, store func(time.Time)) error 
 	defer mu.Unlock()
 	store(r.clock.Now())
 	return nil
-}
-
-// Flip turns the picture through half a turn and records it (FR-031). On a
-// failed save the flip still applies for this run and the error is returned.
-func Flip(store SettingsStore, s domain.Settings) (domain.Settings, error) {
-	flipped := s.WithRotation(s.Rotation.Flipped())
-	if err := store.SaveRotation(flipped.Rotation); err != nil {
-		return flipped, fmt.Errorf("saving rotation: %w", err)
-	}
-	return flipped, nil
 }
 
 // ChooseFeed puts a feed in use and records it (FR-040). The old feed's

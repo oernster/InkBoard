@@ -34,7 +34,6 @@ const (
 type DashboardView struct {
 	Date      string
 	PlaceName string
-	Rotation  domain.Rotation
 	Weather   WeatherView
 	Air       AirView
 	Warnings  []domain.Warning
@@ -126,17 +125,17 @@ type BatteryView struct {
 	Low      bool
 }
 
-// ComposeView formats a snapshot for the screen at the given moment.
-func ComposeView(s domain.Settings, snap domain.Snapshot, battery domain.Battery, batteryErr error, now time.Time) DashboardView {
+// ComposeView formats a snapshot for the screen at the given moment, in the
+// layout the screen is in.
+func ComposeView(s domain.Settings, l domain.Layout, snap domain.Snapshot, battery domain.Battery, batteryErr error, now time.Time) DashboardView {
 	v := DashboardView{
 		Date:      s.Local(now).Format(dateFormat),
 		PlaceName: s.PlaceName,
-		Rotation:  s.Rotation,
 		Weather:   composeWeather(s, snap.Weather, now),
 		Air:       composeAir(snap.Air, now, s.RefreshInterval),
 		News: NewsView{
 			HasData: snap.News.HasData, Stale: snap.News.Stale(now, s.RefreshInterval),
-			Headlines: snap.News.Value,
+			Headlines: snap.News.Value[:min(len(snap.News.Value), s.HeadlineLimit(l))],
 		},
 		Warnings:      snap.Warnings.Value,
 		WarningsStale: snap.Warnings.Stale(now, s.RefreshInterval),

@@ -63,6 +63,12 @@ func TestSaveFeedKeepsOtherKeys(t *testing.T) {
 	if raw, _ := os.ReadFile(p); !strings.Contains(string(raw), "kept on rewrite") {
 		t.Error("unknown key was dropped")
 	}
+	if err := newStore(filepath.Join(t.TempDir(), "x.json")).SaveFeed(want); err == nil {
+		t.Error("missing file accepted")
+	}
+	if err := newStore(writeFile(t, "[1]")).SaveFeed(want); err == nil {
+		t.Error("non-object file accepted")
+	}
 }
 
 func writeFile(t *testing.T, content string) string {
@@ -80,8 +86,18 @@ func TestSettingsLoadAppliesDefaultsAndZone(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if s.Zone.String() != "Europe/London" || s.RefreshInterval != 15*time.Minute || s.Rotation != domain.RotationUpright || s.PlaceName != "Sample Town" {
+	if s.Zone.String() != "Europe/London" || s.RefreshInterval != 15*time.Minute || s.PlaceName != "Sample Town" {
 		t.Errorf("settings %+v", s)
+	}
+}
+
+// An older version saved a rotation and a layout; a file holding them, with
+// any value, must still load now that the tablet's turn decides both.
+func TestAnOlderFileWithRotationAndLayoutStillLoads(t *testing.T) {
+	t.Parallel()
+	old := strings.Replace(goodSettings, `"comment"`, `"rotation": 180, "layout": "portrait", "comment"`, 1)
+	if s, err := newStore(writeFile(t, old)).Load(); err != nil || s.PlaceName != "Sample Town" {
+		t.Fatalf("older file gave %+v, %v", s, err)
 	}
 }
 
@@ -92,11 +108,10 @@ func TestSettingsErrorsNameTheFileAndField(t *testing.T) {
 		"unknown zone":  strings.Replace(goodSettings, "Europe/London", "Mars/Olympus", 1),
 		"empty zone":    strings.Replace(goodSettings, "Europe/London", "", 1),
 		"invalid value": strings.Replace(goodSettings, `"headlineCount": 6`, `"headlineCount": 99`, 1),
-		"bad rotation":  strings.Replace(goodSettings, `"comment"`, `"rotation": 45, "comment"`, 1),
 	}
 	fields := map[string]string{
 		"missing field": "headlineCount", "unknown zone": "timeZone", "empty zone": "timeZone",
-		"invalid value": "headlineCount", "bad rotation": "rotation",
+		"invalid value": "headlineCount",
 	}
 	for name, content := range cases {
 		p := writeFile(t, content)
@@ -116,29 +131,6 @@ func TestSettingsMissingOrBrokenFileNamesThePath(t *testing.T) {
 	broken := writeFile(t, "{not json")
 	if _, err := newStore(broken).Load(); err == nil || !strings.Contains(err.Error(), "not valid JSON") {
 		t.Errorf("broken err = %v", err)
-	}
-}
-
-func TestSaveRotationKeepsOtherKeys(t *testing.T) {
-	t.Parallel()
-	p := writeFile(t, goodSettings)
-	store := newStore(p)
-	if err := store.SaveRotation(domain.RotationHalf); err != nil {
-		t.Fatalf("SaveRotation: %v", err)
-	}
-	s, err := store.Load()
-	if err != nil || s.Rotation != domain.RotationHalf {
-		t.Fatalf("reloaded %+v err %v", s, err)
-	}
-	raw, _ := os.ReadFile(p)
-	if !strings.Contains(string(raw), "kept on rewrite") {
-		t.Error("unknown key was dropped")
-	}
-	if err := newStore(filepath.Join(t.TempDir(), "x.json")).SaveRotation(domain.RotationUpright); err == nil {
-		t.Error("missing file accepted")
-	}
-	if err := newStore(writeFile(t, "[1]")).SaveRotation(domain.RotationUpright); err == nil {
-		t.Error("non-object file accepted")
 	}
 }
 

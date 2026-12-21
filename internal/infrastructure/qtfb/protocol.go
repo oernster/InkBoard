@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"image"
 )
 
 // Message layout: clients send 24 bytes, the server sends 32.
@@ -18,7 +19,8 @@ const (
 	msgTerminate        = 3
 	msgUserInput        = 4
 	// AppLoad 0.6.0 reports the window's rotation on connecting (init) and
-	// whenever it changes, for an app whose manifest sets supportsRotation.
+	// whenever it changes, for an app whose manifest sets supportsRotation;
+	// without it AppLoad sends nothing as the tablet turns (measured).
 	msgDeviceStateChanged = 7
 	msgDeviceStateInit    = 8
 	reasonRotation        = 0
@@ -30,9 +32,10 @@ const (
 	touchRelease = 0x11
 	penRelease   = 0x21
 
-	// MaxSurfaceBytes caps the shared memory the server may ask us to map;
-	// anything larger than a few surfaces is refused rather than trusted.
-	MaxSurfaceBytes = 4 * SurfaceBytes
+	// maxSurfaces caps the shared memory the server may ask us to map, in
+	// surfaces of the size asked for; anything larger is refused rather than
+	// trusted.
+	maxSurfaces = 4
 )
 
 // Byte offsets inside messages.
@@ -52,14 +55,15 @@ const (
 // ErrReply reports an init reply that cannot be trusted.
 var ErrReply = errors.New("qtfb: unusable reply")
 
-// encodeInit asks for an RGB565 surface of the frame's own landscape size.
-func encodeInit(key int32) []byte {
+// encodeInit asks for an RGB565 surface of size, the frame's own; size must
+// be one validSize accepts.
+func encodeInit(key int32, size image.Point) []byte {
 	m := make([]byte, clientMessage)
 	m[0] = msgCustomInitialize
 	binary.LittleEndian.PutUint32(m[offKey:], uint32(key))
 	m[offFormat] = formatRGB565
-	binary.LittleEndian.PutUint16(m[offWidth:], SurfaceWidth)
-	binary.LittleEndian.PutUint16(m[offHeight:], SurfaceHeight)
+	binary.LittleEndian.PutUint16(m[offWidth:], uint16(size.X))
+	binary.LittleEndian.PutUint16(m[offHeight:], uint16(size.Y))
 	return m
 }
 
@@ -77,30 +81,35 @@ func encodeTerminate() []byte {
 }
 
 // decodeInitReply reads the shared-memory key and size, refusing a size
-// smaller than the surface or larger than MaxSurfaceBytes.
-func decodeInitReply(b []byte) (shmKey int32, size int, err error) {
+// smaller than the surface asked for or larger than maxSurfaces of them.
+func decodeInitReply(b []byte, surface image.Point) (shmKey int32, size int, err error) {
 	if len(b) < offShmSizeEnd {
 		return 0, 0, fmt.Errorf("%w: %d bytes", ErrReply, len(b))
 	}
 	key := int32(binary.LittleEndian.Uint32(b[offShmKey:offShmKeyEnd]))
 	raw := binary.LittleEndian.Uint64(b[offShmSize:offShmSizeEnd])
-	if raw < SurfaceBytes || raw > MaxSurfaceBytes {
+	want := uint64(Bytes(surface))
+	if raw < want || raw > maxSurfaces*want {
 		return 0, 0, fmt.Errorf("%w: shared memory of %d bytes", ErrReply, raw)
 	}
 	return key, int(raw), nil
 }
 
 // decodeRotation reports AppLoad's rotation code from a device-state
-// message: 0 upright, 1 a quarter turn left, 2 a quarter turn right, 3 half
-// a turn. Any other message is not one.
-func decodeRotation(b []byte) (code int, ok bool) {
+// message. Any other message is not one; a code outside AppLoad's four is
+// refused with ErrTurn rather than trusted.
+func decodeRotation(b []byte) (t Turn, ok bool, err error) {
 	if len(b) < stateEnd || (b[0] != msgDeviceStateChanged && b[0] != msgDeviceStateInit) {
-		return 0, false
+		return TurnNone, false, nil
 	}
 	if binary.LittleEndian.Uint32(b[offStateReason:offStateRot]) != reasonRotation {
-		return 0, false
+		return TurnNone, false, nil
 	}
-	return int(int32(binary.LittleEndian.Uint32(b[offStateRot:stateEnd]))), true
+	t = Turn(int32(binary.LittleEndian.Uint32(b[offStateRot:stateEnd])))
+	if !t.valid() {
+		return TurnNone, true, fmt.Errorf("%w: %d", ErrTurn, t)
+	}
+	return t, true, nil
 }
 
 // decodeTap reports the surface point of a touch or pen release; any other

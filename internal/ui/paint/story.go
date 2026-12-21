@@ -31,7 +31,7 @@ const (
 
 // storyFits measures a line of story text.
 func (c canvas) storyFits() func(string) bool {
-	return c.fits(layout.StoryBody.Dx(), layout.StoryPx, false)
+	return c.fits(c.p.g.StoryBody.Dx(), layout.StoryPx, false)
 }
 
 // storyLineH is the distance between two lines of story text.
@@ -39,7 +39,7 @@ func storyLineH() int { return int(math.Ceil(layout.StoryPx * storyLineGap)) }
 
 // StoryPages splits a story's text into the pages the story page shows.
 func (p *Painter) StoryPages(v application.StoryView) [][]string {
-	perPage := layout.StoryBody.Dy() / storyLineH()
+	perPage := p.g.StoryBody.Dy() / storyLineH()
 	return domain.PageLines(v.Paragraphs, p.newFrame().storyFits(), perPage)
 }
 
@@ -48,32 +48,34 @@ func (p *Painter) StoryPages(v application.StoryView) [][]string {
 // go to.
 func (p *Painter) Story(v application.StoryView, page int) *image.RGBA {
 	c := p.newFrame()
+	g := p.g
 	pages := p.StoryPages(v)
 	page = max(0, min(page, len(pages)-1))
 
-	width := layout.Width - 2*layout.StoryBody.Min.X
+	left := g.StoryBody.Min.X
+	width := g.StoryBody.Dx()
 	titleLineH := int(math.Ceil(layout.StoryTitlePx * storyLineGap))
 	for i, line := range domain.WrapWords(v.Title, c.fits(width, layout.StoryTitlePx, true), storyTitleLines) {
-		c.text(line, layout.StoryBody.Min.X, layout.StoryTitleY+i*titleLineH, layout.StoryTitlePx, true, theme.Black, Start)
+		c.text(line, left, layout.StoryTitleY+i*titleLineH, layout.StoryTitlePx, true, theme.Black, Start)
 	}
-	c.text(v.Published, layout.StoryBody.Min.X, layout.StoryMetaY, layout.StoryMetaPx, false, theme.Black, Start)
+	c.text(v.Published, left, layout.StoryMetaY, layout.StoryMetaPx, false, theme.Black, Start)
 	note := domain.FitWords(v.Note, c.fits(width, layout.StoryMetaPx, false))
-	c.text(note, layout.StoryBody.Min.X, layout.StoryNoteY, layout.StoryMetaPx, false, theme.Stale, Start)
+	c.text(note, left, layout.StoryNoteY, layout.StoryMetaPx, false, theme.Stale, Start)
 
 	for i, line := range pages[page] {
-		y := layout.StoryBody.Min.Y + layout.StoryPx + i*storyLineH()
-		c.text(line, layout.StoryBody.Min.X, y, layout.StoryPx, false, theme.Black, Start)
+		y := g.StoryBody.Min.Y + layout.StoryPx + i*storyLineH()
+		c.text(line, left, y, layout.StoryPx, false, theme.Black, Start)
 	}
 
-	c.storyButton(layout.StoryBack, StoryBackLabel)
+	c.storyButton(g.StoryBack, StoryBackLabel)
 	if page > 0 {
-		c.storyButton(layout.StoryPrev, StoryPrevLabel)
+		c.storyButton(g.StoryPrev, StoryPrevLabel)
 	}
 	if page < len(pages)-1 {
-		c.storyButton(layout.StoryNext, StoryNextLabel)
+		c.storyButton(g.StoryNext, StoryNextLabel)
 	}
 	if len(pages) > 1 {
-		r := layout.StoryPageCount
+		r := g.StoryPageCount
 		c.text(fmt.Sprintf(pageCountForm, page+1, len(pages)), r.Min.X+r.Dx()/2, r.Min.Y+r.Dy()/2+storyButtonDrop, layout.StoryPx, false, theme.Black, Middle)
 	}
 	return c.img

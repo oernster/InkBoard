@@ -5,6 +5,7 @@ import (
 	"image"
 	"strings"
 	"testing"
+	"time"
 
 	"remarkablepro-display/internal/domain"
 	"remarkablepro-display/internal/ui/layout"
@@ -19,36 +20,48 @@ func openMenu(t *testing.T, r *rig) {
 	}
 }
 
-func TestMenuTurnsTheScreenAndSaves(t *testing.T) {
+func TestMenuClosesTheDashboard(t *testing.T) {
 	t.Parallel()
-	st := &settingsStore{s: validSettings(), saveErr: errDown}
-	r := start(t, st, fakePainter{}, battery{err: errDown}, snapshots{}, nil)
+	r := start(t, &settingsStore{s: validSettings()}, fakePainter{}, battery{err: errDown}, snapshots{}, nil)
 	r.screen.wait(t)
 	r.screen.taps <- image.Pt(0, 0) // not the menu button: ignored
 	openMenu(t, r)
 	r.screen.taps <- image.Pt(0, 0) // not a menu button: ignored
-	r.screen.taps <- centre(layout.MenuTurn)
-	got := r.screen.wait(t)
-	if !strings.HasPrefix(got.kind, "dashboard:") || got.rotation != domain.RotationHalf || st.saved != domain.RotationHalf {
-		t.Errorf("after turning: %q shown at %d, saved %d", got.kind, got.rotation, st.saved)
-	}
-	r.cancel()
+	r.screen.taps <- centre(geo.MenuClose)
 	<-r.done
 	text := r.log.text()
-	if !strings.Contains(text, "saving rotation: down") || !strings.Contains(text, "battery: down") {
+	if !strings.Contains(text, "closed from the menu") || !strings.Contains(text, "battery: down") {
 		t.Errorf("log:\n%s", text)
 	}
 }
 
-func TestMenuClosesTheDashboard(t *testing.T) {
+// TestPortraitTapsAreReadAgainstThePortraitGeometry opens the menu from the
+// portrait footer's corner and a story from a headline in its right column,
+// on a tablet held portrait from the start.
+func TestPortraitTapsAreReadAgainstThePortraitGeometry(t *testing.T) {
 	t.Parallel()
-	r := start(t, &settingsStore{s: validSettings()}, fakePainter{}, battery{}, snapshots{}, nil)
+	g := layout.Portrait
+	hs := make([]domain.Headline, domain.MaxHeadlines)
+	for i := range hs {
+		hs[i] = domain.Headline{Title: string(rune('a' + i)), Published: now.Add(-time.Duration(i) * time.Minute)}
+	}
+	snap := snapshots{snap: domain.Snapshot{News: domain.Fresh(hs, now)}}
+	st := &settingsStore{s: validSettings()}
+	r := start(t, st, fakePainter{}, battery{}, snap, nil, inPortrait, func(d *Deps) { d.Articles = articles{} })
+	if got := r.screen.wait(t); got.layout != domain.LayoutPortrait {
+		t.Fatalf("held portrait, the dashboard was drawn %s", got.layout)
+	}
+	last := g.HeadlineBlocks(g.NewsPanel(false), len(hs))
+	r.screen.taps <- centre(last[len(last)-1])
+	if got := r.screen.wait(t); !strings.HasPrefix(got.kind, "story:h:0:") {
+		t.Fatalf("tapping the last portrait headline showed %q", got.kind)
+	}
 	r.screen.wait(t)
-	openMenu(t, r)
-	r.screen.taps <- centre(layout.MenuClose)
-	<-r.done
-	if !strings.Contains(r.log.text(), "closed from the menu") {
-		t.Errorf("log:\n%s", r.log.text())
+	r.screen.taps <- centre(g.StoryBack)
+	r.screen.wait(t)
+	r.screen.taps <- image.Pt(g.MenuControl.Min.X+1, g.MenuControl.Min.Y+1)
+	if got := r.screen.wait(t); got.kind != menuFrame {
+		t.Errorf("the portrait corner showed %q, want the menu", got.kind)
 	}
 }
 
@@ -59,27 +72,27 @@ func TestMenuBackAndTimeoutLeaveTheScreenAsItWas(t *testing.T) {
 	r.screen.wait(t)
 	<-r.waits // the first refresh's wait
 	openMenu(t, r)
-	r.screen.taps <- centre(layout.MenuBack)
-	if got := r.screen.wait(t); got.kind == menuFrame || got.rotation != domain.RotationUpright {
-		t.Errorf("after Back: %q at %d", got.kind, got.rotation)
+	r.screen.taps <- centre(geo.MenuBack)
+	if got := r.screen.wait(t); got.kind == menuFrame || got.layout != geo.Layout {
+		t.Errorf("after Back: %q in %s", got.kind, got.layout)
 	}
 	openMenu(t, r)
 	if d := <-r.waits; d != MenuTimeout {
 		t.Errorf("menu waits %v, want %v", d, MenuTimeout)
 	}
 	r.ticks <- now // the minute passes with no choice
-	if got := r.screen.wait(t); got.kind == menuFrame || got.rotation != domain.RotationUpright {
-		t.Errorf("after the timeout: %q at %d", got.kind, got.rotation)
+	if got := r.screen.wait(t); got.kind == menuFrame || got.layout != geo.Layout {
+		t.Errorf("after the timeout: %q in %s", got.kind, got.layout)
 	}
 	if st.saves != 0 {
-		t.Errorf("rotation saved %d times without a turn", st.saves)
+		t.Errorf("settings saved %d times with nothing chosen", st.saves)
 	}
 	openMenu(t, r)
 	r.cancel() // cancelled while the menu is open
 	<-r.done
 }
 
-func TestFaultScreenMenuTurnsAndCloses(t *testing.T) {
+func TestFaultScreenMenuGoesBackAndCloses(t *testing.T) {
 	t.Parallel()
 	st := &settingsStore{err: errors.New("headlineCount: 99 is outside 5 to 8")}
 	r := start(t, st, fakePainter{}, battery{}, snapshots{}, nil)
@@ -89,12 +102,12 @@ func TestFaultScreenMenuTurnsAndCloses(t *testing.T) {
 	}
 	r.screen.taps <- image.Pt(0, 0)
 	openMenu(t, r)
-	r.screen.taps <- centre(layout.MenuTurn)
-	if got := r.screen.wait(t); !strings.HasPrefix(got.kind, "fault:") || got.rotation != domain.RotationHalf {
-		t.Errorf("fault after turning: %q at %d", got.kind, got.rotation)
+	r.screen.taps <- centre(geo.MenuBack)
+	if got := r.screen.wait(t); !strings.HasPrefix(got.kind, "fault:") {
+		t.Errorf("after Back on a fault screen: %q", got.kind)
 	}
 	openMenu(t, r)
-	r.screen.taps <- centre(layout.MenuClose)
+	r.screen.taps <- centre(geo.MenuClose)
 	<-r.done
 }
 

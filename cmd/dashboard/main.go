@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"image"
 	"net/http"
 	"os"
 	"os/signal"
@@ -22,6 +23,7 @@ import (
 	"remarkablepro-display/internal/infrastructure/runtime"
 	"remarkablepro-display/internal/infrastructure/sysfs"
 	"remarkablepro-display/internal/ui/app"
+	"remarkablepro-display/internal/ui/layout"
 	"remarkablepro-display/internal/ui/paint"
 )
 
@@ -66,13 +68,22 @@ func run() int {
 		log.Printf("%s is missing or not a number (%v); start the app from AppLoad", keyVariable, err)
 		return 1
 	}
-	screen, err := qtfb.Open(int32(key), log)
+	settings := filestore.NewSettings(filepath.Join(configDir, settingsFile), feeds.DefaultFeed)
+	// The surface keeps the portrait geometry's size, the panel's own shape,
+	// for the whole run; qtfb turns each frame to suit the way the tablet is
+	// held, so the layout follows the tablet (FR-043).
+	screen, err := qtfb.Open(int32(key), image.Pt(layout.Portrait.Width, layout.Portrait.Height), log)
 	if err != nil {
 		log.Printf("opening the screen: %v", err)
 		return 1
 	}
 	defer screen.Close()
-	painter, err := paint.New()
+	landscape, err := paint.New(layout.Landscape)
+	if err != nil {
+		log.Printf("%v", err)
+		return 1
+	}
+	portrait, err := paint.New(layout.Portrait)
 	if err != nil {
 		log.Printf("%v", err)
 		return 1
@@ -92,7 +103,7 @@ func run() int {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	app.New(app.Deps{
-		Settings:  filestore.NewSettings(filepath.Join(configDir, settingsFile), feeds.DefaultFeed),
+		Settings:  settings,
 		Snapshots: snapshots,
 		Battery:   sysfs.NewBattery(sysfs.PowerSupplyRoot),
 		Refresher: refresher,
@@ -100,7 +111,7 @@ func run() int {
 		Catalogue: feeds.Catalogue,
 		Clock:     clock,
 		Log:       log,
-		Painter:   painter,
+		Painters:  app.Painters{Landscape: landscape, Portrait: portrait},
 		Screen:    screen,
 		After:     time.After,
 	}).Run(ctx)

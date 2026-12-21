@@ -65,12 +65,15 @@ file and on the tablet, never in the repository (`settings.json` is in
 | `placeName` | shown on the screen, up to 40 characters |
 | `timeZone` | an IANA zone such as `Europe/London` |
 | `warningRegion` | the Met Office warnings region code as used in its regional RSS address, lower case (for example `se`) |
-| `headlineCount` | 5 to 8 |
+| `headlineCount` | 5 to 8; the landscape layout shows this many, the portrait layout as many as fit |
 | `refreshMinutes` | 10 to 60 |
 | `lowBatteryPercent` | 0 to 100 |
-| `rotation` | optional: 0 (upright, the default) or 180 (half a turn); "Turn the screen" in the menu changes it |
 | `feeds` | optional: up to 8 of your own news feeds, each `{"name": "...", "url": "https://..."}` with a different name; they appear under "My feeds" ahead of the built-in catalogue |
 | `feed` | optional: the feed in use, `{"name": "...", "url": "https://..."}`; left out, the first of `feeds`, else BBC News top stories; choosing a feed from the menu writes it |
+
+There is no setting for the layout or the angle: both follow the way the
+tablet is held. A `rotation` or `layout` key left by an earlier version is
+ignored.
 
 A UK postcode's coordinates can be read from postcodes.io:
 
@@ -134,7 +137,7 @@ which `-SettingsFile` uploads to
 ```
 
 Pass `-SettingsFile` again only to replace the settings; it overwrites the
-file on the tablet, including the rotation and feed chosen from the menu.
+file on the tablet, including the feed chosen from the menu.
 
 To be sure the tablet runs what you built, compare the two hashes:
 
@@ -230,7 +233,8 @@ above.
 - `ui → application → domain ← infrastructure`; `tests/structural` fails on
   a wrong import.
 - Colours live in `internal/ui/theme` only; sizes and rectangles in
-  `internal/ui/layout`.
+  `internal/ui/layout`, one `Geometry` per layout. A change to the screen is
+  made in both layouts; each is then checked by eye.
 - No user data anywhere in the tree: the structural guard fails on a
   postcode or an email address.
 - No Go file over 400 lines, none in 381 to 399.

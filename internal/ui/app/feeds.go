@@ -6,7 +6,6 @@ import (
 
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
 )
 
 // What a choice screen answered besides the index tapped: Back; nothing
@@ -24,12 +23,12 @@ const (
 func (a *App) pickFeed(ctx context.Context, s domain.Settings) (feed domain.Feed, picked, gone bool) {
 	categories := application.FeedCategories(s, a.d.Catalogue)
 	for {
-		i := a.choose(ctx, s.Rotation, application.CategoriesTitle, application.CategoryNames(categories), application.CategoryIndex(categories, s.Feed))
+		i := a.choose(ctx, application.CategoriesTitle, application.CategoryNames(categories), application.CategoryIndex(categories, s.Feed))
 		if i < 0 {
 			return domain.Feed{}, false, i == choseGone
 		}
 		c := categories[i]
-		j := a.choose(ctx, s.Rotation, c.Name, application.FeedNames(c.Feeds), application.FeedIndex(c.Feeds, s.Feed))
+		j := a.choose(ctx, c.Name, application.FeedNames(c.Feeds), application.FeedIndex(c.Feeds, s.Feed))
 		switch {
 		case j >= 0:
 			return c.Feeds[j], true, false
@@ -40,10 +39,11 @@ func (a *App) pickFeed(ctx context.Context, s domain.Settings) (feed domain.Feed
 }
 
 // choose shows one choice screen and answers the index tapped, else one of
-// the chose constants. A tap on no button is ignored.
-func (a *App) choose(ctx context.Context, r domain.Rotation, title string, labels []string, marked int) int {
-	a.guard(r, func() { a.show(a.d.Painter.Choices(title, labels, marked), r) })
-	buttons := layout.ChoiceButtons(len(labels))
+// the chose constants. A tap on no button is ignored; a turn draws the screen
+// again in the other layout.
+func (a *App) choose(ctx context.Context, title string, labels []string, marked int) int {
+	draw := func() { a.guard(func() { a.show(a.painter().Choices(title, labels, marked)) }) }
+	draw()
 	timeout := a.d.After(MenuTimeout)
 	for {
 		select {
@@ -53,7 +53,10 @@ func (a *App) choose(ctx context.Context, r domain.Rotation, title string, label
 			return choseGone
 		case <-timeout:
 			return choseTimeout
+		case <-a.d.Screen.Turns():
+			draw()
 		case p := <-a.d.Screen.Taps():
+			buttons := a.painter().Geometry().ChoiceButtons(len(labels))
 			if i := tapped(buttons, p); i >= 0 {
 				if i == len(buttons)-1 {
 					return choseBack

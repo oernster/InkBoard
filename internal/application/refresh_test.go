@@ -17,8 +17,8 @@ func testSettings() domain.Settings {
 	return domain.Settings{
 		Latitude: 51.5, Longitude: -0.1, PlaceName: "Sample Town", Zone: time.UTC,
 		WarningRegion: "se", HeadlineCount: 2, RefreshInterval: 15 * time.Minute,
-		LowBatteryPercent: 20, Rotation: domain.RotationUpright,
-		Feed: domain.Feed{Name: "Sample News", URL: "https://example.com/news.xml"},
+		LowBatteryPercent: 20,
+		Feed:              domain.Feed{Name: "Sample News", URL: "https://example.com/news.xml"},
 	}
 }
 
@@ -67,8 +67,8 @@ func TestRefreshStoresEverySuccess(t *testing.T) {
 	if len(got.Warnings.Value) != 1 || warnings.region != "se" {
 		t.Errorf("warnings %+v region %q", got.Warnings, warnings.region)
 	}
-	if len(got.News.Value) != 2 || got.News.Value[0].Title != "b" || got.News.Value[1].Title != "c" {
-		t.Errorf("news must be newest first and limited to the setting: %+v", got.News.Value)
+	if len(got.News.Value) != 3 || got.News.Value[0].Title != "b" || got.News.Value[1].Title != "c" || got.News.Value[2].Title != "a" {
+		t.Errorf("news must be newest first: %+v", got.News.Value)
 	}
 	if len(store.saved) != 1 {
 		t.Errorf("saved %d snapshots, want 1", len(store.saved))
@@ -127,20 +127,18 @@ func TestRefreshSurvivesAPanickingSourceAndASaveFailure(t *testing.T) {
 	}
 }
 
-func TestFlipSavesTheNewRotation(t *testing.T) {
+func TestRefreshKeepsTheMostAnyLayoutShows(t *testing.T) {
 	t.Parallel()
-	store := &fakeSettingsStore{}
-	got, err := Flip(store, testSettings())
-	if err != nil || got.Rotation != domain.RotationHalf || store.rotation != domain.RotationHalf {
-		t.Errorf("Flip = %d, saved %d, err %v", got.Rotation, store.rotation, err)
+	var hs []domain.Headline
+	for i := range domain.MaxHeadlines + 2 {
+		hs = append(hs, domain.Headline{Title: "h", Published: refreshAt.Add(time.Duration(i) * time.Minute)})
 	}
-}
-
-func TestFlipStillAppliesWhenSavingFails(t *testing.T) {
-	t.Parallel()
-	store := &fakeSettingsStore{err: errors.New("read-only")}
-	got, err := Flip(store, testSettings())
-	if err == nil || got.Rotation != domain.RotationHalf {
-		t.Errorf("Flip = %d, err %v", got.Rotation, err)
+	r := NewRefresher(Sources{
+		Weather: fakeWeather{}, Air: fakeAir{}, News: fakeNews{hs: hs},
+		Warnings: &fakeWarnings{mu: &sync.Mutex{}},
+	}, &fakeStore{}, fixedClock{refreshAt}, &recordingLog{})
+	got := r.Refresh(context.Background(), testSettings(), domain.Snapshot{})
+	if len(got.News.Value) != domain.MaxHeadlines {
+		t.Errorf("kept %d headlines, want %d", len(got.News.Value), domain.MaxHeadlines)
 	}
 }

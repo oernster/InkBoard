@@ -9,7 +9,6 @@ import (
 
 	"remarkablepro-display/internal/application"
 	"remarkablepro-display/internal/domain"
-	"remarkablepro-display/internal/ui/layout"
 )
 
 // articles answers every link with the same paragraphs or error.
@@ -50,7 +49,7 @@ func withStories(src articles, timeouts chan time.Time) (snapshots, func(*Deps))
 
 // headlineTap taps headline i of n on a dashboard with no warning.
 func headlineTap(i, n int) image.Point {
-	return centre(layout.HeadlineBlocks(layout.NewsPanel(false), n)[i])
+	return centre(geo.HeadlineBlocks(geo.NewsPanel(false), n)[i])
 }
 
 // openStory starts the app and taps the second of the two headlines,
@@ -84,11 +83,11 @@ func TestTappingAHeadlineOpensItsStoryAndPagesThrough(t *testing.T) {
 		tap  image.Point
 		want string
 	}{
-		{centre(layout.StoryPrev), ""},
-		{centre(layout.StoryNext), "story:Second:1:"},
-		{centre(layout.StoryNext), "story:Second:2:"},
-		{centre(layout.StoryNext), ""},
-		{centre(layout.StoryPrev), "story:Second:1:"},
+		{centre(geo.StoryPrev), ""},
+		{centre(geo.StoryNext), "story:Second:1:"},
+		{centre(geo.StoryNext), "story:Second:2:"},
+		{centre(geo.StoryNext), ""},
+		{centre(geo.StoryPrev), "story:Second:1:"},
 	} {
 		r.screen.taps <- step.tap
 		if step.want == "" {
@@ -99,7 +98,7 @@ func TestTappingAHeadlineOpensItsStoryAndPagesThrough(t *testing.T) {
 		}
 		<-r.waits
 	}
-	r.screen.taps <- centre(layout.StoryBack)
+	r.screen.taps <- centre(geo.StoryBack)
 	if got := r.screen.wait(t); !strings.HasPrefix(got.kind, "dashboard:") {
 		t.Fatalf("Back showed %q", got.kind)
 	}
@@ -150,14 +149,14 @@ func TestAStoryEndsWithTheWindowAndTheRun(t *testing.T) {
 
 func TestTapsBesideTheHeadlinesOpenNothing(t *testing.T) {
 	t.Parallel()
-	if _, ok := headlineAt(application.DashboardView{}, headlineTap(0, 2)); ok {
+	if _, ok := headlineAt(geo, application.DashboardView{}, headlineTap(0, 2)); ok {
 		t.Error("a dashboard with no news opened a story")
 	}
 	v := application.DashboardView{News: application.NewsView{HasData: true, Headlines: []domain.Headline{{Title: "x"}}}}
-	if _, ok := headlineAt(v, image.Pt(0, 0)); ok {
+	if _, ok := headlineAt(geo, v, image.Pt(0, 0)); ok {
 		t.Error("a tap outside the panel opened a story")
 	}
-	if h, ok := headlineAt(v, headlineTap(0, 1)); !ok || h.Title != "x" {
+	if h, ok := headlineAt(geo, v, headlineTap(0, 1)); !ok || h.Title != "x" {
 		t.Errorf("a tap on the headline gave %+v, %v", h, ok)
 	}
 }

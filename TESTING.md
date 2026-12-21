@@ -34,7 +34,7 @@ passed. `build.ps1` runs the gate first and builds nothing if it fails.
 | domain | 100% | pure rules; nothing stops a test reaching every line |
 | application | 100% | every port has a hand-written fake |
 | infrastructure | none | the Linux socket and shared memory cannot run here; error paths such as a failing `fsync` cannot be produced on demand |
-| ui | none | `paint` and `app` are tested in full on behaviour; `theme` and `layout` are values |
+| ui | none | `paint` and `app` are tested in full on behaviour; `theme` is values; `layout` is tested on its geometry (100% measured) |
 
 The domain and application floors were proved by planting an untested
 function in the domain: the gate failed at 99.5% and named it.
@@ -65,9 +65,13 @@ the suite never touches the network. `article` reads pages built with the
 block structure measured on BBC
 article pages, a page with only plain paragraphs and pages with no article
 (sample text, never a copied story); `filestore` and `sysfs` work in
-temporary folders. `qtfb` proves the
-rotation both ways round, the RGB565 packing, the inverse used for taps and
-that an init reply asking for an absurd amount of shared memory is refused.
+temporary folders. `qtfb` proves, for each of AppLoad's four rotation codes,
+where the frame's corners land on the surface (the directions measured on the
+tablet), that the inverse used for taps maps every packed pixel back to its
+frame pixel, that a quarter turn swaps the frame's shape and layout, that a
+frame of the wrong shape or a code outside the four is refused, the RGB565
+packing, that only a size the init message can carry is accepted and that an
+init reply asking for an absurd amount of shared memory is refused.
 
 ### The screen looks as approved
 
@@ -76,8 +80,10 @@ the PNGs in `testdata`: a full dashboard, a stale one with eight headlines and
 no warning, an empty one, the fault screen, the menu, the feed categories at
 their fullest, a feed list with a name too long for its button, a story's
 first, middle and last pages, a story showing only its summary and the
-launcher icon. The menu's and the story page's tests also check that every
-label fits its button; the choice screens' test checks that the grid holds
+launcher icon; then the portrait layout: a dashboard with eight headlines, one
+with a warning and six, an empty one, the fault screen, the menu, the feed
+categories and a story's first and last pages. The menu's and the story page's tests also check, in both layouts, that
+every label fits its button; the choice screens' test checks that the grid holds
 the most choices the rules allow, inside the frame with no button
 overlapping another; another checks that the footer's update line never reaches the
 battery. Partly
@@ -89,17 +95,33 @@ at them before keeping them:
 go test ./internal/ui/paint/ -run Golden -update
 ```
 
+### Both layouts fit
+
+`internal/ui/layout` checks each geometry: every panel, menu button, story
+area and choice button inside the frame with none overlapping another; also
+the portrait headline panel holding eight headlines with no warning and six
+with one, each block tall enough for a title and two lines of description
+(FR-045).
+
 ### The run loop never goes quiet
 
 `internal/ui/app` runs the loop against a fake screen and painter: the cached
 frame comes first, then a refresh at once and then on the interval; the menu
-turns and saves, changes the news feed by category (saving it, emptying the
-headlines and refreshing at once; Back stepping out one screen at a time), closes the run, goes back on Back or after a minute and
-ignores taps outside its buttons, on the dashboard and on a fault screen; a
-tapped headline opens its story, which pages forward and back within its
-pages, falls back to its summary with a logged reason, returns on Back or
-after ten minutes and lets a refresh run meanwhile; a panic gives a fault
-screen and a log line.
+changes the news feed by category (saving it, emptying the headlines and
+refreshing at once; Back stepping out one screen at a time), closes the run,
+goes back on Back or after a minute and ignores taps outside its buttons, on
+the dashboard and on a fault screen; a tapped headline opens its story,
+which pages forward and back within its pages, falls back to its summary
+with a logged reason, returns on Back or after ten minutes and lets a
+refresh run meanwhile; held portrait from the start, taps are read against
+the portrait geometry; a panic gives a fault screen and a log line. The turn
+tests turn the fake screen while each screen shows (the dashboard, the menu,
+a story, a choice screen and a fault screen) and check that it is drawn
+again in the new layout and that the next tap is read against it; the
+dashboard shows the new layout's own number of headlines and a story keeps
+its page or the last it still has. A turn no wait loop takes fails the test
+after five seconds rather than hanging; removing the turn case from the
+story and the choice loops was each seen to fail.
 
 ### The structure holds
 

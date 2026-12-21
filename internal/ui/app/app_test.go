@@ -17,20 +17,29 @@ import (
 
 var (
 	errDown = errors.New("down")
-	menuTap = image.Pt(layout.MenuControl.Min.X+1, layout.MenuControl.Min.Y+1)
+	// geo is the layout the tests' screen starts in.
+	geo     = layout.Landscape
+	menuTap = image.Pt(geo.MenuControl.Min.X+1, geo.MenuControl.Min.Y+1)
 	now     = time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 )
 
+// waitLimit is how long a test waits for the app before failing.
+const waitLimit = 5 * time.Second
+
+// shown is a frame as the screen got it: what it was and the layout it was
+// drawn in, read off the frame's own shape.
 type shown struct {
-	kind     string
-	rotation domain.Rotation
+	kind   string
+	layout domain.Layout
 }
 
-// fakeScreen records frames; the test drives taps and closing.
+// fakeScreen records frames; the test drives taps, turns and closing.
 type fakeScreen struct {
 	mu      sync.Mutex
 	frames  []shown
+	layout  domain.Layout
 	taps    chan image.Point
+	turns   chan struct{}
 	closed  chan struct{}
 	showErr error
 	notify  chan struct{}
@@ -40,24 +49,54 @@ type fakeScreen struct {
 }
 
 func newScreen() *fakeScreen {
-	return &fakeScreen{taps: make(chan image.Point), closed: make(chan struct{}), notify: make(chan struct{}, 64)}
+	return &fakeScreen{layout: geo.Layout, taps: make(chan image.Point), turns: make(chan struct{}),
+		closed: make(chan struct{}), notify: make(chan struct{}, 64)}
 }
 
-func (f *fakeScreen) Show(img *image.RGBA, r domain.Rotation) error {
+func (f *fakeScreen) Show(img *image.RGBA) error {
+	l := domain.LayoutPortrait
+	if img.Rect.Dx() > img.Rect.Dy() {
+		l = domain.LayoutLandscape
+	}
 	f.mu.Lock()
-	f.frames = append(f.frames, shown{kind: string(img.Pix), rotation: r})
+	f.frames = append(f.frames, shown{kind: string(img.Pix), layout: l})
 	f.mu.Unlock()
 	f.notify <- struct{}{}
 	return f.showErr
 }
+
+func (f *fakeScreen) Layout() domain.Layout {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.layout
+}
+
+// turn is the tablet being turned to layout l, as AppLoad reports it. A
+// screen whose wait loop never takes the turn fails the test.
+func (f *fakeScreen) turn(t *testing.T, l domain.Layout) {
+	t.Helper()
+	f.mu.Lock()
+	f.layout = l
+	f.mu.Unlock()
+	select {
+	case f.turns <- struct{}{}:
+	case <-time.After(waitLimit):
+		t.Fatal("no wait loop took the turn")
+	}
+}
+
+func (f *fakeScreen) Turns() <-chan struct{}   { return f.turns }
 func (f *fakeScreen) Taps() <-chan image.Point { return f.taps }
 func (f *fakeScreen) Closed() <-chan struct{}  { return f.closed }
+
+// inPortrait starts the screen held portrait.
+func inPortrait(d *Deps) { d.Screen.(*fakeScreen).layout = domain.LayoutPortrait }
 
 func (f *fakeScreen) wait(t *testing.T) shown {
 	t.Helper()
 	select {
 	case <-f.notify:
-	case <-time.After(5 * time.Second):
+	case <-time.After(waitLimit):
 		t.Fatal("no frame shown")
 	}
 	f.mu.Lock()
@@ -67,34 +106,55 @@ func (f *fakeScreen) wait(t *testing.T) shown {
 	return got
 }
 
-// fakePainter labels frames by writing their kind into the pixels.
-type fakePainter struct{ panicOnDashboard bool }
+// fakePainter labels frames by writing their kind into the pixels; each frame
+// takes the shape of the painter's geometry, so the screen can tell which
+// layout it was drawn in. headlines is how many headlines the dashboard view
+// it last drew held.
+type fakePainter struct {
+	g                layout.Geometry
+	panicOnDashboard bool
+	headlines        *int
+}
 
-func frame(kind string) *image.RGBA { return &image.RGBA{Pix: []byte(kind)} }
+// in is the painter p drawing in geometry g.
+func (p fakePainter) in(g layout.Geometry) fakePainter { p.g = g; return p }
+
+func (p fakePainter) frame(kind string) *image.RGBA {
+	return &image.RGBA{Pix: []byte(kind), Rect: image.Rect(0, 0, p.g.Width, p.g.Height)}
+}
+
+func (p fakePainter) Geometry() layout.Geometry { return p.g }
 
 func (p fakePainter) Dashboard(v application.DashboardView) *image.RGBA {
 	if p.panicOnDashboard {
 		panic("paint bug")
 	}
-	return frame("dashboard:" + v.Updated)
+	if p.headlines != nil {
+		*p.headlines = len(v.News.Headlines)
+	}
+	return p.frame("dashboard:" + v.Updated)
 }
-func (fakePainter) Fault(title, detail string) *image.RGBA {
-	return frame("fault:" + title + ":" + detail)
+func (p fakePainter) Fault(title, detail string) *image.RGBA {
+	return p.frame("fault:" + title + ":" + detail)
 }
-func (fakePainter) Menu() *image.RGBA { return frame(menuFrame) }
+func (p fakePainter) Menu() *image.RGBA { return p.frame(menuFrame) }
 
-// Story frames read "story:<title>:<page>:<note>"; each paragraph is a page.
-func (fakePainter) Story(v application.StoryView, page int) *image.RGBA {
-	return frame(fmt.Sprintf("story:%s:%d:%s", v.Title, page, v.Note))
+// Story frames read "story:<title>:<page>:<note>". Each paragraph is a page
+// in landscape; portrait, being taller, holds two.
+func (p fakePainter) Story(v application.StoryView, page int) *image.RGBA {
+	return p.frame(fmt.Sprintf("story:%s:%d:%s", v.Title, page, v.Note))
 }
 
 // Choice screen frames read "choices:<title>:<marked>".
-func (fakePainter) Choices(title string, _ []string, marked int) *image.RGBA {
-	return frame(fmt.Sprintf("choices:%s:%d", title, marked))
+func (p fakePainter) Choices(title string, _ []string, marked int) *image.RGBA {
+	return p.frame(fmt.Sprintf("choices:%s:%d", title, marked))
 }
-func (fakePainter) StoryPages(v application.StoryView) [][]string {
-	pages := make([][]string, max(len(v.Paragraphs), 1))
-	return pages
+func (p fakePainter) StoryPages(v application.StoryView) [][]string {
+	n := len(v.Paragraphs)
+	if p.g.Layout == domain.LayoutPortrait {
+		n = (n + 1) / 2
+	}
+	return make([][]string, max(n, 1))
 }
 
 const menuFrame = "menu"
@@ -105,7 +165,6 @@ func centre(r image.Rectangle) image.Point { return image.Pt(r.Min.X+r.Dx()/2, r
 type settingsStore struct {
 	s       domain.Settings
 	err     error
-	saved   domain.Rotation
 	saves   int
 	saveErr error
 	feed    domain.Feed
@@ -118,11 +177,6 @@ func (f *settingsStore) SaveFeed(feed domain.Feed) error {
 }
 
 func (f *settingsStore) Load() (domain.Settings, error) { return f.s, f.err }
-func (f *settingsStore) SaveRotation(r domain.Rotation) error {
-	f.saved = r
-	f.saves++
-	return f.saveErr
-}
 
 type snapshots struct {
 	snap domain.Snapshot
@@ -178,7 +232,7 @@ func (warnings) Warnings(context.Context, string) ([]domain.Warning, error) { re
 
 func validSettings() domain.Settings {
 	return domain.Settings{Latitude: 1, Longitude: 1, PlaceName: "Sample Town", Zone: time.UTC, WarningRegion: "se",
-		HeadlineCount: 5, RefreshInterval: 15 * time.Minute, LowBatteryPercent: 20, Rotation: domain.RotationUpright,
+		HeadlineCount: 5, RefreshInterval: 15 * time.Minute, LowBatteryPercent: 20,
 		Feed: domain.Feed{Name: "Sample News", URL: "https://example.com/1"}}
 }
 
@@ -192,9 +246,9 @@ type rig struct {
 	cancel   context.CancelFunc
 }
 
-// start runs the app against fakes; each option may change the collaborators
-// before the run begins.
-func start(t *testing.T, st *settingsStore, p Painter, bat battery, snap snapshots, showErr error, options ...func(*Deps)) *rig {
+// start runs the app against fakes, with p drawing in each layout; each
+// option may change the collaborators before the run begins.
+func start(t *testing.T, st *settingsStore, p fakePainter, bat battery, snap snapshots, showErr error, options ...func(*Deps)) *rig {
 	t.Helper()
 	r := &rig{screen: newScreen(), settings: st, log: &log{}, ticks: make(chan time.Time), waits: make(chan time.Duration, 8), done: make(chan struct{})}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -202,7 +256,8 @@ func start(t *testing.T, st *settingsStore, p Painter, bat battery, snap snapsho
 	r.screen.showErr = showErr
 	refresher := application.NewRefresher(application.Sources{Weather: weather{}, Air: air{}, Warnings: warnings{}, News: news{}}, snap, clock{}, r.log)
 	d := Deps{Settings: st, Snapshots: snap, Battery: bat, Refresher: refresher, Clock: clock{}, Log: r.log,
-		Painter: p, Screen: r.screen, After: func(d time.Duration) <-chan time.Time { r.waits <- d; return r.ticks }}
+		Painters: Painters{Landscape: p.in(layout.Landscape), Portrait: p.in(layout.Portrait)},
+		Screen:   r.screen, After: func(d time.Duration) <-chan time.Time { r.waits <- d; return r.ticks }}
 	for _, option := range options {
 		option(&d)
 	}

@@ -1,0 +1,37 @@
+package paint
+
+import (
+	"os"
+	"testing"
+	"time"
+
+	"remarkablepro-display/internal/application"
+	"remarkablepro-display/internal/domain"
+	"remarkablepro-display/internal/ui/layout"
+)
+
+// The portrait goldens (FR-044), each inspected by eye against
+// PORTRAIT-MOCKUP.svg before it was accepted.
+
+func TestPortraitDashboardMatchesGolden(t *testing.T) {
+	p := painterIn(t, layout.Portrait)
+	eight := application.ComposeView(sampleSettings(), domain.LayoutPortrait, sampleSnapshot(domain.MaxHeadlines, false), domain.Battery{Percent: 97, Charging: true}, nil, sampleAt)
+	golden(t, "portrait-dashboard", p.Dashboard(eight))
+
+	warned := application.ComposeView(sampleSettings(), domain.LayoutPortrait, sampleSnapshot(domain.MaxHeadlines, true), domain.Battery{Percent: 12}, nil, sampleAt.Add(2*time.Hour))
+	golden(t, "portrait-dashboard-warning", p.Dashboard(warned))
+
+	empty := application.ComposeView(sampleSettings(), domain.LayoutPortrait, domain.Snapshot{}, domain.Battery{}, os.ErrNotExist, sampleAt)
+	golden(t, "portrait-dashboard-empty", p.Dashboard(empty))
+}
+
+func TestPortraitScreensMatchGoldens(t *testing.T) {
+	p := painterIn(t, layout.Portrait)
+	golden(t, "portrait-fault", p.Fault("Settings need attention", "settings file /home/root/.config/example/settings.json: invalid setting headlineCount: 99 is outside 5 to 8"))
+	golden(t, "portrait-menu", p.Menu())
+	categories := []string{application.OwnFeeds, "Top stories", "UK", "World", "Technology", "Science", "Sport", "Business"}
+	golden(t, "portrait-choices", p.Choices(application.CategoriesTitle, categories, 5))
+	long := sampleStory(12)
+	golden(t, "portrait-story-first", p.Story(long, 0))
+	golden(t, "portrait-story-last", p.Story(long, len(p.StoryPages(long))-1))
+}

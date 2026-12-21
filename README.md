@@ -9,7 +9,9 @@ the tablet shows.*
 A colour dashboard for the reMarkable Paper Pro: today's weather, a 24-hour
 temperature and rain outlook, five days ahead, air quality, Met Office
 warnings, news headlines and the tablet's battery, refreshed every 15
-minutes. It runs as an AppLoad app and fills the screen in landscape.
+minutes. It runs as an AppLoad app and fills the screen whichever way the
+tablet is held, switching between its landscape and portrait layouts as the
+tablet turns.
 
 > **Commercial licences available.** reMarkablePro-dashboard is free and open
 > source under GPL-3.0. If those terms do not suit what you are building, such
@@ -38,12 +40,13 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 - The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
 - The first active Met Office warning for the configured region.
 - Five to eight headlines from the news feed in use (BBC top stories until
-  another is chosen), newest first. Tap one to read the whole
+  another is chosen), newest first; in portrait, as many as fit in two
+  columns: eight, six while a warning is shown. Tap one to read the whole
   story, a page at a time, with Next, Previous and Back to the dashboard.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
-- A menu button at the bottom right turns the screen round, changes the news
-  feed or closes the dashboard. Feeds are chosen by category from a built-in
+- A menu button at the bottom right changes the news feed or closes the
+  dashboard. Feeds are chosen by category from a built-in
   catalogue of UK and international feeds (Top stories, UK, World,
   Technology, Science, Sport, Business), plus any of your own listed in the
   settings file. There is no typed search.

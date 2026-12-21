@@ -10,7 +10,6 @@ import (
 
 // Wording of the menu's buttons.
 const (
-	MenuTurnLabel  = "Turn the screen"
 	MenuFeedsLabel = "Change news feed"
 	MenuCloseLabel = "Close the dashboard"
 	MenuBackLabel  = "Back"
@@ -31,7 +30,7 @@ const (
 
 // menuButton draws the corner control that opens the menu.
 func (c canvas) menuButton() {
-	r := layout.MenuControl
+	r := c.p.g.MenuControl
 	left := r.Min.X + (r.Dx()-menuBarW)/2
 	top := r.Min.Y + (r.Dy()-((menuBars-1)*menuBarStep+menuBarH))/2
 	for i := range menuBars {
@@ -40,16 +39,16 @@ func (c canvas) menuButton() {
 	}
 }
 
-// Menu draws the menu screen: turn the screen, change the news feed, close
-// the dashboard or go back, each a button far larger than a fingertip.
+// Menu draws the menu screen: change the news feed, close the dashboard or go
+// back, each a button far larger than a fingertip.
 func (p *Painter) Menu() *image.RGBA {
 	c := p.newFrame()
+	g := p.g
 	for _, b := range []struct {
 		r     image.Rectangle
 		label string
 	}{
-		{layout.MenuTurn, MenuTurnLabel}, {layout.MenuFeeds, MenuFeedsLabel},
-		{layout.MenuClose, MenuCloseLabel}, {layout.MenuBack, MenuBackLabel},
+		{g.MenuFeeds, MenuFeedsLabel}, {g.MenuClose, MenuCloseLabel}, {g.MenuBack, MenuBackLabel},
 	} {
 		c.panel(b.r, layout.Radius, menuEdgeWidth, nil, theme.Black)
 		c.text(b.label, b.r.Min.X+b.r.Dx()/2, b.r.Min.Y+b.r.Dy()/2+menuTextDrop, layout.MenuPx, true, theme.Black, Middle)
@@ -62,8 +61,8 @@ func (p *Painter) Menu() *image.RGBA {
 // then Back. A label too long for its button is cut with an ellipsis.
 func (p *Painter) Choices(title string, labels []string, marked int) *image.RGBA {
 	c := p.newFrame()
-	c.text(title, layout.Width/2, layout.ChoiceTitleY, layout.ChoiceTitlePx, true, theme.Black, Middle)
-	buttons := layout.ChoiceButtons(len(labels))
+	c.text(title, p.g.Width/2, layout.ChoiceTitleY, layout.ChoiceTitlePx, true, theme.Black, Middle)
+	buttons := p.g.ChoiceButtons(len(labels))
 	for i, b := range buttons {
 		label, edge := MenuBackLabel, float64(menuEdgeWidth)
 		if i < len(buttons)-1 {

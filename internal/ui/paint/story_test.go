@@ -57,20 +57,22 @@ func TestStoryPageIsHeldInsideTheStory(t *testing.T) {
 
 func TestStoryButtonsAndPageCountFit(t *testing.T) {
 	t.Parallel()
-	c := painter(t).newFrame()
-	for _, b := range []struct {
-		width int
-		label string
-		size  int
-		bold  bool
-	}{
-		{layout.StoryBack.Dx(), StoryBackLabel, layout.StoryButtonPx, true},
-		{layout.StoryPrev.Dx(), StoryPrevLabel, layout.StoryButtonPx, true},
-		{layout.StoryNext.Dx(), StoryNextLabel, layout.StoryButtonPx, true},
-		{layout.StoryPageCount.Dx(), PageCountSample, layout.StoryPx, false},
-	} {
-		if w := c.textWidth(b.label, b.size, b.bold); w >= b.width {
-			t.Errorf("%q is %d wide in a space %d wide", b.label, w, b.width)
+	for _, g := range layouts {
+		c := painterIn(t, g).newFrame()
+		for _, b := range []struct {
+			width int
+			label string
+			size  int
+			bold  bool
+		}{
+			{g.StoryBack.Dx(), StoryBackLabel, layout.StoryButtonPx, true},
+			{g.StoryPrev.Dx(), StoryPrevLabel, layout.StoryButtonPx, true},
+			{g.StoryNext.Dx(), StoryNextLabel, layout.StoryButtonPx, true},
+			{g.StoryPageCount.Dx(), PageCountSample, layout.StoryPx, false},
+		} {
+			if w := c.textWidth(b.label, b.size, b.bold); w >= b.width {
+				t.Errorf("%s: %q is %d wide in a space %d wide", g.Layout, b.label, w, b.width)
+			}
 		}
 	}
 }

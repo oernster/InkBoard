@@ -10,8 +10,10 @@ import (
 	"remarkablepro-display/internal/ui/theme"
 )
 
-// Offsets inside the left-hand panels, measured from each panel's top-left
-// corner on LAYOUT-MOCKUP.svg.
+// Offsets inside the weather panels, measured from each panel's top-left
+// corner on LAYOUT-MOCKUP.svg. Where a panel's size differs between the
+// layouts, the offset is measured from the edge it keeps to (the ...FromRight
+// and ...Up names), so landscape keeps its mock-up positions exactly.
 const (
 	dateX, dateY             = 32, 100
 	sunFromRight             = 300
@@ -27,10 +29,11 @@ const (
 	unitGap, unitY           = 8, 106
 	maxMinX, maxMinY         = 32, 390
 	maxMinGap                = 32
-	iconX, iconY             = 736, 150
-	conditionX, conditionY   = 721, 346
+	iconY, conditionY        = 150, 346
+	iconBeforeReadings       = 220
+	conditionBeforeReadings  = 235
 	placeInset, placeY       = 24, 52
-	readingsX                = 956
+	readingsFromRight        = 320
 	readingIcon              = 24
 	readingValue             = 80
 	readingUnitGap           = 12
@@ -42,16 +45,22 @@ const (
 	uvTextY                  = 382
 	uvGap                    = 24
 	plotLeft, plotRight      = 116, 30
-	plotTop, plotBottom      = 62, 462
+	plotTop, plotBottomUp    = 62, 98
 	axisLabelX, axisLabelUp  = 96, 10
 	gridDash, gridWidth      = 8, 2
 	curveWidth               = 10
 	rainScale                = 0.5
 	rainBarShare             = 0.7
-	hourLabelY, legendY      = 510, 545
-	dayNameY, dayIconY       = 80, 180
-	dayIconScale             = 0.6
-	dayTempY, dayTempGap     = 340, 8
+	hourLabelUp, legendUp    = 50, 15
+	dayNameY                 = 80
+	// dayIconScale is the icon's size when the day name and temperatures
+	// are dayIconSpan apart, as on LAYOUT-MOCKUP.svg; a shorter panel
+	// shrinks it in proportion so it clears both.
+	dayIconScale, dayIconSpan = 0.6, 260
+	dayTempUp, dayTempGap     = 36, 8
+	// The day's icon sits this share of the way from the day name down to
+	// the temperatures.
+	dayIconNum, dayIconDen = 5, 13
 )
 
 const (
@@ -69,7 +78,7 @@ const (
 )
 
 func (c canvas) header(v application.DashboardView) {
-	r := layout.Header
+	r := c.p.g.Header
 	c.panel(r, layout.Radius, layout.Border, nil, theme.Black)
 	room := r.Max.X - sunFromRight - sunRadiusSmall - sunTextGap - (r.Min.X + dateX)
 	c.text(v.Date, r.Min.X+dateX, r.Min.Y+dateY, c.fitSize(v.Date, room, layout.DatePx), false, theme.Black, Start)
@@ -114,7 +123,7 @@ func (c canvas) message(r image.Rectangle, text string) {
 }
 
 func (c canvas) current(v application.DashboardView) {
-	r := layout.Current
+	r := c.p.g.Current
 	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
 	c.text(v.PlaceName, r.Max.X-placeInset, r.Min.Y+placeY, layout.PlacePx, false, theme.Black, End)
 	w := v.Weather
@@ -128,10 +137,10 @@ func (c canvas) current(v application.DashboardView) {
 		end = c.text(labelMax+w.Max, r.Min.X+maxMinX, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Max, Start)
 		c.text(labelMin+w.Min, end+maxMinGap, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Min, Start)
 	}
-	c.weather(w.Condition, w.IsDay, float64(r.Min.X+iconX), float64(r.Min.Y+iconY), 1)
-	c.text(w.Condition.String(), r.Min.X+conditionX, r.Min.Y+conditionY, layout.ConditionPx, false, theme.Black, Middle)
+	x := r.Max.X - readingsFromRight
+	c.weather(w.Condition, w.IsDay, float64(x-iconBeforeReadings), float64(r.Min.Y+iconY), 1)
+	c.text(w.Condition.String(), x-conditionBeforeReadings, r.Min.Y+conditionY, layout.ConditionPx, false, theme.Black, Middle)
 
-	x := r.Min.X + readingsX
 	c.windArrow(w.WindTowards, float64(x+readingIcon), float64(r.Min.Y+windY), theme.WindBand(w.WindBand))
 	c.reading(w.WindKmh, unitKmh, x+readingValue, r.Min.Y+windTextY)
 	c.droplet(float64(x+readingIcon), float64(r.Min.Y+humidityY))
@@ -154,7 +163,7 @@ func (c canvas) reading(value, unit string, x, y int) {
 }
 
 func (c canvas) chart(v application.DashboardView) {
-	r := layout.Chart
+	r := c.p.g.Chart
 	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
 	w := v.Weather
 	if !w.HasData {
@@ -166,7 +175,7 @@ func (c canvas) chart(v application.DashboardView) {
 		return
 	}
 	left, right := float64(r.Min.X+plotLeft), float64(r.Max.X-plotRight)
-	top, bottom := float64(r.Min.Y+plotTop), float64(r.Min.Y+plotBottom)
+	top, bottom := float64(r.Min.Y+plotTop), float64(r.Max.Y-plotBottomUp)
 	lo, hi := w.Axis[0].Value, w.Axis[len(w.Axis)-1].Value
 	yFor := func(t float64) float64 { return bottom - (t-lo)/(hi-lo)*(bottom-top) }
 	for _, tick := range w.Axis {
@@ -186,17 +195,17 @@ func (c canvas) chart(v application.DashboardView) {
 		half := step * rainBarShare / 2
 		c.fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
 		if h.Label != "" {
-			c.text(h.Label, int(x), r.Min.Y+hourLabelY, layout.AxisPx, false, theme.Black, Middle)
+			c.text(h.Label, int(x), r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, Middle)
 		}
 	}
 	c.polyline(pts, curveWidth, func(i int) color.Color {
 		return theme.Temperature((w.Hours[i-1].TemperatureC + w.Hours[i].TemperatureC) / 2)
 	})
-	c.text(rainLegend, int(right), r.Min.Y+legendY, layout.AxisPx, false, theme.Water, End)
+	c.text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, End)
 }
 
 func (c canvas) forecast(v application.DashboardView) {
-	r := layout.Forecast
+	r := c.p.g.Forecast
 	c.panel(r, layout.Radius, layout.Border, nil, edge(v.Weather.Stale))
 	days := v.Weather.Days
 	if !v.Weather.HasData {
@@ -207,11 +216,15 @@ func (c canvas) forecast(v application.DashboardView) {
 		return
 	}
 	colW := r.Dx() / application.ForecastDays
+	tempY := r.Max.Y - dayTempUp
+	span := tempY - r.Min.Y - dayNameY
+	iconY := r.Min.Y + dayNameY + span*dayIconNum/dayIconDen
+	iconScale := dayIconScale * min(1, float64(span)/dayIconSpan)
 	for i, d := range days {
 		cx := r.Min.X + colW*i + colW/2
 		c.text(d.Name, cx, r.Min.Y+dayNameY, layout.DayNamePx, false, theme.Black, Middle)
-		c.weather(d.Condition, true, float64(cx), float64(r.Min.Y+dayIconY), dayIconScale)
-		c.text(d.Max, cx-dayTempGap, r.Min.Y+dayTempY, layout.DayTempPx, false, theme.Max, End)
-		c.text(d.Min, cx+dayTempGap, r.Min.Y+dayTempY, layout.DayTempPx, false, theme.Min, Start)
+		c.weather(d.Condition, true, float64(cx), float64(iconY), iconScale)
+		c.text(d.Max, cx-dayTempGap, tempY, layout.DayTempPx, false, theme.Max, End)
+		c.text(d.Min, cx+dayTempGap, tempY, layout.DayTempPx, false, theme.Min, Start)
 	}
 }

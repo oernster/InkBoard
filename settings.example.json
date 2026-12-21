@@ -7,7 +7,6 @@
   "headlineCount": 6,
   "refreshMinutes": 15,
   "lowBatteryPercent": 20,
-  "rotation": 0,
   "feeds": [
     { "name": "Sample News", "url": "https://example.com/news.xml" }
   ],
