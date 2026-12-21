@@ -31,12 +31,6 @@ type NewsSource interface {
 	Headlines(ctx context.Context, url string) ([]news.Headline, error)
 }
 
-// ArticleSource reads a story's text from its web page as paragraphs, in
-// order (FR-034); a page with no article text gives none and no error.
-type ArticleSource interface {
-	Article(ctx context.Context, link string) ([]string, error)
-}
-
 // BatteryReader reads the tablet's charge state.
 type BatteryReader interface {
 	Battery() (domain.Battery, error)

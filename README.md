@@ -42,7 +42,8 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
 - Five to eight headlines from the news feed in use (BBC top stories until
   another is chosen), newest first; in portrait, as many as fit in two
   columns: eight, six while a warning is shown. Tap one to read the whole
-  story, a page at a time, with Next, Previous and Back to the dashboard.
+  story with its pictures and captions, a page at a time, with Next,
+  Previous and Back to the dashboard.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
 - A menu button at the bottom right changes the news feed or closes the
@@ -97,7 +98,7 @@ the settings file, updating, the log and removing it again.
 | Language | Go, no CGO, one static `linux/arm64` binary |
 | Screen | AppLoad's qtfb window, RGB565 |
 | Drawing | `golang.org/x/image` (vector shapes, OpenType text), DejaVu Sans |
-| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, BBC News RSS and the story pages it links to |
+| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, BBC News RSS and the story pages and pictures it links to |
 | Story pages | `golang.org/x/net/html` |
 
 ## Build and test

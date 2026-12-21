@@ -82,7 +82,7 @@ type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(news.Fe
 type Clock         interface { Now() time.Time }
 ```
 
-The story's source (`story.Source`) and the logger (`logging.Logger`) are
+The story's sources (`story.Source`, `story.Pictures`) and the logger (`logging.Logger`) are
 the shared module's ports.
 
 | Use case | Does | Serves |
@@ -90,7 +90,7 @@ the shared module's ports.
 | `Refresher.Refresh` | fetches the four sources at once, each with a 20 s timeout and its own recover; keeps each success with its fetch time, keeps the previous panel on failure, saves the snapshot | FR-022, FR-023, NFR-NET-001/002 |
 | `ComposeView` | turns settings, the layout the screen is in, snapshot, battery and the moment into a `DashboardView`: every string formatted, every time local, every band chosen, the temperature axis picked, the headlines cut to the layout's own limit | FR-001 to FR-021, FR-029, FR-045 |
 | `ChooseFeed` | puts a feed in use and saves it, dropping the old feed's headlines so they never appear under the new name; a failed save still changes the feed | FR-040 |
-| `story.Compose` (shared) | fetches a story's text; falls back to the feed's summary with the reason when there is no https link, the fetch fails or the page has no text; given `Settings.Local`, so I-3 holds | FR-034, FR-037 |
+| `story.Compose` (shared) | fetches a story's text, then its pictures at once (at most 12), a picture that cannot be had keeping its caption; falls back to the feed's summary with the reason when there is no https link, the fetch fails or the page has no text; given `Settings.Local`, so I-3 holds | FR-034, FR-037 |
 | `catalogue` (shared) | the category list with "My feeds" first, the names on each screen and the one in use | FR-040 |
 
 `DashboardView` is plain data. The painter never formats a reading or
@@ -103,7 +103,8 @@ converts a time; it places what it is given.
 | `openmeteo` | `WeatherSource`, `AirSource` | `wind_speed_unit=kmh`; `timezone=<zone>` so daily figures follow local days; `timeformat=unixtime` so every time is an instant (I-3); mismatched arrays refused |
 | `metoffice` | `WarningSource` (Met Office regional) | reads the feed with the shared RSS parser (`feeds.Fetch`); an empty channel is "no warnings" |
 | `feeds` (shared) | `NewsSource` (the feed in use), the built-in `Catalogue` | each headline keeps its link; `DefaultFeed` is the catalogue's first, BBC News top stories |
-| `article` (shared) | `story.Source` | reads a story's paragraphs from its page inside `<article>`: the `data-block="text"` and `subheadline` blocks measured on BBC pages, else every paragraph outside a figure, aside or nav; a page capped at 4 MiB |
+| `article` (shared) | `story.Source` | reads a story's paragraphs and pictures from its page inside `<article>`: the `data-block="text"`, `subheadline` and `image` blocks measured on BBC pages, else the WordPress `wp-block-paragraph`, `wp-block-heading` and `wp-block-image` blocks measured on New Scientist pages, else every paragraph outside an aside or nav plus each figure's picture; a page capped at 4 MiB |
+| `picture` (shared) | `story.Pictures` | JPEG or PNG, at most 8 MiB and 4096 px a side, checked before decoding |
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
 | `filestore` | `SettingsStore`, `SnapshotStore` | JSON written through a temporary file and a rename; `SaveFeed` keeps every other key; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
 | `qtfb` (shared) | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
@@ -187,13 +188,17 @@ fault screen, since without valid settings there is no feed list. A fault
 screen follows the tablet's turn like every other screen.
 
 A tap on a headline shows its story page at once with the feed's summary and
-"Fetching the full text", then the text the `article` reader found, split
-into pages that fit. Next and Previous move a page. "Back to the dashboard"
+"Fetching the full text", then the text and pictures the `article` reader
+found, each picture with its caption, split into pages that fit; a picture
+never splits across pages. The headline is drawn whole (up to four lines);
+one longer than two lines moves the page under it down. Next and Previous move a page. "Back to the dashboard"
 returns, as do ten minutes without a tap. A refresh that falls due meanwhile
 still runs; the dashboard shows its result on return. With no https link, a
 failed fetch or no text on the page, the summary stays with a line saying
 why (FR-037). The fetch happens on the run loop, so a tap during it waits for
-it, at most the 20 s source timeout.
+it: the page, then its pictures together, each at most the 20 s source
+timeout. Every picture the page shows is drawn, the BBC's newsletter banners
+included, since their markup is the same as a story's photographs.
 
 ## 4. Files on the tablet
 

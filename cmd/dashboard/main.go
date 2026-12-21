@@ -16,6 +16,7 @@ import (
 
 	"remarkablepro-common/infrastructure/article"
 	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/picture"
 	"remarkablepro-common/infrastructure/qtfb"
 	"remarkablepro-common/infrastructure/runtime"
 	"remarkablepro-display/internal/application"
@@ -109,6 +110,7 @@ func run() int {
 		Battery:   sysfs.NewBattery(sysfs.PowerSupplyRoot),
 		Refresher: refresher,
 		Articles:  article.New(httpClient),
+		Pictures:  picture.New(httpClient),
 		Catalogue: feeds.Catalogue,
 		Clock:     clock,
 		Log:       log,

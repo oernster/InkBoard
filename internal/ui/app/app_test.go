@@ -156,12 +156,12 @@ func (p fakePainter) Story(v story.View, page int) *image.RGBA {
 func (p fakePainter) Choices(title string, _ []string, marked int) *image.RGBA {
 	return p.frame(fmt.Sprintf("choices:%s:%d", title, marked))
 }
-func (p fakePainter) StoryPages(v story.View) [][]string {
-	n := len(v.Paragraphs)
+func (p fakePainter) StoryPages(v story.View) int {
+	n := len(v.Body)
 	if p.g.Layout == surface.Portrait {
 		n = (n + 1) / 2
 	}
-	return make([][]string, max(n, 1))
+	return max(n, 1)
 }
 
 const menuFrame = "menu"

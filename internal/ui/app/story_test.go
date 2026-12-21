@@ -22,7 +22,13 @@ type articles struct {
 	err        error
 }
 
-func (f articles) Article(context.Context, string) ([]string, error) { return f.paragraphs, f.err }
+func (f articles) Article(context.Context, string) ([]story.Part, error) {
+	var parts []story.Part
+	for _, p := range f.paragraphs {
+		parts = append(parts, story.Part{Text: p})
+	}
+	return parts, f.err
+}
 
 // storyRig is a rig with a story open; timeouts fires the story's timeout
 // alone, since every other wait shares the rig's ticks.

@@ -34,7 +34,7 @@ func headlineAt(g layout.Geometry, v application.DashboardView, p image.Point) (
 func (a *App) story(ctx context.Context, s domain.Settings, h news.Headline,
 	next <-chan time.Time, refresh func() <-chan time.Time) (choice, <-chan time.Time) {
 	full := func() story.View {
-		v, err := story.Compose(ctx, a.d.Articles, s.Local, h)
+		v, err := story.Compose(ctx, a.d.Articles, a.d.Pictures, s.Local, h)
 		if err != nil {
 			a.d.Log.Printf("%v", err)
 		}

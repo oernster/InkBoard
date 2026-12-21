@@ -75,6 +75,7 @@ type Deps struct {
 	Battery   application.BatteryReader
 	Refresher application.Refresher
 	Articles  story.Source
+	Pictures  story.Pictures
 	// Catalogue is the built-in list of feeds by category (FR-042).
 	Catalogue []news.Category
 	Clock     application.Clock

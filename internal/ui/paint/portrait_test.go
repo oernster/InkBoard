@@ -36,5 +36,5 @@ func TestPortraitScreensMatchGoldens(t *testing.T) {
 	golden(t, "portrait-choices", p.Choices(catalogue.Title, categories, 5))
 	long := sampleStory(12)
 	golden(t, "portrait-story-first", p.Story(long, 0))
-	golden(t, "portrait-story-last", p.Story(long, len(p.StoryPages(long))-1))
+	golden(t, "portrait-story-last", p.Story(long, p.StoryPages(long)-1))
 }
