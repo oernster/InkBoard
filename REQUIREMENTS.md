@@ -527,6 +527,98 @@ Acceptance: in both layouts the panels start below the banner and fit the
 screen; tapping a headline just inside its corner opens it; tapping the
 menu button opens the menu; a tap on the banner opens nothing.
 
+### Place lookup and US warnings (proposed 2026-12-21, asked for by the owner)
+
+Reason: the owner asked for a place to be found by software rather than by
+reading lists of codes: a UK or US postcode, any country's postcode, a
+place name or coordinates. Decided with the owner on 2026-12-21: the lookup
+runs on a computer before deploying, never on the tablet; every lookup ends
+in coordinates, from which the rest follows; readings stay metric
+everywhere (NFR-UNITS-001 unchanged); air quality keeps the European index
+everywhere. Services measured on 2026-12-21 with public sample places
+(SW1A 1AA, 10001, 10115, Paris): see 3.3.
+
+**FR-049 Place lookup command** (Must)
+When the owner runs `cmd/place` with one of these (a postcode with its
+country; a place name; a latitude with a longitude), the command shall
+write `latitude`, `longitude`, `placeName`, `timeZone` and `warnings`
+into the settings file it is given (plus `warningRegion` for the Met
+Office), keeping every other key as it was. A UK postcode (country `gb`) is looked up at
+postcodes.io; any other country's postcode at Zippopotam.us; a place name
+at Open-Meteo's geocoding. The place's own name is written as `placeName`;
+`-label` replaces it.
+Acceptance (measured answers):
+- Given `-country gb -postcode "SW1A 1AA"`, the file holds latitude
+  51.50101, longitude -0.141563, placeName "Westminster", timeZone
+  "Europe/London", warnings "metoffice", warningRegion "se".
+- Given `-country us -postcode 10001`, the file holds 40.7484, -73.9967,
+  "New York City", "America/New_York", warnings "nws".
+- Given `-country de -postcode 10115`, the file holds 52.532, 13.3922,
+  "Berlin", "Europe/Berlin", warnings "none".
+- Given `-lat 48.85 -lon 2.35 -label Paris`, the file holds those
+  coordinates, "Paris", "Europe/Paris", warnings "none".
+
+**FR-049a Lookup that finds several places** (Must)
+If a place name or postcode matches more than one place, then the command
+shall list the matches, numbered, with their region and country, leave the
+file unchanged and exit with a failure; `-pick <n>` chooses one.
+Acceptance: `-name Paris` lists "1 Paris, Île-de-France, FR" and "2 Paris,
+Texas, US" and changes nothing; `-name Paris -pick 2` writes 33.66, -95.56
+and "America/Chicago".
+
+**FR-049b Lookup that fails** (Must)
+If the service finds nothing, cannot be reached, answers with something
+unreadable or gives a name longer than `placeName` allows without
+`-label`, then the command shall say which input and which service, leave
+the file unchanged and exit with a failure.
+Acceptance: `-country zz -postcode 12345` reports that Zippopotam.us knows no
+such postcode (it answers 404) and the file is byte for byte unchanged.
+
+**FR-050 Time zone from coordinates** (Must)
+When the command has coordinates, it shall read the time zone for them from
+Open-Meteo (`timezone=auto`), whatever the coordinates came from.
+Acceptance: 40.7484, -73.9967 gives "America/New_York" (measured).
+
+**FR-051 Warning source by country** (Must)
+When the place is in the UK, the command shall choose the Met Office and the
+region holding it; in the US, the National Weather Service; elsewhere, no
+warnings. A UK place given by name or coordinates gets its region from the
+nearest postcode (postcodes.io reverse lookup). England's regions, Wales and
+Northern Ireland map from postcodes.io's region and country; Scotland's six
+regions from its council area (OQ-PLACE-1).
+Acceptance: SW1A 1AA (region London) gives "se"; a place in Wales gives "wl";
+10001 gives "nws".
+
+**FR-052 US warnings** (Must)
+While the settings name the National Weather Service, the dashboard shall
+show the first active alert for its coordinates in the warning strip, its
+headline as the text, coloured by severity: Minor and Moderate yellow,
+Severe amber, Extreme red, Unknown grey; "NWS" on the strip's border
+(FR-047). With no active alert the strip is not shown, as with the Met
+Office.
+Acceptance: an alert of severity Severe draws an amber strip with its
+headline; an empty answer draws none.
+
+**FR-053 Warnings setting** (Must; amends FR-027)
+The settings file shall take `warnings` as "metoffice", "nws" or "none";
+`warningRegion` is needed only for "metoffice". A file with
+`warningRegion` and no `warnings` key reads as "metoffice", so a file
+written before this change keeps working.
+Acceptance: the owner's present file (warningRegion "se", no `warnings`)
+validates unchanged; `"warnings": "metoffice"` without a region names
+warningRegion as the fault (FR-028).
+
+Open question OQ-PLACE-1 (owner: Claude, before FR-051 is built): which
+Scottish council areas fall in each of the Met Office's six Scottish
+regions. To be read from a Met Office source and recorded with it, not
+written from memory; until then a Scottish place is refused with a message
+asking for `-region`.
+
+This amends NFR-PRIV-001: the tablet also sends its coordinates to the
+National Weather Service when the settings name it. The lookup sends the
+postcode or place name typed to the services above, from the computer
+only, once.
+
 ### 3.2 Non-functional requirements
 
 | ID | Requirement | Measured by |
@@ -563,6 +655,10 @@ only purple keeps white.
 | Warnings | `https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/<region>`; an empty channel means no warnings | None | Fetched 2026-12-21 |
 | News | `https://feeds.bbci.co.uk/news/<section>/rss.xml`; items carry title, description, link, guid, pubDate, media:thumbnail | None | Fetched 2026-12-21 |
 | Geocoding (setup only) | `https://api.postcodes.io/postcodes/<postcode>` gives latitude and longitude | None | Fetched 2026-12-21 |
+| UK reverse lookup (setup only) | `https://api.postcodes.io/postcodes?lon=<lon>&lat=<lat>` gives the nearest postcode with its region | None | Docs only; to measure |
+| Postcodes elsewhere (setup only) | `https://api.zippopotam.us/<country>/<postcode>` gives places with latitude, longitude and state; 404 when unknown; UK outward codes only | None | Fetched 2026-12-21 |
+| Place names (setup only) | `https://geocoding-api.open-meteo.com/v1/search?name=<name>` gives matches with latitude, longitude, timezone, admin1, country_code | None | Fetched 2026-12-21 |
+| US warnings | `https://api.weather.gov/alerts/active?point=<lat>,<lon>` (GeoJSON; a User-Agent is sent); each alert has event, severity, headline | None | Fetched 2026-12-21 |
 | Battery | the sysfs files in 2.3 | n/a | Read over SSH 2026-12-21 |
 
 ### 3.4 Data requirements
