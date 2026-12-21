@@ -18,7 +18,9 @@ how the dashboard uses it. Run both after changing the shared module.
 .\test.ps1
 ```
 
-It runs these in order, stopping at the first failure:
+`test.ps1` runs the shared module's `gate.ps1` over this tree, the gate
+every reMarkablePro repository runs. It runs these in order, stopping at
+the first failure:
 
 1. `gofmt -l` over `cmd`, `internal` and `tests`: nothing may be listed.
 2. `go vet ./...` on this machine.

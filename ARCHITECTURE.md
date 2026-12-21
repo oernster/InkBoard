@@ -13,7 +13,7 @@ screen layouts in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) (landscape) and
 | # | Invariant | Enforced by |
 |---|---|---|
 | I-1 | Dependencies point inwards: `ui → application → domain ← infrastructure`, across this module and the shared one alike; only `cmd` sees both infrastructure and ui | `tests/structural/structural_test.go`, which runs the shared guards (`remarkablepro-common/archtest`, boundaries) |
-| I-2 | The domain imports no I/O, concurrency or randomness package and never reads the wall clock | the same guard (forbidden imports and `time.Now`-style calls) |
+| I-2 | The domain imports no I/O, concurrency or randomness package and never reads the wall clock | the same guard (forbidden imports; `time.Now` and the like, called or taken as a value) |
 | I-3 | Every time shown is turned into the configured zone in one place, `Settings.Local` | `internal/domain/settings_test.go` (`TestLocalFollowsDaylightSaving`); by review elsewhere, no scan |
 | I-4 | One home per colour: `internal/ui/theme`, which takes black, white and red from the shared theme | structural guard (colour home); geometry in `ui/layout` and URLs in their adapter are held by review |
 | I-5 | No user-specific data in source, tests or docs: no postcode, no email address | structural guard (no user data) |

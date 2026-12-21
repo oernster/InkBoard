@@ -3,12 +3,9 @@ package domain
 import (
 	"time"
 
+	"remarkablepro-common/domain/freshness"
 	"remarkablepro-common/domain/news"
 )
-
-// StaleAfterCycles is how many refresh intervals data may age before it is
-// marked stale (FR-003).
-const StaleAfterCycles = 2
 
 // Panel is one source's latest good data and when it was fetched. A zero
 // Panel has no data yet (FR-024).
@@ -23,10 +20,11 @@ func Fresh[T any](value T, at time.Time) Panel[T] {
 	return Panel[T]{Value: value, FetchedAt: at, HasData: true}
 }
 
-// Stale reports whether the data is older than StaleAfterCycles intervals.
-// A panel with no data is not stale; it is empty.
+// Stale reports whether the data is older than the shared rule allows
+// (freshness.StaleAfterCycles intervals, FR-003). A panel with no data is
+// not stale; it is empty.
 func (p Panel[T]) Stale(now time.Time, interval time.Duration) bool {
-	return p.HasData && now.Sub(p.FetchedAt) > StaleAfterCycles*interval
+	return p.HasData && freshness.Stale(p.FetchedAt, now, interval)
 }
 
 // Snapshot is the latest good data from every source.

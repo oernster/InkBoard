@@ -25,11 +25,11 @@ const (
 	CreditsPrefix  = "Data: Open-Meteo.com (CC BY 4.0), CAMS, Met Office, "
 	unknownBattery = "-%"
 	// UpdatedPrefix and NotUpdated are the two forms of the footer's update
-	// line; the painter's fitting test measures both.
-	UpdatedPrefix = "Updated "
-	NotUpdated    = "No data yet"
-	// ClockSample is the update line's time at its widest.
-	ClockSample = "00:00"
+	// line and ClockSample its widest time, the shared stamp package's; the
+	// painter's fitting test measures both.
+	UpdatedPrefix = stamp.UpdatedPrefix
+	NotUpdated    = stamp.NotUpdated
+	ClockSample   = stamp.ClockSample
 )
 
 // DashboardView is everything the screen shows, already formatted. The UI only
@@ -148,11 +148,7 @@ func ComposeView(s domain.Settings, l surface.Layout, snap domain.Snapshot, batt
 		Battery:       composeBattery(battery, batteryErr, s.LowBatteryPercent),
 		Credits:       CreditsPrefix + s.Feed.Name,
 	}
-	if last := snap.LastUpdate(); !last.IsZero() {
-		v.Updated = UpdatedPrefix + s.Local(last).Format(stamp.Clock)
-	} else {
-		v.Updated = NotUpdated
-	}
+	v.Updated = stamp.Updated(s.Local, snap.LastUpdate())
 	return v
 }
 

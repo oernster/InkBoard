@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"remarkablepro-common/domain/freshness"
 	"remarkablepro-common/domain/news"
 )
 
@@ -140,10 +141,10 @@ func TestPanelStaleness(t *testing.T) {
 	interval := 15 * time.Minute
 	at := time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 	p := Fresh(1, at)
-	if p.Stale(at.Add(StaleAfterCycles*interval), interval) {
+	if p.Stale(at.Add(freshness.StaleAfterCycles*interval), interval) {
 		t.Error("exactly two intervals old must not be stale")
 	}
-	if !p.Stale(at.Add(StaleAfterCycles*interval+time.Second), interval) {
+	if !p.Stale(at.Add(freshness.StaleAfterCycles*interval+time.Second), interval) {
 		t.Error("older than two intervals must be stale")
 	}
 	var empty Panel[int]
