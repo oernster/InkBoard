@@ -10,6 +10,12 @@
   --paper:     #ffffff; /* theme.White */
   --ink:       #000000; /* theme.Black */
   --ink-rgb:   0, 0, 0;
+  /* The page is not the theme's white: pure white across a whole browser
+     window glared. It takes the tone of e-ink paper instead, with cards a
+     step lighter; the screenshots keep their white, as the tablet does. */
+  --page:      #dddbd5;
+  --page-rgb:  221, 219, 213;
+  --card:      #e9e7e2;
   --text-2:    rgba(var(--ink-rgb), 0.74);
   --text-3:    rgba(var(--ink-rgb), 0.6);
   --surface:   rgba(var(--ink-rgb), 0.035);
@@ -30,7 +36,7 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -41,7 +47,7 @@ body > nav {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--page-rgb), 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
@@ -167,7 +173,7 @@ h1 .accent { color: var(--accent-text); }
 @media (min-width: 700px) and (max-width: 1019px) {
   .features-grid > .feat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-.feat { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 1.75rem; transition: border-color 0.2s, transform 0.2s; }
+.feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.75rem; transition: border-color 0.2s, transform 0.2s; }
 .feat:hover { border-color: var(--line-2); transform: translateY(-3px); }
 .feat h3 { font-size: 0.975rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
 .feat p { font-size: 0.9rem; color: var(--text-2); line-height: 1.65; }
