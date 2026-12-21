@@ -15,6 +15,7 @@ import (
 	"remarkablepro-common/domain/news"
 	"remarkablepro-common/infrastructure/atomic"
 	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/jsonkey"
 )
 
 const (
@@ -113,29 +114,7 @@ func (f settingsFile) feeds(fallback news.Feed) (news.Feed, []news.Feed) {
 
 // SaveFeed rewrites only the feed in use, keeping every other key as written.
 func (s Settings) SaveFeed(f news.Feed) error {
-	return s.saveKey("feed", feeds.EntryOf(f))
-}
-
-// saveKey sets one top-level key of the settings file to value.
-func (s Settings) saveKey(key string, value any) error {
-	raw, err := os.ReadFile(s.path)
-	if err != nil {
-		return err
-	}
-	fields := map[string]json.RawMessage{}
-	if err := json.Unmarshal(raw, &fields); err != nil {
-		return err
-	}
-	encoded, err := json.Marshal(value)
-	if err != nil {
-		return err
-	}
-	fields[key] = encoded
-	out, err := json.MarshalIndent(fields, "", "  ")
-	if err != nil {
-		return err
-	}
-	return atomic.Write(s.path, append(out, '\n'))
+	return jsonkey.Set(s.path, "feed", feeds.EntryOf(f))
 }
 
 // Snapshots implements the application's SnapshotStore.

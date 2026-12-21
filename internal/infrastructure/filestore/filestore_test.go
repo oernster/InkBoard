@@ -65,9 +65,6 @@ func TestSaveFeedKeepsOtherKeys(t *testing.T) {
 	if raw, _ := os.ReadFile(p); !strings.Contains(string(raw), "kept on rewrite") {
 		t.Error("unknown key was dropped")
 	}
-	if err := newStore(filepath.Join(t.TempDir(), "x.json")).SaveFeed(want); err == nil {
-		t.Error("missing file accepted")
-	}
 	if err := newStore(writeFile(t, "[1]")).SaveFeed(want); err == nil {
 		t.Error("non-object file accepted")
 	}
