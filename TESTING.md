@@ -86,11 +86,12 @@ the PNGs in `testdata`: a full dashboard, a stale one with eight headlines and
 no warning, an empty one, the fault screen, the menu, the feed categories at
 their fullest, a feed list with a name too long for its button, a story's
 first, middle and last pages, a story showing only its summary, a story
-opening with a picture and its caption; then the portrait layout: a dashboard with eight headlines, one
+opening with a picture and its caption, the units choice, a dashboard in
+imperial units; then the portrait layout: a dashboard with eight headlines, one
 with a warning and six, an empty one, the fault screen, the menu, the feed
-categories, a story's first and last pages under a three-line headline and
-a story with a picture. The menu's and the story page's tests also check, in both layouts, that
-every label fits its button; the choice screens' test checks that the grid holds
+categories, a story's first and last pages under a three-line headline,
+a story with a picture and a dashboard in imperial units. The menu's and the story page's tests also check, in both layouts, that
+every label fits its button, as does each units choice with all its marks; the choice screens' test checks that the grid holds
 the most choices the rules allow, inside the frame with no button
 overlapping another; another checks that the footer's update line never reaches the
 battery. Every dashboard image carries the feed's name on the headline
@@ -101,7 +102,10 @@ clear of the widest weather icon, which is itself checked against the reach
 the layout allows; the UV row beside the maximum and minimum stays inside the
 panel for every band, after the widest maximum and minimum and after none,
 clear of the index, the pressure and the condition; each band's text colour
-clears the large-text contrast minimum. Each check was seen to
+clears the large-text contrast minimum. The forecast row is checked with
+its widest values, "104°F" and "-20°C": each fits half its day's column
+at no less than 36 px, the columns clear of the border, while values that
+fit keep 52 px (FR-015 Amendment 1). Each check was seen to
 fail with its rule broken. A test was seen to fail with the label left
 undrawn; another failed with the name left out of the view. Partly
 transparent pixels may differ by one step in 256, the rounding PNG's storage
@@ -128,7 +132,8 @@ screens' geometry and are checked in the shared module.
 (`testkit.Screen`) and a fake painter: the cached
 frame comes first, then a refresh at once and then on the interval; the menu
 changes the news feed by category (saving it, emptying the headlines and
-refreshing at once; Back stepping out one screen at a time), closes the run,
+refreshing at once; Back stepping out one screen at a time), changes the
+units (saving them and drawing again; Back saving nothing), closes the run,
 goes back on Back or after a minute and ignores taps outside its buttons, on
 the dashboard and on a fault screen; a tapped headline opens its story,
 which pages forward and back within its pages, falls back to its summary

@@ -75,7 +75,10 @@ const (
 	// are dayIconSpan apart, as on LAYOUT-MOCKUP.svg; a shorter panel
 	// shrinks it in proportion so it clears both.
 	dayIconScale, dayIconSpan = 0.6, 260
-	dayTempUp, dayTempGap     = 36, 8
+	// Each forecast temperature starts dayTempGap from its column's
+	// middle and ends at least dayTempEdge short of its edge, so a day's
+	// pair sits closer together than two days' temperatures do.
+	dayTempUp, dayTempGap, dayTempEdge = 36, 4, 8
 	// The day's icon sits this share of the way from the day name down to
 	// the temperatures.
 	dayIconNum, dayIconDen = 5, 13
@@ -83,12 +86,9 @@ const (
 
 const (
 	rainLegend   = "bars: chance of rain"
-	lineLegend   = "line: temperature (°C)"
 	timeLegend   = "Time"
 	noWeather    = "Weather: no data yet"
 	noOutlook    = "No hourly forecast"
-	unitCelsius  = "°C"
-	unitKmh      = "km/h"
 	unitPercent  = "%"
 	labelMax     = "Max "
 	labelMin     = "Min "
@@ -125,8 +125,14 @@ func (c frame) header(v application.DashboardView) {
 // fitSize is the largest size up to want at which s fits room, never below
 // the legibility floor (NFR-LEGIBLE-001).
 func (c frame) fitSize(s string, room, want int, bold bool) int {
+	return c.fitDown(s, room, want, layout.MinReadingPx, bold)
+}
+
+// fitDown is the largest size from want down to floor at which s fits
+// room; floor when none does.
+func (c frame) fitDown(s string, room, want, floor int, bold bool) int {
 	size := want
-	for size > layout.MinReadingPx && c.TextWidth(s, size, bold) > room {
+	for size > floor && c.TextWidth(s, size, bold) > room {
 		size--
 	}
 	return size
@@ -141,8 +147,8 @@ func iconLeft(r image.Rectangle) int {
 // temperatureSize is the size the temperature is drawn at in r: the largest
 // up to TemperaturePx at which it and its unit end clear of the weather
 // icon (a "-20" in landscape would otherwise run into it).
-func (c frame) temperatureSize(r image.Rectangle, temp string) int {
-	room := iconLeft(r) - iconClearance - (r.Min.X + tempX) - unitGap - c.TextWidth(unitCelsius, layout.UnitPx, false)
+func (c frame) temperatureSize(r image.Rectangle, temp, unit string) int {
+	room := iconLeft(r) - iconClearance - (r.Min.X + tempX) - unitGap - c.TextWidth(unit, layout.UnitPx, false)
 	return c.fitSize(temp, room, layout.TemperaturePx, true)
 }
 
@@ -168,8 +174,8 @@ func (c frame) current(v application.DashboardView) {
 		c.message(r, noWeather)
 		return
 	}
-	end := c.Text(w.Temperature, r.Min.X+tempX, r.Min.Y+tempY, c.temperatureSize(r, w.Temperature), true, theme.Black, canvas.Start)
-	c.Text(unitCelsius, end+unitGap, r.Min.Y+unitY, layout.UnitPx, false, theme.Black, canvas.Start)
+	end := c.Text(w.Temperature, r.Min.X+tempX, r.Min.Y+tempY, c.temperatureSize(r, w.Temperature, w.TemperatureUnit), true, theme.Black, canvas.Start)
+	c.Text(w.TemperatureUnit, end+unitGap, r.Min.Y+unitY, layout.UnitPx, false, theme.Black, canvas.Start)
 	if w.Max != "" {
 		end = c.Text(labelMax+w.Max, r.Min.X+maxMinX, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Max, canvas.Start)
 		c.Text(labelMin+w.Min, end+maxMinGap, r.Min.Y+maxMinY, layout.MaxMinPx, false, theme.Min, canvas.Start)
@@ -179,7 +185,7 @@ func (c frame) current(v application.DashboardView) {
 	c.Text(w.Condition.String(), x-conditionBeforeReadings, r.Min.Y+conditionY, layout.ConditionPx, false, theme.Black, canvas.Middle)
 
 	c.windArrow(w.WindTowards, float64(x+readingIcon), float64(r.Min.Y+windY), theme.WindBand(w.WindBand))
-	c.reading(w.WindKmh, unitKmh, x+readingValue, r.Min.Y+windTextY)
+	c.reading(w.Wind, w.WindUnit, x+readingValue, r.Min.Y+windTextY)
 	c.droplet(float64(x+readingIcon), float64(r.Min.Y+humidityY))
 	c.reading(w.Humidity, unitPercent, x+readingValue, r.Min.Y+humidityTextY)
 	c.Text(w.Pressure, x, r.Min.Y+pressureY, layout.ConditionPx, false, theme.Black, canvas.Start)
@@ -264,7 +270,7 @@ func (c frame) chart(v application.DashboardView) {
 	pts := make([][2]float64, n)
 	for i, h := range w.Hours {
 		x := left + step*(float64(i)+0.5)
-		pts[i] = [2]float64{x, yFor(h.TemperatureC)}
+		pts[i] = [2]float64{x, yFor(h.Temperature)}
 		bar := float64(h.RainChancePercent) / percentScale * (bottom - top) * rainScale
 		half := step * rainBarShare / 2
 		c.Fill(image.Rect(int(x-half), int(bottom-bar), int(x+half), int(bottom)), theme.RainBar)
@@ -274,7 +280,7 @@ func (c frame) chart(v application.DashboardView) {
 	}
 	c.Polyline(pts, curveWidth, func(int) color.Color { return theme.TemperatureLine })
 	c.Text(timeLegend, r.Min.X+axisLabelX, r.Max.Y-hourLabelUp, layout.AxisPx, false, theme.Black, canvas.End)
-	c.Text(lineLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.TemperatureLine, canvas.Start)
+	c.Text(w.TemperatureLegend, int(left), r.Max.Y-legendUp, layout.AxisPx, false, theme.TemperatureLine, canvas.Start)
 	c.Text(rainLegend, int(right), r.Max.Y-legendUp, layout.AxisPx, false, theme.Water, canvas.End)
 }
 
@@ -297,16 +303,40 @@ func (c frame) forecast(v application.DashboardView) {
 	if len(days) == 0 {
 		return
 	}
-	colW := r.Dx() / application.ForecastDays
+	left, colW := forecastColumns(r)
 	tempY := r.Max.Y - dayTempUp
 	span := tempY - r.Min.Y - dayNameY
 	iconY := r.Min.Y + dayNameY + span*dayIconNum/dayIconDen
 	iconScale := dayIconScale * min(1, float64(span)/dayIconSpan)
+	size := c.dayTempSize(days, colW)
 	for i, d := range days {
-		cx := r.Min.X + colW*i + colW/2
+		cx := left + colW*i + colW/2
 		c.Text(d.Name, cx, r.Min.Y+dayNameY, layout.DayNamePx, false, theme.Black, canvas.Middle)
 		c.weather(d.Condition, true, float64(cx), float64(iconY), iconScale)
-		c.Text(d.Max, cx-dayTempGap, tempY, layout.DayTempPx, false, theme.Max, canvas.End)
-		c.Text(d.Min, cx+dayTempGap, tempY, layout.DayTempPx, false, theme.Min, canvas.Start)
+		c.Text(d.Max, cx-dayTempGap, tempY, size, false, theme.Max, canvas.End)
+		c.Text(d.Min, cx+dayTempGap, tempY, size, false, theme.Min, canvas.Start)
 	}
+}
+
+// forecastColumns are the forecast's day columns across r, inside the
+// panel by the place name's inset on each side so the outer days'
+// temperatures keep clear of the border: the first column's left and
+// each column's width.
+func forecastColumns(r image.Rectangle) (left, width int) {
+	return r.Min.X + placeInset, (r.Dx() - placeInset - placeInset) / application.ForecastDays
+}
+
+// dayTempSize is the one size every forecast temperature is drawn at, each
+// with its unit: the largest up to DayTempPx at which the widest fits
+// between its column's middle and edge, never below DayTempMinPx (FR-015
+// amendment 1).
+func (c frame) dayTempSize(days []application.DayView, colW int) int {
+	room := colW/2 - dayTempGap - dayTempEdge
+	size := layout.DayTempPx
+	for _, d := range days {
+		for _, s := range []string{d.Max, d.Min} {
+			size = c.fitDown(s, room, size, layout.DayTempMinPx, false)
+		}
+	}
+	return size
 }

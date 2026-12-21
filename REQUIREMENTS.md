@@ -651,13 +651,64 @@ National Weather Service when the settings name it. The lookup sends the
 postcode or place name typed to the services above, from the computer
 only, once.
 
+### Units choice (asked for by the owner, 2026-12-21)
+
+Reason: the owner asked that the forecast's temperatures say whether they
+are C or F; also for a menu choice between metric and imperial units. Told
+that a unit beside every forecast value did not fit at 52 px, the owner
+directed that the forecast's numbers shrink until it does. Imperial means
+°F, mph and inHg, as in the US; the sources' readings stay metric
+internally, so the wind's band (FR-008) is unchanged.
+
+**FR-054 Units setting** (Must)
+The dashboard shall show temperatures, wind and pressure in the units the
+settings file's `units` key names: "metric" (°C, km/h, hPa) or "imperial"
+(°F, mph, inHg). A file without the key reads as "metric", so a file
+written before this change keeps its readings.
+Acceptance: the sample weather (7.4 °C, 18.2 km/h, 1012.4 hPa) shows "7",
+"°C", "18 km/h" and "1012 hPa" in metric; "45", "°F", "11 mph" and
+"29.90 inHg" in imperial; the outlook's line, axis and key are in the same
+unit. `"units": "kelvin"` is refused naming `units` as the fault (FR-028).
+
+**FR-055 Change units** (Must; amends FR-033)
+When the owner taps "Change units" in the menu, the dashboard shall show a
+choice of "Metric: °C, km/h, hPa" and "Imperial: °F, mph, inHg" with the
+one in use marked; a choice is written to the settings file's `units` key,
+keeping every other key; the dashboard is drawn again in it at once.
+Back (or a minute without a choice) returns to the dashboard unchanged.
+Acceptance: choosing Imperial saves "imperial" and redraws; Back saves
+nothing. On the fault screen (no readable settings) the button returns to
+the fault, since there is no file to record the choice in.
+
+**FR-055a Units not saved** (Must)
+If the settings file cannot be written, then the dashboard shall still use
+the chosen units until it closes and shall log why the save failed.
+Acceptance: with a store that refuses the write, the dashboard redraws in
+imperial and the log reads "saving the units: ".
+
+FR-015 Amendment 1 (asked for by the owner): every forecast temperature
+carries its unit ("8°C", "46°F"). All ten are drawn at one size: the
+largest up to 52 px at which the widest fits half its day's column, down
+to no less than 36 px, the size of the readings' own unit marks. The five
+columns lie inside the panel by 24 px each side, so the outer days' values
+keep clear of its border; a day's two values sit 8 px apart and 16 px from
+the next day's. This amends NFR-LEGIBLE-001 for the forecast's values only.
+Acceptance (measured on the goldens): the sample forecast draws at 52 px
+in both layouts; "104°F" and "-20°C" fit their column at no less than 36 px.
+
+This amends NFR-UNITS-001: the units are the owner's choice; mm, µg/m³ and
+24-hour time stay as they were in both. It also amends FR-004 (the unit
+beside the temperature follows the choice), FR-007 (wind in km/h or mph),
+FR-009 (pressure in hPa or inHg) and FR-013 Amendment 1 (the axis labels
+and the line's key name °C or °F).
+
 ### 3.2 Non-functional requirements
 
 | ID | Requirement | Measured by |
 |---|---|---|
-| NFR-UNITS-001 | Every quantity is metric: °C, km/h, hPa, mm, µg/m³, 24-hour time | Inspection of a screenshot |
+| NFR-UNITS-001 | Every quantity is in the units chosen (FR-054): metric °C, km/h, hPa or imperial °F, mph, inHg; mm, µg/m³ and 24-hour time in both | Inspection of a screenshot in each |
 | NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling, in either layout | Screenshot on the tablet |
-| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable), at the panels' scale beneath the banner (FR-048); descriptions, axis labels and the footer may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
+| NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size the owner found comfortable), at the panels' scale beneath the banner (FR-048); descriptions, axis labels, the footer and the forecast's temperatures (FR-015 Amendment 1, never below 36 px) may be smaller | Pixel measurement of a rendered frame; owner reads it at the viewing position |
 | NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
 | NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black, white and the chart's pale rain bars aside | Inspection of the theme; owner compares the tablet |
 | NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |

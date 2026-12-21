@@ -23,17 +23,20 @@ func TestTheTemperatureClearsTheWeatherIcon(t *testing.T) {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Current
-		unit := c.TextWidth(unitCelsius, layout.UnitPx, false)
-		for _, temp := range append([]string{"-5", "-20", "-50"}, fits...) {
-			size := c.temperatureSize(r, temp)
-			end := r.Min.X + tempX + c.TextWidth(temp, size, true) + unitGap + unit
-			if end+iconClearance > iconLeft(r) {
-				t.Errorf("%v: %q at %d px ends at %d, into the icon at %d", r, temp, size, end, iconLeft(r))
+		for _, u := range domain.AllUnits() {
+			mark := application.TemperatureUnit(u)
+			unit := c.TextWidth(mark, layout.UnitPx, false)
+			for _, temp := range append([]string{"-5", "-20", "-50", "104"}, fits...) {
+				size := c.temperatureSize(r, temp, mark)
+				end := r.Min.X + tempX + c.TextWidth(temp, size, true) + unitGap + unit
+				if end+iconClearance > iconLeft(r) {
+					t.Errorf("%v: %q%s at %d px ends at %d, into the icon at %d", r, temp, mark, size, end, iconLeft(r))
+				}
 			}
 		}
 		if g.Current == layout.Landscape.Current {
 			for _, temp := range fits {
-				if size := c.temperatureSize(r, temp); size != layout.TemperaturePx {
+				if size := c.temperatureSize(r, temp, application.TemperatureUnit(domain.Metric)); size != layout.TemperaturePx {
 					t.Errorf("%q shrank to %d px though it fits at %d", temp, size, layout.TemperaturePx)
 				}
 			}
@@ -114,16 +117,19 @@ func TestTheChartsKeysNameBothAndKeepApart(t *testing.T) {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Chart
-		lineEnd := r.Min.X + plotLeft + c.TextWidth(lineLegend, layout.AxisPx, false)
 		rainStart := r.Max.X - plotRight - c.TextWidth(rainLegend, layout.AxisPx, false)
-		if rainStart-lineEnd < legendGap {
-			t.Errorf("%v: the line's key ends at %d, %d px from the bars' key at %d", g.Layout, lineEnd, rainStart-lineEnd, rainStart)
+		for _, u := range domain.AllUnits() {
+			lineEnd := r.Min.X + plotLeft + c.TextWidth(application.TemperatureLegend(u), layout.AxisPx, false)
+			if rainStart-lineEnd < legendGap {
+				t.Errorf("%v, %v: the line's key ends at %d, %d px from the bars' key at %d", g.Layout, u, lineEnd, rainStart-lineEnd, rainStart)
+			}
 		}
 	}
 }
 
 // coldestAxis is colder than any temperature recorded in the UK, so a label
-// for it is the widest the axis is likely to draw.
+// for it is the widest the axis is likely to draw; it reads the same in
+// Celsius and Fahrenheit.
 const coldestAxis = -40
 
 // TestTheChartsSideNamesItsUnitsInsideItsMargin checks, in both layouts,
@@ -135,7 +141,7 @@ func TestTheChartsSideNamesItsUnitsInsideItsMargin(t *testing.T) {
 		p := painterIn(t, g)
 		c := frame{Canvas: canvas.New(p.fonts, 1, 1), p: p}
 		r := g.Chart
-		for _, s := range []string{application.AxisLabel(coldestAxis), timeLegend} {
+		for _, s := range []string{application.AxisLabel(coldestAxis, domain.Metric), application.AxisLabel(coldestAxis, domain.Imperial), timeLegend} {
 			if start := r.Min.X + axisLabelX - c.TextWidth(s, layout.AxisPx, false); start <= r.Min.X+layout.Border {
 				t.Errorf("%v: %q starts at %d, on the border ending %d", g.Layout, s, start, r.Min.X+layout.Border)
 			}

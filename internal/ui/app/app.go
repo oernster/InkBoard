@@ -61,6 +61,7 @@ const (
 	choiceBack choice = iota
 	choiceClose
 	choiceFeeds
+	choiceUnits
 	choiceGone // the window closed or the run was cancelled
 )
 
@@ -126,6 +127,8 @@ func (a *App) choiceOf(c int) choice {
 		return choiceGone
 	case layout.MenuFeeds:
 		return choiceFeeds
+	case layout.MenuUnits:
+		return choiceUnits
 	case layout.MenuClose:
 		a.d.Log.Printf("closed from the menu")
 		return choiceClose
@@ -192,6 +195,11 @@ func (a *App) Run(ctx context.Context) {
 					a.d.Log.Printf("news feed now %q", feed.Name)
 					next = a.d.After(0)
 				}
+			case choiceUnits:
+				var gone bool
+				if s, gone = a.pickUnits(ctx, s); gone {
+					return
+				}
 			}
 			a.draw(s, snap)
 		}
@@ -218,8 +226,9 @@ func (a *App) faulted(ctx context.Context, detail string) {
 			switch c, _ := a.menu(ctx, nil, nil); c {
 			case choiceGone, choiceClose:
 				return
-			case choiceFeeds:
-				// With no settings there is no feed list to show.
+			case choiceFeeds, choiceUnits:
+				// With no settings there is no feed list to show nor
+				// settings file to record units in.
 			}
 			draw()
 		}

@@ -60,11 +60,19 @@ type Settings struct {
 	// which may be empty (FR-040).
 	Feed  news.Feed
 	Feeds []news.Feed
+	// Units is the system the readings are shown in (FR-054).
+	Units Units
 }
 
 // WithFeed returns a copy using another feed.
 func (s Settings) WithFeed(f news.Feed) Settings {
 	s.Feed = f
+	return s
+}
+
+// WithUnits returns a copy showing its readings in another system.
+func (s Settings) WithUnits(u Units) Settings {
+	s.Units = u
 	return s
 }
 

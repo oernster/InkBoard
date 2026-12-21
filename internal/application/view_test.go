@@ -68,7 +68,10 @@ func TestComposeViewFormatsEveryPanel(t *testing.T) {
 		"min":      {v.Weather.Min, "0°"},
 		"sunrise":  {v.Weather.Sunrise, "09:03"},
 		"sunset":   {v.Weather.Sunset, "16:53"},
-		"wind":     {v.Weather.WindKmh, "18"},
+		"wind":     {v.Weather.Wind, "18"},
+		"windUnit": {v.Weather.WindUnit, "km/h"},
+		"unit":     {v.Weather.TemperatureUnit, "°C"},
+		"legend":   {v.Weather.TemperatureLegend, "line: temperature (°C)"},
 		"humidity": {v.Weather.Humidity, "82"},
 		"pressure": {v.Weather.Pressure, "1012 hPa"},
 		"uv":       {v.Weather.UVIndex, "1"},
@@ -101,10 +104,10 @@ func TestComposeViewFormatsEveryPanel(t *testing.T) {
 func TestComposeViewForecastStartsTomorrowAndOutlookAtThisHour(t *testing.T) {
 	t.Parallel()
 	v := ComposeView(viewSettings(), surface.Landscape, fullSnapshot(viewNow), domain.Battery{}, nil, viewNow)
-	if len(v.Weather.Days) != ForecastDays || v.Weather.Days[0].Name != "Tue" || v.Weather.Days[0].Max != "10°" {
+	if len(v.Weather.Days) != ForecastDays || v.Weather.Days[0].Name != "Tue" || v.Weather.Days[0].Max != "10°C" || v.Weather.Days[0].Min != "0°C" {
 		t.Errorf("days %+v", v.Weather.Days)
 	}
-	if len(v.Weather.Hours) != OutlookHours || v.Weather.Hours[0].TemperatureC != 2 {
+	if len(v.Weather.Hours) != OutlookHours || v.Weather.Hours[0].Temperature != 2 {
 		t.Fatalf("outlook must start at 09:00 UTC and hold %d hours: %+v", OutlookHours, v.Weather.Hours)
 	}
 	// 09:00 UTC is 10:00 local: unlabelled; 11:00 UTC is 12:00 local: labelled.
@@ -126,12 +129,12 @@ func TestTemperatureAxisSpansTheOutlook(t *testing.T) {
 	if got := labels(wide); got != "0°C 7°C 14°C 21°C 28°C" {
 		t.Errorf("2 to 25 degrees: %s", got)
 	}
-	narrow := temperatureAxis([]HourView{{TemperatureC: 3.4}, {TemperatureC: -0.2}})
+	narrow := temperatureAxis(domain.Metric, []HourView{{Temperature: 3.4}, {Temperature: -0.2}})
 	// -1 to 3 would leave 3.4 above the top line, so the step widens to 2.
 	if got := labels(narrow); got != "-2°C 0°C 2°C 4°C 6°C" {
 		t.Errorf("narrow: %s", got)
 	}
-	if temperatureAxis(nil) != nil {
+	if temperatureAxis(domain.Metric, nil) != nil {
 		t.Error("no hours must give no axis")
 	}
 }

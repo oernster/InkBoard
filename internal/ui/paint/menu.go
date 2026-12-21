@@ -12,13 +12,14 @@ import (
 // wording.
 const (
 	MenuFeedsLabel = "Change news feed"
+	MenuUnitsLabel = "Change units"
 	MenuBackLabel  = screens.BackLabel
 )
 
 // menuButtons are the menu's buttons in their places; Close is named by
 // menuLabels.
 var menuButtons = []string{
-	layout.MenuFeeds: MenuFeedsLabel, layout.MenuAbout: screens.AboutLabel, layout.MenuLicence: screens.LicenceLabel,
+	layout.MenuFeeds: MenuFeedsLabel, layout.MenuUnits: MenuUnitsLabel, layout.MenuAbout: screens.AboutLabel, layout.MenuLicence: screens.LicenceLabel,
 	layout.MenuBack: MenuBackLabel,
 }
 
@@ -32,7 +33,7 @@ func (p *Painter) menuLabels() []string {
 // menuButton draws the corner control that opens the menu.
 func (c frame) menuButton() { screens.MenuControl(c.Canvas, c.p.g.MenuControl) }
 
-// Menu draws the menu screen: change the news feed, About, Licence, close
+// Menu draws the menu screen: change the news feed, change the units, About, Licence, close
 // the app or go back, each a button far larger than a fingertip.
 func (p *Painter) Menu() *image.RGBA { return p.screens.Menu(p.menuLabels()) }
 

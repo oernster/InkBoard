@@ -101,6 +101,13 @@ type settingsStore struct {
 	saves   int
 	saveErr error
 	feed    news.Feed
+	units   domain.Units
+}
+
+func (f *settingsStore) SaveUnits(u domain.Units) error {
+	f.units = u
+	f.saves++
+	return f.saveErr
 }
 
 func (f *settingsStore) SaveFeed(feed news.Feed) error {

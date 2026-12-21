@@ -75,8 +75,14 @@ func (f *fakeStore) Save(s domain.Snapshot) error {
 }
 
 type fakeSettingsStore struct {
-	feed news.Feed
-	err  error
+	feed  news.Feed
+	units domain.Units
+	err   error
+}
+
+func (f *fakeSettingsStore) SaveUnits(u domain.Units) error {
+	f.units = u
+	return f.err
 }
 
 func (f *fakeSettingsStore) SaveFeed(feed news.Feed) error {

@@ -43,11 +43,12 @@ type SnapshotStore interface {
 	Save(domain.Snapshot) error
 }
 
-// SettingsStore reads the settings file and records a new feed in use,
-// keeping every other setting as written.
+// SettingsStore reads the settings file and records a new feed or units in
+// use, keeping every other setting as written.
 type SettingsStore interface {
 	Load() (domain.Settings, error)
 	SaveFeed(news.Feed) error
+	SaveUnits(domain.Units) error
 }
 
 // Clock is the only source of the current time.

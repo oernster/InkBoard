@@ -140,6 +140,23 @@ func TestMenuMatchesGoldenAndEveryLabelFitsItsButton(t *testing.T) {
 	}
 }
 
+// TestUnitsChoiceMatchesGoldenWithEveryMarkWhole holds the units choice (FR-054):
+// each label, marks included, fits its button at the large size in both
+// layouts, so none is cut short.
+func TestUnitsChoiceMatchesGoldenWithEveryMarkWhole(t *testing.T) {
+	labels := application.UnitsChoices()
+	testkit.Golden(t, "choices-units", painter(t).Choices(application.UnitsTitle, labels, int(domain.Metric)))
+	for _, g := range layouts {
+		c := painterIn(t, g).newFrame()
+		buttons := g.ChoiceButtons(len(labels))
+		for i, label := range labels {
+			if w := c.TextWidth(label, screens.ChoicePx, true); w > buttons[i].Dx()-2*layout.Pad {
+				t.Errorf("%s: %q is %d wide in a %d button", g.Layout, label, w, buttons[i].Dx())
+			}
+		}
+	}
+}
+
 func TestAPainterAnswersItsOwnGeometry(t *testing.T) {
 	t.Parallel()
 	for _, g := range layouts {

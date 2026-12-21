@@ -72,20 +72,25 @@ type WeatherView struct {
 	Moon        domain.MoonPhase
 	MoonPhase   float64
 	Temperature string
-	Max         string
-	Min         string
-	Condition   domain.Condition
-	IsDay       bool
-	WindKmh     string
-	WindTowards float64
-	WindBand    domain.WindBand
-	Humidity    string
-	Pressure    string
-	UVIndex     string
-	UVBand      domain.UVBand
-	Hours       []HourView
-	Axis        []AxisTick
-	Days        []DayView
+	// TemperatureUnit follows the temperature, "°C" or "°F"; the
+	// outlook's key names it too (FR-054).
+	TemperatureUnit   string
+	TemperatureLegend string
+	Max               string
+	Min               string
+	Condition         domain.Condition
+	IsDay             bool
+	Wind              string
+	WindUnit          string
+	WindTowards       float64
+	WindBand          domain.WindBand
+	Humidity          string
+	Pressure          string
+	UVIndex           string
+	UVBand            domain.UVBand
+	Hours             []HourView
+	Axis              []AxisTick
+	Days              []DayView
 }
 
 // AxisTick is one labelled line of the outlook's temperature scale, lowest
@@ -99,9 +104,10 @@ type AxisTick struct {
 const AxisTicks = 5
 
 // HourView is one outlook point; Label is set on every third hour only.
+// Temperature is in the units in use.
 type HourView struct {
 	Label             string
-	TemperatureC      float64
+	Temperature       float64
 	RainChancePercent int
 }
 
@@ -172,18 +178,20 @@ func composeWeather(s domain.Settings, p domain.Panel[domain.Weather], now time.
 	}
 	w := p.Value
 	c := w.Current
+	u := systemOf(s.Units)
 	v := WeatherView{
 		HasData: true, Stale: p.Stale(now, s.RefreshInterval),
-		Temperature: fmt.Sprintf("%d", roundInt(c.TemperatureC)),
-		Condition:   domain.ConditionFor(c.Code), IsDay: c.IsDay,
-		WindKmh: fmt.Sprintf("%d", roundInt(c.WindKmh)), WindTowards: c.WindTowardsDegrees(),
+		Temperature:     fmt.Sprintf("%d", roundInt(u.temperature(c.TemperatureC))),
+		TemperatureUnit: TemperatureUnit(s.Units), TemperatureLegend: TemperatureLegend(s.Units),
+		Condition: domain.ConditionFor(c.Code), IsDay: c.IsDay,
+		Wind: fmt.Sprintf("%d", roundInt(u.speed(c.WindKmh))), WindUnit: u.speedMark, WindTowards: c.WindTowardsDegrees(),
 		WindBand: domain.WindBandFor(c.WindKmh),
 		Humidity: fmt.Sprintf("%d", roundInt(c.HumidityPercent)),
-		Pressure: fmt.Sprintf("%d hPa", roundInt(c.PressureHPa)),
+		Pressure: u.pressure(c.PressureHPa),
 	}
 	today, rest := splitDays(s, w.Days, now)
 	if today != nil {
-		v.Max, v.Min = degrees(today.MaxC), degrees(today.MinC)
+		v.Max, v.Min = u.degrees(today.MaxC), u.degrees(today.MinC)
 		v.Sunrise = s.Local(today.Sunrise).Format(stamp.Clock)
 		v.Sunset = s.Local(today.Sunset).Format(stamp.Clock)
 		v.UVIndex = fmt.Sprintf("%d", domain.UVIndex(today.UVMax))
@@ -192,24 +200,24 @@ func composeWeather(s domain.Settings, p domain.Panel[domain.Weather], now time.
 	}
 	for _, d := range rest {
 		v.Days = append(v.Days, DayView{
-			Name: s.Local(d.Date).Format(dayFormat), Max: degrees(d.MaxC), Min: degrees(d.MinC),
+			Name: s.Local(d.Date).Format(dayFormat), Max: u.withUnit(d.MaxC), Min: u.withUnit(d.MinC),
 			Condition: domain.ConditionFor(d.Code),
 		})
 	}
-	v.Hours = outlook(s, w.Hours, now)
-	v.Axis = temperatureAxis(v.Hours)
+	v.Hours = outlook(s, u, w.Hours, now)
+	v.Axis = temperatureAxis(s.Units, v.Hours)
 	return v
 }
 
 // temperatureAxis picks whole-degree lines, evenly spaced, that span every
 // outlook temperature; the step grows until the top line clears the warmest.
-func temperatureAxis(hours []HourView) []AxisTick {
+func temperatureAxis(units domain.Units, hours []HourView) []AxisTick {
 	if len(hours) == 0 {
 		return nil
 	}
-	lo, hi := hours[0].TemperatureC, hours[0].TemperatureC
+	lo, hi := hours[0].Temperature, hours[0].Temperature
 	for _, h := range hours {
-		lo, hi = math.Min(lo, h.TemperatureC), math.Max(hi, h.TemperatureC)
+		lo, hi = math.Min(lo, h.Temperature), math.Max(hi, h.Temperature)
 	}
 	gaps := float64(AxisTicks - 1)
 	step := math.Max(1, math.Ceil((hi-lo)/gaps))
@@ -221,7 +229,7 @@ func temperatureAxis(hours []HourView) []AxisTick {
 	ticks := make([]AxisTick, AxisTicks)
 	for i := range ticks {
 		value := start + float64(i)*step
-		ticks[i] = AxisTick{Value: value, Label: AxisLabel(value)}
+		ticks[i] = AxisTick{Value: value, Label: AxisLabel(value, units)}
 	}
 	return ticks
 }
@@ -242,14 +250,14 @@ func splitDays(s domain.Settings, days []domain.Day, now time.Time) (*domain.Day
 }
 
 // outlook keeps the hours from the current hour onwards, at most a day's worth.
-func outlook(s domain.Settings, hours []domain.Hour, now time.Time) []HourView {
+func outlook(s domain.Settings, u unitSystem, hours []domain.Hour, now time.Time) []HourView {
 	from := now.Truncate(time.Hour)
 	var out []HourView
 	for _, h := range hours {
 		if h.Time.Before(from) || len(out) == OutlookHours {
 			continue
 		}
-		hv := HourView{TemperatureC: h.TemperatureC, RainChancePercent: h.RainChancePercent}
+		hv := HourView{Temperature: u.temperature(h.TemperatureC), RainChancePercent: h.RainChancePercent}
 		local := s.Local(h.Time)
 		if local.Hour()%OutlookLabelStep == 0 {
 			hv.Label = local.Format(stamp.Clock)
@@ -281,12 +289,6 @@ func composeBattery(b domain.Battery, err error, lowPercent int) BatteryView {
 		Charging: b.Charging, Low: b.Low(lowPercent), Good: b.Good(),
 	}
 }
-
-func degrees(c float64) string { return fmt.Sprintf("%d°", roundInt(c)) }
-
-// AxisLabel is the temperature axis's label for c, with its unit, since the
-// chart's side names no other (FR-013 amendment 1).
-func AxisLabel(c float64) string { return degrees(c) + "C" }
 
 func oneDecimal(x float64) string { return fmt.Sprintf("%.1f", x) }
 

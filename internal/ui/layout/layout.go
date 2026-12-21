@@ -25,6 +25,7 @@ func rect(x, y, w, h int) image.Rectangle { return screens.Rect(x, y, w, h) }
 // The menu's buttons, top to bottom (FR-033): their places in Menu.
 const (
 	MenuFeeds = iota
+	MenuUnits
 	MenuAbout
 	MenuLicence
 	MenuClose
@@ -176,14 +177,18 @@ const (
 	AxisPx        = 30
 	DayNamePx     = 52
 	DayTempPx     = 52
-	AirValuePx    = 64
-	AirLabelPx    = 32
-	AirBandPx     = 52
-	WarningPx     = 42
-	HeadlinePx    = 52
-	SummaryPx     = 30
-	UpdatedPx     = 52
-	CreditsPx     = 20
+	// DayTempMinPx is the least a forecast temperature shrinks to, with
+	// its unit, to fit its column (FR-015 amendment 1): the size of the
+	// readings' own unit marks.
+	DayTempMinPx = ReadingUnitPx
+	AirValuePx   = 64
+	AirLabelPx   = 32
+	AirBandPx    = 52
+	WarningPx    = 42
+	HeadlinePx   = 52
+	SummaryPx    = 30
+	UpdatedPx    = 52
+	CreditsPx    = 20
 	// SourceNamePx is a panel's source on its border.
 	SourceNamePx = SummaryPx
 	FaultTitlePx = 64

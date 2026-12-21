@@ -118,7 +118,7 @@ converts a time; it places what it is given.
 | `article` (shared) | `story.Source` | reads a story's paragraphs and pictures from its page inside `<article>`: the `data-block="text"`, `subheadline` and `image` blocks measured on BBC pages, else the WordPress `wp-block-paragraph`, `wp-block-heading` and `wp-block-image` blocks measured on New Scientist pages, else the paragraphs, `edTag` headings and image buckets inside `storytext` measured on NPR pages (no disclaimer, no links to other stories), else every paragraph outside an aside or nav plus each figure's picture (never a thumbnail from an aside or a card linking to another story; no link list from the Guardian's summary under the headline); text inside an icon is never read; a page with several `<article>`s, a Guardian live blog, gives each update once, newest first, headed by its title and posting time; a page capped at 4 MiB |
 | `picture` (shared) | `story.Pictures` | JPEG, PNG or WebP (the only format NPR offers), at most 8 MiB and 4096 px a side, checked before decoding |
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
-| `filestore` | `SettingsStore`, `SnapshotStore` | JSON written whole through the shared `atomic.Write` (a temporary file and a rename); `SaveFeed` and `SavePlace` keep every other key, through the shared `jsonkey`; a file without `warnings` means the Met Office; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
+| `filestore` | `SettingsStore`, `SnapshotStore` | JSON written whole through the shared `atomic.Write` (a temporary file and a rename); `SaveFeed`, `SaveUnits` and `SavePlace` keep every other key, through the shared `jsonkey`; a file without `warnings` means the Met Office; one without `units` means metric; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
 | `qtfb` (shared) | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
 | `runtime` (shared) | `Clock`, `Logger` | the only `time.Now`; a log capped at 512 KiB with one older copy; `KeepStderr` points standard error at the log |
 
@@ -211,8 +211,14 @@ categories changes nothing, as does a minute without a choice on either. The
 catalogue reaches the UI through `Deps`, since the UI never imports
 infrastructure; every entry was measured with the feed parser and the
 article reader before it was listed (FR-042).
-The fault screens use the same menu; there "Change news feed" returns to the
-fault screen, since without valid settings there is no feed list. A fault
+"Change units" offers metric or imperial, the one in use with a heavier
+border; a choice is saved as the settings file's `units` and the dashboard
+is drawn again in it. The readings stay metric in the domain; the
+application's `units.go` converts them and names each unit as it composes
+the view, so the painter draws whatever marks the view carries.
+The fault screens use the same menu; there "Change news feed" and
+"Change units" return to the fault screen, since without valid settings
+there is no feed list and no file to record units in. A fault
 screen follows the tablet's turn like every other screen.
 
 A tap on a headline shows its story page at once with the feed's summary and

@@ -29,8 +29,8 @@ want the tablet to sit on a shelf as an always-on information panel.
 
 ## Who it is not for
 
-Anyone without developer mode: AppLoad needs it. Anyone wanting imperial
-units, finance figures, an indoor sensor or a ticking clock: none are offered.
+Anyone without developer mode: AppLoad needs it. Anyone wanting finance
+figures, an indoor sensor or a ticking clock: none are offered.
 
 ## What it does
 
@@ -38,13 +38,15 @@ units, finance figures, an indoor sensor or a ticking clock: none are offered.
   subtitle;
   every panel is drawn a little smaller beneath it so the whole layout
   still fits the screen.
-- Current conditions: temperature, condition, wind in km/h with its
-  direction, humidity, pressure and UV, with today's high and low.
+- Current conditions: temperature, condition, wind with its direction,
+  humidity, pressure and UV, with today's high and low.
+- Metric (°C, km/h, hPa) or imperial (°F, mph, inHg) units, chosen from
+  the menu.
 - Sunrise, sunset and the moon's phase.
 - A 24-hour temperature line over bars for the chance of rain, with a key
-  naming each in its own colour, °C on the side and the hours along the
+  naming each in its own colour, the unit on the side and the hours along the
   foot.
-- Five days ahead.
+- Five days ahead, each high and low with its unit.
 - The European Air Quality Index with PM2.5, PM10, NO2 and SO2.
 - The first active weather warning: from the Met Office for a place in the
   UK, from the National Weather Service for one in the US; elsewhere none.

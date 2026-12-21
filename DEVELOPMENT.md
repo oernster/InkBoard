@@ -73,6 +73,7 @@ repository (`settings.json` is in `.gitignore`).
 | `timeZone` | an IANA zone such as `Europe/London` |
 | `warnings` | optional: where warnings come from, `metoffice`, `nws` (the US National Weather Service) or `none`; left out, `metoffice` |
 | `warningRegion` | for `metoffice` only: the Met Office warnings region code as used in its regional RSS address, lower case (for example `se`) |
+| `units` | optional: `metric` (°C, km/h, hPa) or `imperial` (°F, mph, inHg); left out, `metric`; the menu's Change units writes it |
 | `headlineCount` | 5 to 8; the landscape layout shows this many, the portrait layout as many as fit |
 | `refreshMinutes` | 10 to 60 |
 | `lowBatteryPercent` | 0 to 100 |

@@ -47,6 +47,7 @@ type settingsFile struct {
 	LowBatteryPercent *int          `json:"lowBatteryPercent"`
 	Feeds             []feeds.Entry `json:"feeds"`
 	Feed              *feeds.Entry  `json:"feed"`
+	Units             *string       `json:"units"`
 }
 
 // Load reads and validates the settings. Every error names the file; a field
@@ -97,11 +98,15 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 	if err != nil {
 		return domain.Settings{}, err
 	}
+	units, err := f.units()
+	if err != nil {
+		return domain.Settings{}, err
+	}
 	return domain.Settings{
 		Latitude: *f.Latitude, Longitude: *f.Longitude, PlaceName: *f.PlaceName, Zone: zone,
 		WarningRegion: deref(f.WarningRegion), Warnings: warnings, HeadlineCount: *f.HeadlineCount,
 		RefreshInterval:   time.Duration(*f.RefreshMinutes) * time.Minute,
-		LowBatteryPercent: *f.LowBatteryPercent,
+		LowBatteryPercent: *f.LowBatteryPercent, Units: units,
 	}, nil
 }
 
@@ -117,6 +122,19 @@ func (f settingsFile) warnings() (domain.WarningProvider, error) {
 			domain.ProviderMetOffice, domain.ProviderNWS, domain.ProviderNone)
 	}
 	return p, nil
+}
+
+// units is the system the readings are shown in: missing means metric, as
+// every file had before the choice existed (FR-054).
+func (f settingsFile) units() (domain.Units, error) {
+	if f.Units == nil {
+		return domain.Metric, nil
+	}
+	u, ok := domain.ParseUnits(*f.Units)
+	if !ok {
+		return u, fmt.Errorf("%w units: %q is not one of %s or %s", domain.ErrInvalidSetting, *f.Units, domain.Metric, domain.Imperial)
+	}
+	return u, nil
 }
 
 // deref is a missing optional string as empty.
@@ -142,6 +160,12 @@ func (f settingsFile) feeds(fallback news.Feed) (news.Feed, []news.Feed) {
 // SaveFeed rewrites only the feed in use, keeping every other key as written.
 func (s Settings) SaveFeed(f news.Feed) error {
 	return jsonkey.Set(s.path, "feed", feeds.EntryOf(f))
+}
+
+// SaveUnits rewrites only the units in use, keeping every other key as
+// written (FR-054).
+func (s Settings) SaveUnits(u domain.Units) error {
+	return jsonkey.Set(s.path, "units", u.String())
 }
 
 // SavePlace writes where the dashboard is, in one step, keeping every other
