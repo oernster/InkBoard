@@ -97,6 +97,28 @@ cd InkBoard
 ./deploy.sh &lt;tablet address&gt; &lt;path to your settings.json&gt;</pre>
   </div>
   </div>
+  <p class="code-caption" id="software-update">After a reMarkable software update</p>
+  <div class="prose">
+    <p>AppLoad does not come back by itself after an update. Set xovi and AppLoad up again for the
+    new software, check AppLoad is in the menu, then run the autostart again if you use it:
+    <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#after-a-remarkable-software-update">the steps in full</a>.</p>
+  </div>
+  <div class="code-pair">
+  <div class="code-block">
+    <div class="code-block-head">Windows: PowerShell</div>
+<pre>Set-Location remagic\cli
+.\remagic.exe -host &lt;tablet address&gt; setup
+Set-Location ..\..
+.\reMarkablePro-common\autostart.ps1 -Tablet &lt;tablet address&gt;</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-block-head">Linux and macOS: terminal</div>
+<pre>cd remagic/cli
+./remagic -host &lt;tablet address&gt; setup
+cd ../..
+./reMarkablePro-common/autostart.sh &lt;tablet address&gt;</pre>
+  </div>
+  </div>
   <div class="prose" style="margin-top:1.75rem;">
     <p>Every step and menu is in the shared module's
     <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md">SETUP.md</a>;

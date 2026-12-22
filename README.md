@@ -131,6 +131,11 @@ cd InkBoard
 Then open AppLoad on the tablet and start InkBoard. DEVELOPMENT.md covers
 the settings file, updating, the log and removing it again.
 
+After a reMarkable software update, AppLoad does not come back until xovi is
+set up again:
+[After a reMarkable software update](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#after-a-remarkable-software-update)
+gives the steps.
+
 ## Where it keeps things
 
 | What | Where on the tablet |
