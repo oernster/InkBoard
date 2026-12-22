@@ -42,8 +42,20 @@
 <section class="section" id="whats-new">
   <div class="section-label">Changelog</div>
   <h1 class="section-title">What's new</h1>
-  <p class="section-sub">The first release of InkBoard: a colour dashboard that fills a reMarkable Paper Pro and keeps itself up to date.</p>
+  <p class="section-sub">The release history of InkBoard, newest first.</p>
   <div class="changelog-grid">
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.1.0</div>
+      <h3>On time, even asleep</h3>
+      <ul>
+        <li>The dashboard refreshes every 15 minutes even while the tablet sleeps. In 1.0.0 the readings could stand still until the tablet was next touched</li>
+        <li>The tablet is kept awake while the weather, headlines or a story are being fetched, so a fetch is no longer cut off halfway. Waking it for each refresh may use more battery; that has not been measured yet</li>
+        <li>The age of the readings counts the time the tablet spent asleep</li>
+        <li>The install page says what to do after a reMarkable software update</li>
+        <li>To update, pull this repository and reMarkablePro-common, then build and deploy again</li>
+      </ul>
+    </div>
 
     <div class="cl-entry">
       <div class="ver-tag">v1.0.0</div>

@@ -446,7 +446,7 @@ manifest, "Close InkBoard"; it closes the app as before.
 Acceptance: the menu shows "Close InkBoard" and every label fits its button
 in both layouts.
 Amendment 8 (2026-12-21): About shall show the
-version, "Version 1.0.0", above "by Oliver Ernster", read from the `VERSION`
+version, as "Version" and its number, above "by Oliver Ernster", read from the `VERSION`
 file built into the app, which holds the only copy of it.
 Acceptance: About shows "Version" with the text of `VERSION`; with no
 version it shows none and the author line comes first.
