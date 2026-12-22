@@ -1,24 +1,16 @@
 package theme
 
 import (
-	"math"
 	"testing"
 
 	"inkboard/internal/domain"
+
+	shared "remarkablepro-common/ui/theme"
 )
 
 // largeText is WCAG 2's AA contrast minimum for large text, which the UV
 // band's 52 px word is.
 const largeText = 3.0
-
-func TestContrastMatchesWCAG(t *testing.T) {
-	if got := Contrast(Black, White); math.Abs(got-21) > 0.01 {
-		t.Errorf("black on white is %.2f, want 21", got)
-	}
-	if got := Contrast(Red, Red); got != 1 {
-		t.Errorf("a colour on itself is %.2f, want 1", got)
-	}
-}
 
 // TestUVBandWordsReadOnTheirBadges holds the decision: whichever of
 // black and white contrasts more, each clearing the large-text minimum. On
@@ -37,7 +29,7 @@ func TestUVBandWordsReadOnTheirBadges(t *testing.T) {
 		if got != w.text {
 			t.Errorf("%s: %s text, want %s", w.band, got, w.text)
 		}
-		if c := Contrast(On(bg), bg); c < largeText {
+		if c := shared.Contrast(On(bg), bg); c < largeText {
 			t.Errorf("%s: contrast %.2f is under %.1f", w.band, c, largeText)
 		}
 	}

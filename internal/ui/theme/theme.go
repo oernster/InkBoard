@@ -12,19 +12,20 @@ import (
 	shared "remarkablepro-common/ui/theme"
 )
 
-// Black, white and red are the shared screens' (remarkablepro-common's
-// theme); the rest are the dashboard's own.
+// Black, white and the pure hues are the shared theme's
+// (remarkablepro-common), as is the rule for text on a colour; the grey and
+// the roles are the dashboard's own.
 var (
 	Black  = shared.Black
 	White  = shared.White
 	Red    = shared.Red
 	Cloud  = color.RGBA{0xb8, 0xb8, 0xb8, 0xff}
-	Yellow = color.RGBA{0xff, 0xff, 0x00, 0xff}
-	Orange = color.RGBA{0xff, 0x80, 0x00, 0xff}
-	Green  = color.RGBA{0x00, 0xff, 0x00, 0xff}
-	Blue   = color.RGBA{0x00, 0x00, 0xff, 0xff}
-	Cyan   = color.RGBA{0x00, 0xff, 0xff, 0xff}
-	Purple = color.RGBA{0x80, 0x00, 0xff, 0xff}
+	Yellow = shared.Yellow
+	Orange = shared.Orange
+	Green  = shared.Green
+	Blue   = shared.Blue
+	Cyan   = shared.Cyan
+	Purple = shared.Purple
 	Sun    = Yellow
 	Sunset = Orange
 	Amber  = Orange
@@ -36,6 +37,10 @@ var (
 	Snow      = Cyan
 	Lightning = Yellow
 )
+
+// On is the text colour that reads best on a colour: black on green, yellow
+// and amber; white on purple.
+var On = shared.On
 
 // Roles: the day's high and low, an out-of-date "Updated" line, a low
 // battery and a healthy one; the chart's temperature line, drawn in the
