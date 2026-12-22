@@ -120,6 +120,7 @@ converts a time; it places what it is given.
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
 | `filestore` | `SettingsStore`, `SnapshotStore` | JSON written whole through the shared `atomic.Write` (a temporary file and a rename); `SaveFeed`, `SaveUnits` and `SavePlace` keep every other key, through the shared `jsonkey`; a file without `warnings` means the Met Office; one without `units` means metric; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
 | `qtfb` (shared) | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
+| `awake` (shared) | `Deps.After`, `Deps.Awake` | wakes the sleeping tablet when a refresh falls due and keeps it awake while something is fetched (FR-022) |
 | `runtime` (shared) | `Clock`, `Logger` | the only `time.Now`; a log capped at 512 KiB with one older copy; `KeepStderr` points standard error at the log |
 
 Every HTTP adapter shares one `http.Client`, made by `web.Client`, with the
@@ -188,7 +189,7 @@ with a log line. The turn's own signal then brings the redraw.
 ## 3. One refresh cycle
 
 ```
-timer (interval from settings)
+timer (interval from settings; wakes a sleeping tablet, kept awake until the end)
   → Refresher.Refresh       four sources at once; partial failure kept
   → SnapshotStore.Save      the cache survives a restart (NFR-RECOVER-001)
   → ComposeView             strings, local times, bands
@@ -315,7 +316,8 @@ Measured on the first runs:
 - The dashboard itself follows the turn in every direction on that mapping
   (confirmed on the tablet, 2026-12-21).
 - The battery falls by about 20% in 4 hours, so about 5% an hour (read on
-  the tablet, NFR-BATT-001).
+  the tablet, NFR-BATT-001). That was before the tablet was woken for each
+  refresh; it has not been read since.
 
 ---
 

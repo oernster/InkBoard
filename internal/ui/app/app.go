@@ -79,8 +79,11 @@ type Deps struct {
 	Log       logging.Logger
 	Painters  Painters
 	Screen    Screen
-	// After waits for the next refresh; time.After in production.
+	// After waits, waking a tablet that sleeps; awake.Keeper's After in
+	// production.
 	After func(time.Duration) <-chan time.Time
+	// Awake keeps the tablet from sleeping until release is called.
+	Awake func() (release func())
 	// Info is what the menu's About and Licence show (FR-033 amendment 5).
 	Info screens.Info
 }
@@ -150,6 +153,7 @@ func (a *App) Run(ctx context.Context) {
 	}
 	a.draw(s, snap)
 	refresh := func() <-chan time.Time {
+		defer a.d.Awake()()
 		a.guard(func() { snap = a.d.Refresher.Refresh(ctx, s, snap) })
 		return a.d.After(s.RefreshInterval)
 	}

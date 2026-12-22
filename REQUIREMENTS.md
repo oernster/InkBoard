@@ -346,6 +346,11 @@ low threshold of 20.
 **FR-022 Refresh schedule** (Must)
 While the dashboard is open, it shall run a refresh cycle at the interval in
 the settings file (default 15 minutes) and once immediately on opening.
+The tablet sleeps within seconds of the last touch, which stops the dashboard;
+so it is woken for each cycle that falls due and kept awake until the cycle ends;
+a story being fetched keeps it awake too (Decision, 2026-12-22: measured, a session of 17
+minutes had slept through its refresh).
+Acceptance: left alone for two intervals, the "Updated" time moves twice.
 
 **FR-023 Partial failure** (Must)
 If one data source fails during a refresh cycle, then the dashboard shall keep
@@ -902,7 +907,7 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | FR-019 | `TestFitWordsCutsAtAWordBoundary` (common `domain/text/text_test.go`); `TestWrapWordsFillsLinesThenEllipsises` (common `domain/text/text_test.go`) |
 | FR-020 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
 | FR-021 | `TestBatteryColourBands` (`internal/ui/paint/battery_test.go`) |
-| FR-022 | `TestRunShowsCacheThenRefreshesOnTheInterval` (`internal/ui/app/app_test.go`) |
+| FR-022 | `TestRunShowsCacheThenRefreshesOnTheInterval` (`internal/ui/app/app_test.go`); `TestTheTabletIsHeldAwakeWhileFetching` (`internal/ui/app/awake_test.go`); `TestAWaitWakesTheTablet` (common `infrastructure/awake/awake_test.go`) |
 | FR-023 | `TestRefreshKeepsPreviousPanelWhenASourceFails` (`internal/application/refresh_test.go`); `TestRefreshSurvivesAPanickingSourceAndASaveFailure` (`internal/application/refresh_test.go`) |
 | FR-024 | `TestComposeViewEmptySnapshotAndUnknownBattery` (`internal/application/view_test.go`) |
 | FR-025 | Not built (Could). |
@@ -944,7 +949,7 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | NFR-NET-001 | By its method: Request count in the log. |
 | NFR-NET-002 | `TestEveryRequestGivesUpAfterTheLimit` (`tests/stalled/stalled_test.go`); `TestARefreshEndsAtTheLimitWithEverySourceStalled` (`tests/stalled/stalled_test.go`) |
 | NFR-RATE-001 | By its method: Arithmetic: 96 cycles × 2 requests = 192. |
-| NFR-BATT-001 | By its method: Percentage read at start and after 4 hours. Measured: about 20% in 4 hours, so about 5% an hour. |
+| NFR-BATT-001 | By its method: Percentage read at start and after 4 hours. Measured: about 20% in 4 hours, so about 5% an hour, before the tablet was woken for refreshes (FR-022); to be measured again. |
 | NFR-STORE-001 | By its method: `du -sh` on the tablet. |
 | NFR-LOG-001 | `TestAStoryThatCannotBeFetchedShowsTheSummaryAndIsLogged` (`internal/ui/app/story_test.go`); `TestLogRotatesAnOversizedFile` (common `infrastructure/runtime/runtime_test.go`) |
 | NFR-RECOVER-001 | By its method: Stopwatch on the tablet. |

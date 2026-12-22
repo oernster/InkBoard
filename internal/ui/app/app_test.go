@@ -199,7 +199,8 @@ func start(t *testing.T, st *settingsStore, p fakePainter, bat battery, snap sna
 	refresher := application.NewRefresher(application.Sources{Weather: weather{}, Air: air{}, Warnings: warnings{}, News: headlines{}}, snap, clock{}, r.log)
 	d := Deps{Settings: st, Snapshots: snap, Battery: bat, Refresher: refresher, Clock: clock{}, Log: r.log,
 		Painters: Painters{Landscape: p.in(layout.Landscape), Portrait: p.in(layout.Portrait)},
-		Screen:   r.screen, After: func(d time.Duration) <-chan time.Time { r.waits <- d; return r.ticks }}
+		Screen:   r.screen, After: func(d time.Duration) <-chan time.Time { r.waits <- d; return r.ticks },
+		Awake: (&testkit.Holds{}).Hold}
 	for _, option := range options {
 		option(&d)
 	}
