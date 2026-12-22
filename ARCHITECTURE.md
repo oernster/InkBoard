@@ -2,7 +2,7 @@
 
 Status: built, gate-green and running on the tablet, where it follows the
 tablet's turn in every direction (confirmed on the tablet, 2026-12-21). What
-is still open is in section 9.
+was measured there is in section 9.
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md) and the approved
 screen layouts in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) (landscape) and
@@ -295,7 +295,7 @@ SSH.
 | Shared code | one sibling module, `remarkablepro-common`, reached by `replace` | copying the code into each app | the newspaper needs the same feeds, story reader, screen client and screens; one copy keeps them from drifting; the dashboard's 20 golden images stayed byte-identical through the move |
 | AppLoad rotation | `supportsRotation` in the manifest; each rotation code drives the layout and the packing (section 2.5) | ignoring them | AppLoad 0.6.0 draws an app without it untransformed and sends no turn; with it, AppLoad reports the window's rotation (messages 7 and 8) and turns the surface by it |
 
-## 9. Measured on the tablet; still open
+## 9. Measured on the tablet
 
 Measured on the first runs:
 

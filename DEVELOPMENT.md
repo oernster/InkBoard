@@ -293,7 +293,8 @@ step between; the build also writes it into the manifest.
 ## Cutting a release
 
 1. Bump `VERSION`.
-2. Write the release notes in `NOTES.md` (kept out of git).
+2. Write the release notes in `NOTES.md` (kept out of git) and add the
+   release to the top of `docs/whats-new.html`, with no date.
 3. `.\build.ps1` and read the exit code.
 4. Deploy and check the change on the tablet.
 5. Commit, tag and push.

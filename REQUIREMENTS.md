@@ -835,7 +835,7 @@ only purple keeps white.
 | Warnings | `https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/<region>`; an empty channel means no warnings | None | Fetched 2026-12-21 |
 | News | `https://feeds.bbci.co.uk/news/<section>/rss.xml`; items carry title, description, link, guid, pubDate, media:thumbnail | None | Fetched 2026-12-21 |
 | Geocoding (setup only) | `https://api.postcodes.io/postcodes/<postcode>` gives latitude and longitude | None | Fetched 2026-12-21 |
-| UK reverse lookup (setup only) | `https://api.postcodes.io/postcodes?lon=<lon>&lat=<lat>` gives the nearest postcode with its region | None | Docs only; to measure |
+| UK reverse lookup (setup only) | `https://api.postcodes.io/postcodes?lon=<lon>&lat=<lat>` gives the nearest postcode with its region (England only) and council | None | Fetched for London and Edinburgh |
 | Postcodes elsewhere (setup only) | `https://api.zippopotam.us/<country>/<postcode>` gives places with latitude, longitude and state; 404 when unknown; UK outward codes only | None | Fetched 2026-12-21 |
 | Place names (setup only) | `https://geocoding-api.open-meteo.com/v1/search?name=<name>` gives matches with latitude, longitude, timezone, admin1, country_code | None | Fetched 2026-12-21 |
 | US warnings | `https://api.weather.gov/alerts/active?point=<lat>,<lon>` (GeoJSON; a User-Agent is sent); each alert has event, severity, headline | None | Fetched 2026-12-21 |
