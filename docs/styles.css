@@ -284,3 +284,12 @@ footer { border-top: 1px solid var(--line); padding: 3rem 2rem; }
 .d2 { animation-delay: 0.18s; }
 .d3 { animation-delay: 0.28s; }
 @media (prefers-reduced-motion: reduce) { .fade { animation: none; } html { scroll-behavior: auto; } }
+
+/* Supporting the app: the last section of the home page. The picture and the
+   button are one link, so either can be pressed. */
+.support { text-align: center; }
+.support .section-sub { margin-left: auto; margin-right: auto; }
+.support-link { display: inline-flex; flex-direction: column; align-items: center; gap: 1.5rem; text-decoration: none; }
+.support-link img { display: block; max-width: 100%; height: auto; transition: transform 0.2s; }
+.support-link:hover img { transform: translateY(-3px); }
+.support-link .btn-primary { font-size: 0.975rem; padding: 0.7rem 1.75rem; }
