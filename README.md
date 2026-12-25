@@ -19,7 +19,8 @@ tablet turns.
 > source under GPL-3.0. If those terms do not suit what you are building, such
 > as a closed-source product, a commercial licence can be bought from me
 > separately. It covers my own code; third-party libraries keep their own
-> licences. See
+> licences. It does not cover the weather service, whose free use is
+> non-commercial: see [Data and credits](#data-and-credits). See also
 > [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
 ## Who it is for
@@ -184,8 +185,18 @@ CAMS. Warnings: the Met Office in the UK, the National Weather Service in the
 US. Headlines: the publisher of the feed in use, named on
 the screen's credit line beside the others.
 
-Font: DejaVu Sans, under the licence in
-`internal/ui/paint/fonts/LICENSE-DejaVu.txt`.
+When a place is set up, on a computer, a UK postcode is looked up at
+[postcodes.io](https://postcodes.io), another country's at
+[Zippopotam.us](https://zippopotam.us) and a place name at Open-Meteo.
+
+**Commercial use needs more than a licence from me.** Open-Meteo's free service is
+[for non-commercial use only](https://open-meteo.com/en/terms); a business needs
+[its own plan](https://open-meteo.com/en/pricing) and a change to the code to use it.
+The warnings, the headlines and the place lookups have terms of their own too.
+
+Fonts: DejaVu Sans, under
+[its own licence](https://github.com/oernster/reMarkablePro-common/blob/main/ui/canvas/fonts/LICENSE-DejaVu.txt),
+kept beside it in reMarkablePro-common.
 
 ## Licence
 
