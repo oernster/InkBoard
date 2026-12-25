@@ -1,2 +1,5 @@
 # Shell scripts keep LF line endings in every checkout, or bash cannot run them.
 *.sh text eol=lf
+
+# So does Go source: the gate's gofmt check refuses any other.
+*.go text eol=lf
