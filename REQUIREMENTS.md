@@ -324,6 +324,14 @@ yellow ice warning shows its title in yellow.
 FR-039)
 The dashboard shall display between five and eight headlines from the news
 feed in use, each with its one-line description, newest first.
+Amendment 1 (2026-12-26): each story shall appear once. Of two headlines with
+the same link or the same description, else with the same title and published
+less than 12 hours apart, only the newer is shown; the next story takes the
+other's place. Capitals and spacing are ignored. The Independent was measured
+giving one story under two links and two titles with one description.
+Acceptance: two such headlines and eight others fill portrait with eight
+different stories; two episodes of a programme, one title a week apart, are
+both shown.
 
 **FR-019 Headline overflow** (Must)
 If a headline or description is longer than its line, then the dashboard shall
@@ -903,7 +911,7 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | FR-015 | `TestForecastTemperaturesFitWithTheirUnits` (`internal/ui/paint/forecast_test.go`) |
 | FR-016 | `TestAirBandColours` (`internal/ui/theme/theme_test.go`) |
 | FR-017 | `TestWarnings` (`internal/infrastructure/metoffice/metoffice_test.go`); `TestWarningLevelFromTitle` (`internal/domain/rules_test.go`) |
-| FR-018 | `TestComposeViewShowsTheLayoutsOwnNumberOfHeadlines` (`internal/application/view_test.go`); `TestChooseFeedSavesItAndDropsTheOldHeadlines` (`internal/application/refresh_test.go`) |
+| FR-018 | `TestComposeViewShowsTheLayoutsOwnNumberOfHeadlines` (`internal/application/view_test.go`); `TestChooseFeedSavesItAndDropsTheOldHeadlines` (`internal/application/refresh_test.go`); `TestAStoryToldTwiceLeavesThePanelFull` (`internal/application/refresh_test.go`); `TestWhatCountsAsARepeat` (common `domain/news/repeats_test.go`) |
 | FR-019 | `TestFitWordsCutsAtAWordBoundary` (common `domain/text/text_test.go`); `TestWrapWordsFillsLinesThenEllipsises` (common `domain/text/text_test.go`) |
 | FR-020 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
 | FR-021 | `TestBatteryColourBands` (`internal/ui/paint/battery_test.go`) |

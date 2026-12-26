@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -133,7 +134,7 @@ func TestRefreshKeepsTheMostAnyLayoutShows(t *testing.T) {
 	t.Parallel()
 	var hs []news.Headline
 	for i := range domain.MaxHeadlines + 2 {
-		hs = append(hs, news.Headline{Title: "h", Published: refreshAt.Add(time.Duration(i) * time.Minute)})
+		hs = append(hs, news.Headline{Title: fmt.Sprintf("h%d", i), Published: refreshAt.Add(time.Duration(i) * time.Minute)})
 	}
 	r := NewRefresher(Sources{
 		Weather: fakeWeather{}, Air: fakeAir{}, News: fakeNews{hs: hs},
@@ -142,5 +143,26 @@ func TestRefreshKeepsTheMostAnyLayoutShows(t *testing.T) {
 	got := r.Refresh(context.Background(), testSettings(), domain.Snapshot{})
 	if len(got.News.Value) != domain.MaxHeadlines {
 		t.Errorf("kept %d headlines, want %d", len(got.News.Value), domain.MaxHeadlines)
+	}
+}
+
+// FR-018 amendment 1: a feed giving one story under two links and two titles
+// has it shown once; the panel is still full.
+func TestAStoryToldTwiceLeavesThePanelFull(t *testing.T) {
+	t.Parallel()
+	hs := []news.Headline{
+		{Title: "storm: villages cut off", Description: "Eleven villages cut off", Link: "https://example.com/new", Published: refreshAt.Add(time.Hour)},
+		{Title: "storm: roads shut", Description: "Eleven villages cut off", Link: "https://example.com/old", Published: refreshAt.Add(time.Minute)},
+	}
+	for i := range domain.MaxHeadlines {
+		hs = append(hs, news.Headline{Title: fmt.Sprintf("h%d", i), Published: refreshAt.Add(-time.Duration(i) * time.Minute)})
+	}
+	r := NewRefresher(Sources{
+		Weather: fakeWeather{}, Air: fakeAir{}, News: fakeNews{hs: hs},
+		Warnings: &fakeWarnings{mu: &sync.Mutex{}},
+	}, &fakeStore{}, fixedClock{refreshAt}, &recordingLog{})
+	got := r.Refresh(context.Background(), testSettings(), domain.Snapshot{}).News.Value
+	if len(got) != domain.MaxHeadlines || got[0].Title != "storm: villages cut off" || got[1].Title != "h0" {
+		t.Errorf("kept %+v", got)
 	}
 }
