@@ -24,7 +24,6 @@ Out of scope (decided, not deferred):
 - Finance of any kind: cryptocurrency, share prices, exchange rates.
 - Indoor temperature and humidity (would need a room sensor).
 - Health figures: weight, sleep, VO2 max.
-- Imperial units anywhere.
 - More than one location.
 - A ticking clock; the "Updated" time (FR-002) is the only time of day shown.
 - Choosing the layout or the picture's angle by hand. Both follow the way
@@ -42,7 +41,8 @@ catalogue or the user's own list (FR-039 to FR-042). They replace two
 earlier out-of-scope lines: "BBC sections other than top stories" and "no
 reading of full articles". Also brought into scope on 2026-12-21: a
 portrait layout that follows the tablet's turn (FR-043, FR-044), replacing
-the lines "Portrait layout" and "Following the tablet's turn while running".
+the lines "Portrait layout" and "Following the tablet's turn while running";
+imperial units (FR-054, FR-055), replacing "Imperial units anywhere".
 
 ### 1.4 Definitions
 

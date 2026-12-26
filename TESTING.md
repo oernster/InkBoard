@@ -18,7 +18,7 @@ how the dashboard uses it. Run both after changing the shared module.
 .\test.ps1
 ```
 
-On Linux and macOS, `./test.sh` runs the same gate through `gate.sh`.
+On macOS and Linux, `./test.sh` runs the same gate through `gate.sh`.
 
 `test.ps1` runs the shared module's `gate.ps1` over this tree, the gate
 every reMarkablePro repository runs. It runs these in order, stopping at

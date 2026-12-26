@@ -56,17 +56,17 @@ Anyone without developer mode: AppLoad needs it.
 - The first active weather warning: from the Met Office for a place in the
   UK, from the National Weather Service for one in the US; elsewhere none.
 - Five to eight headlines from the news feed in use (BBC top stories until
-  another is chosen), newest first; in portrait, as many as fit in two
+  another is chosen), newest first and each story once; in portrait, as many as fit in two
   columns: eight, six while a warning is shown. Tap one to read the whole
   story with its pictures and captions (a live blog's updates each headed
   by its time), a page at a time, with Next, Previous and Back to the
   dashboard.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
-- A menu button at the bottom right offers four choices: change the news
-  feed; About (the logo, the version, the author and the open-source credits); the
+- A menu button at the bottom right offers five choices: change the news
+  feed; change the units; About (the logo, the version, the author and the open-source credits); the
   licence; Close InkBoard. Feeds are chosen by category from a built-in
-  catalogue of 32 UK and international feeds from 11 publishers (Top
+  catalogue of 33 UK and international feeds from 11 publishers (Top
   stories, UK, World, Technology, Science, Environment, Sport, Business),
   plus any of your own listed in the
   settings file. There is no typed search.
@@ -95,7 +95,7 @@ tablet over SSH. In outline:
 3. Install xovi and AppLoad with remagic, a community installer, built from
    a fork at a fixed commit:
    [SETUP.md step 6](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#6-install-xovi-and-appload)
-   gives the commands for Windows, Linux and macOS.
+   gives the commands for Windows, macOS and Linux.
 4. Clone this repository and run its build and deploy scripts. The shared
    module, [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
    is fetched beside it automatically the first time.
@@ -120,7 +120,7 @@ Set-Location InkBoard
 .\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 git clone https://github.com/oernster/InkBoard.git
@@ -197,6 +197,14 @@ The warnings, the headlines and the place lookups have terms of their own too.
 Fonts: DejaVu Sans, under
 [its own licence](https://github.com/oernster/reMarkablePro-common/blob/main/ui/canvas/fonts/LICENSE-DejaVu.txt),
 kept beside it in reMarkablePro-common.
+
+## Supporting the project
+
+InkBoard is free and stays free: no paid tier, no licence key and nothing held
+back behind a donation. If you enjoy it, a drink for the author supports the work
+on this and the other free apps.
+
+<a href="https://www.paypal.com/ncp/payment/M7XJUDDW6MMA8"><img src="docs/donate-large.png" alt="Donate to InkBoard" width="120"></a>
 
 ## Licence
 

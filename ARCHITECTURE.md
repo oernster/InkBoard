@@ -69,8 +69,8 @@ parts come from there.
 | `Panel[T]`, `Snapshot` | each panel's data with its fetch time; stale after two intervals (FR-003) |
 | `Battery` | low below the threshold, good from 70% (FR-021) |
 
-From the shared module: `news` (`Headline`, `NewestFirst`, `Feed` and its
-checks), `text` (`FitWords`, `WrapWords` and `PageLines`: cutting at a word
+From the shared module: `news` (`Headline`, `NewestFirst` with each story once
+(FR-018), `Feed` and its checks), `text` (`FitWords`, `WrapWords` and `PageLines`: cutting at a word
 with an ellipsis, FR-019) and `surface` (the two layouts).
 
 ### 2.2 Application (`internal/application`)
@@ -84,7 +84,7 @@ type WarningSource interface { Warnings(ctx, domain.Settings) ([]domain.Warning,
 type NewsSource    interface { Headlines(ctx, url string) ([]news.Headline, error) }
 type BatteryReader interface { Battery() (domain.Battery, error) }
 type SnapshotStore interface { Load() (domain.Snapshot, error); Save(domain.Snapshot) error }
-type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(news.Feed) error }
+type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(news.Feed) error; SaveUnits(domain.Units) error }
 type Clock         interface { Now() time.Time }
 ```
 
@@ -274,7 +274,7 @@ proves.
 
 See [DEVELOPMENT.md](DEVELOPMENT.md). In short: `VERSION` is the only
 version, embedded in the binary from the file itself; `build.ps1` (or
-`build.sh` on Linux and macOS) runs the gate, then builds for
+`build.sh` on macOS and Linux) runs the gate, then builds for
 `linux/arm64`; `deploy.ps1` (or `deploy.sh`) copies the app folder over
 SSH.
 

@@ -2,7 +2,7 @@
 
 How to build the dashboard from source and put it on a tablet. Every command
 is PowerShell, run from the repository root unless it says otherwise.
-Every script also has a twin for Linux and macOS, run from a terminal:
+Every script also has a twin for macOS and Linux, run from a terminal:
 `test.sh`, `build.sh`, `deploy.sh <tablet address> [settings file]` and
 `common.sh --check`. Each runs the same steps as its `.ps1` and builds the
 same binary; the shared module's `gate.sh`, `build-app.sh` and
@@ -155,7 +155,7 @@ runs its `deploy-app.ps1`. In order, it:
    `build\inkboard\icon.png`.
 6. Writes `build\inkboard\external.manifest.json` from
    `appload\external.manifest.json` plus the version.
-7. Lists the three files and prints "Built dashboard <VERSION> in <folder>".
+7. Lists the three files and prints "Built inkboard <VERSION> in <folder>".
 
 Check it worked by the exit code, not the text:
 

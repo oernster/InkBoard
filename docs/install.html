@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Install InkBoard on a reMarkable Paper Pro</title>
-  <meta name="description" content="How to install InkBoard: developer mode, xovi and AppLoad, then build from source and copy it to the tablet over SSH, from Windows, Linux or macOS.">
+  <meta name="description" content="How to install InkBoard: developer mode, xovi and AppLoad, then build from source and copy it to the tablet over SSH, from Windows, macOS or Linux.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="InkBoard">
   <meta property="og:title" content="Install InkBoard on a reMarkable Paper Pro">
-  <meta property="og:description" content="How to install InkBoard: developer mode, xovi and AppLoad, then build from source and copy it to the tablet over SSH, from Windows, Linux or macOS.">
+  <meta property="og:description" content="How to install InkBoard: developer mode, xovi and AppLoad, then build from source and copy it to the tablet over SSH, from Windows, macOS or Linux.">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -71,7 +71,7 @@ go build -o remagic.exe .
 Set-Location ..\..</pre>
   </div>
   <div class="code-block">
-    <div class="code-block-head">Linux and macOS: terminal</div>
+    <div class="code-block-head">macOS and Linux: terminal</div>
 <pre>git clone https://github.com/x-n2o/remagic.git
 git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
 cd remagic/cli
@@ -90,7 +90,7 @@ Set-Location InkBoard
 .\deploy.ps1 -Tablet &lt;tablet address&gt; -SettingsFile &lt;path to your settings.json&gt;</pre>
   </div>
   <div class="code-block">
-    <div class="code-block-head">Linux and macOS: terminal</div>
+    <div class="code-block-head">macOS and Linux: terminal</div>
 <pre>git clone https://github.com/oernster/InkBoard.git
 cd InkBoard
 ./build.sh
@@ -112,7 +112,7 @@ Set-Location ..\..
 .\reMarkablePro-common\autostart.ps1 -Tablet &lt;tablet address&gt;</pre>
   </div>
   <div class="code-block">
-    <div class="code-block-head">Linux and macOS: terminal</div>
+    <div class="code-block-head">macOS and Linux: terminal</div>
 <pre>cd remagic/cli
 ./remagic -host &lt;tablet address&gt; setup
 cd ../..
