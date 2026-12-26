@@ -21,8 +21,9 @@ how the dashboard uses it. Run both after changing the shared module.
 On macOS and Linux, `./test.sh` runs the same gate through `gate.sh`.
 
 `test.ps1` runs the shared module's `gate.ps1` over this tree, the gate
-every reMarkablePro repository runs. It runs these in order, stopping at
-the first failure:
+every reMarkablePro repository runs. The formatting is
+checked first and stops it; the rest run at the same time, each told in this
+order. Any failure fails the gate:
 
 1. `gofmt -l` over `cmd`, `internal` and `tests`: nothing may be listed.
 2. `go vet ./...` on this machine.
