@@ -158,7 +158,7 @@ a story, a choice screen and a fault screen) and check that it is drawn
 again in the new layout and that the next tap is read against it; the
 dashboard shows the new layout's own number of headlines and a story keeps
 its page or the last it still has. A turn no wait loop takes fails the test
-after five seconds rather than hanging. The menu, choice and story loops are
+after half a minute rather than hanging. The menu, choice and story loops are
 the shared module's `screens.Session`, so these tests drive the shared code
 through the dashboard.
 
