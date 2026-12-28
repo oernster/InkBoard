@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Install InkBoard on a reMarkable Paper Pro</title>
-  <meta name="description" content="How to install InkBoard: developer mode, xovi and AppLoad, then build from source and copy it to the tablet over SSH, from Windows, macOS or Linux.">
+  <meta name="description" content="How to install InkBoard on a reMarkable Paper Pro: with InkFoundry on Windows, else from source on macOS or Linux.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="InkBoard">
   <meta property="og:title" content="Install InkBoard on a reMarkable Paper Pro">
-  <meta property="og:description" content="How to install InkBoard: developer mode, xovi and AppLoad, then build from source and copy it to the tablet over SSH, from Windows, macOS or Linux.">
+  <meta property="og:description" content="How to install InkBoard on a reMarkable Paper Pro: with InkFoundry on Windows, else from source on macOS or Linux.">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -41,88 +41,47 @@
 
 <section class="section" id="install">
   <div class="section-label">Install</div>
-  <h2 class="section-title">Built from source,<br>copied over SSH.</h2>
-  <p class="section-sub">There is no packaged download. Back up your documents first, as
-  <a href="backup.html">Keep your documents</a> shows. The deployment guide, in outline:</p>
+  <h2 class="section-title">Tick it.<br>Press Install.</h2>
+  <p class="section-sub">On Windows, <a href="https://ernster.dev/InkFoundry/">InkFoundry</a> puts InkBoard on the tablet. It is one free
+  program: nothing to build and no command to type.</p>
   <ol class="steps">
-    <li>Turn on <strong>developer mode</strong> on the tablet (<strong>this erases it</strong>; back up first: <a href="backup.html">Keep your documents</a>),
-      connect over USB at <code class="inline">10.11.99.1</code> with the root password from its
-      settings, add an SSH key and turn on SSH over Wi-Fi with
-      <code class="inline">rm-ssh-over-wlan on</code>.</li>
-    <li>Install <strong>xovi</strong> and <strong>AppLoad</strong> with
-      <a href="https://github.com/x-n2o/remagic">remagic</a>, a community installer, built from a
-      fork at the commit this guide was tested with (the first commands below). It asks for the
-      root password once and takes a few minutes. After the tablet restarts, three quick presses
-      of the power button start xovi again; <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#6-install-xovi-and-appload">one command</a> has
-      it start by itself.</li>
-    <li>With Go 1.26 installed, clone the repository and run its build and deploy scripts. The
-      shared module, reMarkablePro-common, is fetched beside it the first time.</li>
-    <li>Open AppLoad on the tablet and start InkBoard.</li>
+    <li><strong>Keep your documents.</strong> The apps need developer mode; turning it on <strong>erases the
+      tablet</strong>. <a href="backup.html">How to back up</a>. Already on? Go to the next step.</li>
+    <li><strong>Download InkFoundry</strong>, run it and connect the tablet with its cable. It asks for the tablet's
+      password once, then prepares the tablet. Windows may warn first:
+      <a href="https://ernster.dev/InkFoundry/install.html">what to do</a>.</li>
+    <li><strong>Tick InkBoard</strong> and press Install. It asks for your town or postcode first.</li>
+    <li><strong>Open AppLoad</strong> on the tablet and start InkBoard.</li>
   </ol>
-  <p class="code-caption">Install xovi and AppLoad (once)</p>
-  <div class="code-pair">
-  <div class="code-block">
-    <div class="code-block-head">Windows: PowerShell</div>
-<pre>git clone https://github.com/x-n2o/remagic.git
-git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
-Set-Location remagic\cli
-go build -o remagic.exe .
-.\remagic.exe -host &lt;tablet address&gt; setup
-Set-Location ..\..</pre>
+  <p style="margin-bottom:1.75rem;"><a class="btn-primary" href="https://github.com/oernster/InkFoundry/releases/latest">Download InkFoundry for Windows</a></p>
+  <div class="prose">
+    <p>InkFoundry prepares software 3.29. Its preparation has been tried against a stand-in; it has not yet run on a real
+    tablet that had neither xovi nor AppLoad. If a step fails it puts the normal reMarkable screen back.</p>
+    <p id="software-update"><strong>After a reMarkable software update</strong>, run InkFoundry again: it says whether the
+    new software is one it can prepare.</p>
   </div>
-  <div class="code-block">
-    <div class="code-block-head">macOS and Linux: terminal</div>
-<pre>git clone https://github.com/x-n2o/remagic.git
-git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
-cd remagic/cli
-go build -o remagic .
-./remagic -host &lt;tablet address&gt; setup
-cd ../..</pre>
+  <p class="code-caption">On macOS or Linux, else from source</p>
+  <div class="prose">
+    <p>Prepare the tablet once with the <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md">setup guide</a>. Then, with Go 1.26 installed:</p>
   </div>
-  </div>
-  <p class="code-caption">Build and deploy the app</p>
   <div class="code-pair">
   <div class="code-block">
     <div class="code-block-head">Windows: PowerShell</div>
 <pre>git clone https://github.com/oernster/InkBoard.git
 Set-Location InkBoard
 .\build.ps1
-.\deploy.ps1 -Tablet &lt;tablet address&gt; -SettingsFile &lt;path to your settings.json&gt;</pre>
+.\deploy.ps1 -Tablet &lt;tablet address&gt; -SettingsFile &lt;your settings.json&gt;</pre>
   </div>
   <div class="code-block">
     <div class="code-block-head">macOS and Linux: terminal</div>
 <pre>git clone https://github.com/oernster/InkBoard.git
 cd InkBoard
 ./build.sh
-./deploy.sh &lt;tablet address&gt; &lt;path to your settings.json&gt;</pre>
-  </div>
-  </div>
-  <p class="code-caption" id="software-update">After a reMarkable software update</p>
-  <div class="prose">
-    <p>AppLoad does not come back by itself after an update. Set xovi and AppLoad up again for the
-    new software, check AppLoad is in the menu, then run the autostart again if you use it:
-    <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#after-a-remarkable-software-update">the steps in full</a>.</p>
-  </div>
-  <div class="code-pair">
-  <div class="code-block">
-    <div class="code-block-head">Windows: PowerShell</div>
-<pre>Set-Location remagic\cli
-.\remagic.exe -host &lt;tablet address&gt; setup
-Set-Location ..\..
-.\reMarkablePro-common\autostart.ps1 -Tablet &lt;tablet address&gt;</pre>
-  </div>
-  <div class="code-block">
-    <div class="code-block-head">macOS and Linux: terminal</div>
-<pre>cd remagic/cli
-./remagic -host &lt;tablet address&gt; setup
-cd ../..
-./reMarkablePro-common/autostart.sh &lt;tablet address&gt;</pre>
+./deploy.sh &lt;tablet address&gt; &lt;your settings.json&gt;</pre>
   </div>
   </div>
   <div class="prose" style="margin-top:1.75rem;">
-    <p>Every step and menu is in the shared module's
-    <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md">SETUP.md</a>;
-    the settings file, updating, the log and removing it again are in
+    <p>The macOS and Linux scripts have not yet been run on those systems. More is in
     <a href="https://github.com/oernster/InkBoard/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a>.</p>
   </div>
 </section>

@@ -73,69 +73,46 @@ Anyone without developer mode: AppLoad needs it.
 
 ## What it does not do
 
-- It does not ask where you are: the place is set in a settings file. A
-  command run on a computer fills it in from a postcode, a place name or
-  coordinates (DEVELOPMENT.md shows how); the tablet itself never looks a
-  place up.
+- It does not ask where you are on the tablet: the place is in a settings
+  file. InkFoundry writes it from a town or a postcode; so does a command run
+  on a computer (DEVELOPMENT.md shows how).
 - It does not show warnings outside the UK and the US.
 - It does not work offline: it shows the last data it had, marked stale.
 - It does not keep history: only the latest answer from each source.
 
 ## Install
 
-There is no packaged download: it is built from source and copied to the
-tablet over SSH. In outline:
+On Windows, [InkFoundry](https://ernster.dev/InkFoundry/) does it:
 
-1. Back up your documents first: turning on developer mode erases the tablet.
-   [Keep your documents](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#before-you-start-keep-your-documents)
-   shows how to back them up and restore them afterwards.
-2. Turn on developer mode on the tablet, connect over
-   USB at `10.11.99.1` with the root password from its settings, add an SSH
-   key and turn on SSH over Wi-Fi with `rm-ssh-over-wlan on`.
-3. Install xovi and AppLoad with remagic, a community installer, built from
-   a fork at a fixed commit:
-   [SETUP.md step 6](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#6-install-xovi-and-appload)
-   gives the commands for Windows, macOS and Linux.
-4. Clone this repository and run its build and deploy scripts. The shared
-   module, [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common),
-   is fetched beside it automatically the first time.
+1. Keep your documents first: the apps need developer mode and turning it on
+   erases the tablet. [How to back up](https://ernster.dev/InkBoard/backup.html).
+2. [Download InkFoundry](https://github.com/oernster/InkFoundry/releases/latest),
+   run it and connect the tablet with its cable. It prepares the tablet.
+3. Tick InkBoard and press Install. It asks for your town or postcode first.
+4. Open AppLoad on the tablet and start InkBoard.
 
-The shared module's
-[SETUP.md](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md)
-gives every step and menu. With Go 1.26 installed and the tablet prepared:
+### On macOS or Linux, else from source
+
+Prepare the tablet once with the
+[setup guide](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md).
+Then, with Go 1.26 installed:
 
 ```powershell
 git clone https://github.com/oernster/InkBoard.git
-```
-
-```powershell
 Set-Location InkBoard
-```
-
-```powershell
 .\build.ps1
+.\deploy.ps1 -Tablet <tablet address> -SettingsFile <your settings.json>
 ```
-
-```powershell
-.\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
-```
-
-On macOS and Linux:
 
 ```sh
 git clone https://github.com/oernster/InkBoard.git
 cd InkBoard
 ./build.sh
-./deploy.sh <tablet address> <path to your settings.json>
+./deploy.sh <tablet address> <your settings.json>
 ```
 
-Then open AppLoad on the tablet and start InkBoard. DEVELOPMENT.md covers
-the settings file, updating, the log and removing it again.
-
-After a reMarkable software update, AppLoad does not come back until xovi is
-set up again:
-[After a reMarkable software update](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#after-a-remarkable-software-update)
-gives the steps.
+After a reMarkable software update, AppLoad has to be
+[set up again](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md#after-a-remarkable-software-update).
 
 ## Where it keeps things
 
