@@ -1,6 +1,6 @@
 // Package theme is the only home for colours (invariant I-4). The hues are
 // the colour probe's pure ones, which the panel showed vivid and distinct;
-// LAYOUT-MOCKUP.svg's darker shades read as grey on it (NFR-COLOUR-002).
+// the landscape drawing's darker shades read as grey on it (NFR-COLOUR-002).
 // Colour carries meaning here while black carries every reading.
 package theme
 

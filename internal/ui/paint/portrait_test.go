@@ -15,7 +15,7 @@ import (
 )
 
 // The portrait goldens (FR-044), each inspected by eye against
-// PORTRAIT-MOCKUP.svg before it was accepted.
+// the portrait drawing before it was accepted.
 
 func TestPortraitDashboardMatchesGolden(t *testing.T) {
 	p := painterIn(t, layout.Portrait)

@@ -12,7 +12,7 @@ import (
 )
 
 // Offsets inside the weather panels, measured from each panel's top-left
-// corner on LAYOUT-MOCKUP.svg. Where a panel's size differs between the
+// corner on the landscape drawing. Where a panel's size differs between the
 // layouts, the offset is measured from the edge it keeps to (the ...FromRight
 // and ...Up names), so landscape keeps its mock-up positions exactly.
 const (
@@ -72,7 +72,7 @@ const (
 	legendGap = 40
 	dayNameY  = 80
 	// dayIconScale is the icon's size when the day name and temperatures
-	// are dayIconSpan apart, as on LAYOUT-MOCKUP.svg; a shorter panel
+	// are dayIconSpan apart, as on the landscape drawing; a shorter panel
 	// shrinks it in proportion so it clears both.
 	dayIconScale, dayIconSpan = 0.6, 260
 	// Each forecast temperature starts dayTempGap from its column's

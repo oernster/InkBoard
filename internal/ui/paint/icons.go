@@ -11,7 +11,7 @@ import (
 )
 
 // Weather icons are drawn on a grid where one unit is one pixel at scale 1,
-// centred on the icon's middle; the grid matches LAYOUT-MOCKUP.svg.
+// centred on the icon's middle; the grid matches the landscape drawing.
 const (
 	sunRadius    = 70.0
 	rayInner     = 20.0

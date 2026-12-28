@@ -16,7 +16,7 @@ import (
 )
 
 // Offsets inside the other panels, from each panel's top-left corner on
-// LAYOUT-MOCKUP.svg. The air-quality panel's own places are the layout's
+// the landscape drawing. The air-quality panel's own places are the layout's
 // AirSpots, since its size differs between the layouts.
 const (
 	airLabelDrop            = 45

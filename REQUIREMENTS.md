@@ -173,7 +173,7 @@ colour. Its text is black or white, whichever contrasts more with that colour:
 black on green, yellow and amber; white on red and purple. Beside the index,
 "Moderate", "Very high" and "Extreme" (247, 248 and 219 px) ran out of the
 126 px the readings column had left. The humidity, pressure and UV rows sit
-closer than on LAYOUT-MOCKUP.svg to make the room.
+closer than on the landscape drawing to make the room.
 Acceptance: in both layouts every band's badge lies inside the current
 conditions panel; with a UV of 11 and the wind from each quarter, the readings
 column shows its six lines apart; each band's text clears WCAG 2's 3:1 minimum
@@ -183,7 +183,7 @@ reading moves out of the readings column onto the maximum and minimum's line,
 after the minimum: the "UV" badge, the index and the band's badge on one row,
 so the band's name reads as the index's. On a line of its own it was not clear
 what "Low" described. The condition sits higher and the maximum and minimum a
-little lower than on LAYOUT-MOCKUP.svg to make the room; the readings column
+little lower than on the landscape drawing to make the room; the readings column
 keeps the mock-up's spacing. This replaces the line of its own above.
 Acceptance: in both layouts, after the widest maximum and minimum and after
 none, every band's row lies inside the current conditions panel, its band's
@@ -564,13 +564,13 @@ landscape screen appears, none overlapping and none outside the surface.
 Amendment (2026-12-21): measurement after approval showed the current
 conditions need the full width (the readings for "UV 11 Very high" and a
 "-20°C" temperature do not fit 960 px), so the air quality panel moved beside
-the chart and the forecast shrank from 300 to 290 px; PORTRAIT-MOCKUP.svg
+the chart and the forecast shrank from 300 to 290 px; the portrait drawing
 shows the amended layout.
 Amendment 1 (2026-12-21): the forecast and the
 chart change places: the forecast sits beside the air quality, both 360
 high; the chart spans the width beneath them, 396 high, so its hours
 have room to be labelled every two (FR-013 Amendment 6). The current
-conditions shrink to 360 high (FR-010 Amendment 3). PORTRAIT-MOCKUP.svg
+conditions shrink to 360 high (FR-010 Amendment 3). The portrait drawing
 predates this amendment.
 Acceptance: inspection of the portrait goldens; no two panels overlap.
 
@@ -833,7 +833,7 @@ and the line's key name °C or °F).
 Amendment 3 (2026-12-21, after the baseline) adds
 NFR-COLOUR-002. The dashboard showed muted greys on the tablet,
 while the probe card had shown every colour vivid. The probe drew pure hues;
-the theme had taken LAYOUT-MOCKUP.svg's darker shades (green 2e9d3a, for
+the theme had taken the landscape drawing's darker shades (green 2e9d3a, for
 one). The shared red moves with it, so the newspaper's icon and the feed
 screen's note change too. Under FR-010's contrast rule the "Very high" badge
 now takes black text, which contrasts more with pure red than white does;

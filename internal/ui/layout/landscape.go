@@ -7,7 +7,7 @@ import (
 	"remarkablepro-common/ui/screens"
 )
 
-// Landscape is the layout of LAYOUT-MOCKUP.svg: 2160 by 1620, the weather in
+// Landscape is the layout of the landscape drawing: 2160 by 1620, the weather in
 // a left-hand column and the air quality, warning, headlines and footer in a
 // right-hand one (FR-030). The current conditions are 360 high, their
 // maximum, minimum and UV listed beside the temperature; the chart takes

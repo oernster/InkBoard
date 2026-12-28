@@ -7,7 +7,7 @@ import (
 	"remarkablepro-common/ui/screens"
 )
 
-// Portrait is the layout of PORTRAIT-MOCKUP.svg: 1620 by 2160, the panels
+// Portrait is the layout of the portrait drawing: 1620 by 2160, the panels
 // stacked full width with the air quality beside the forecast, then the
 // chart across the whole width so its hours have room, then the
 // headlines in two columns filling what is left (FR-044, FR-045,

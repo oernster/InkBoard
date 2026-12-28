@@ -5,8 +5,7 @@ tablet's turn in every direction (confirmed on the tablet, 2026-12-21). What
 was measured there is in section 9.
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md) and the approved
-screen layouts in [LAYOUT-MOCKUP.svg](LAYOUT-MOCKUP.svg) (landscape) and
-[PORTRAIT-MOCKUP.svg](PORTRAIT-MOCKUP.svg) (portrait).
+screens are the golden images in `internal/ui/paint/testdata`.
 
 ## 1. Invariants
 

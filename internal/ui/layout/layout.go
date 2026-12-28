@@ -1,6 +1,6 @@
 // Package layout is the only home for panel geometry (invariant I-4). A
 // Geometry holds every rectangle of one layout: Landscape is the one on
-// LAYOUT-MOCKUP.svg, Portrait the one on PORTRAIT-MOCKUP.svg (FR-044), both
+// the landscape drawing, Portrait the one on the portrait drawing (FR-044), both
 // approved. The menu, choice and story screens are the shared
 // ones (remarkablepro-common's screens), whose geometry a Geometry embeds.
 package layout
