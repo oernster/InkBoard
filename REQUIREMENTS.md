@@ -634,7 +634,7 @@ everywhere. Services measured on 2026-12-21 with public sample places
 (the Westminster postcode of Buckingham Palace, 10001, 10115, Paris): see
 3.3. A UK postcode is not written in this repository, where the structural
 guard refuses one as possible personal data; the measured answers are
-recorded in `internal/infrastructure/postcodesio/testdata`.
+recorded in `infrastructure/postcodesio/testdata` in reMarkablePro-common.
 
 **FR-049 Place lookup command** (Must)
 When the user runs `cmd/place` with one of these (a postcode with its
@@ -643,7 +643,7 @@ write `latitude`, `longitude`, `placeName`, `timeZone` and `warnings`
 into the settings file it is given (plus `warningRegion` for the Met
 Office), keeping every other key as it was. A UK postcode (country `gb`) is looked up at
 postcodes.io; any other country's postcode at Zippopotam.us; a place name
-at Open-Meteo's geocoding. The place's own name is written as `placeName`;
+at Open-Meteo's geocoding, in the country given if any. The place's own name is written as `placeName`;
 `-label` replaces it.
 Acceptance (measured answers):
 - Given `-country gb` with Buckingham Palace's postcode, the file holds latitude
@@ -942,9 +942,9 @@ Tests named "common" live in the `reMarkablePro-common` module.
 | FR-046 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestPortraitDashboardMatchesGolden` (`internal/ui/paint/portrait_test.go`) |
 | FR-047 | `TestDashboardMatchesGolden` (`internal/ui/paint/paint_test.go`); `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`) |
 | FR-048 | `TestPanelsUndoesOnScreen` (`internal/ui/layout/banner_test.go`) |
-| FR-049 | `TestFindGivesTheRequirementsExamples` (`internal/application/place/place_test.go`); `TestSeveralMatchesAreListedForAPick` (`internal/application/place/place_test.go`); `TestFailuresAreNamed` (`internal/application/place/place_test.go`); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`) |
-| FR-050 | `TestZoneReadsTheAutomaticZone` (`internal/infrastructure/openmeteo/places_test.go`) |
-| FR-051 | `TestFindGivesTheRequirementsExamples` (`internal/application/place/place_test.go`); `TestMetOfficeRegionReadsRegionThenCountry` (`internal/domain/place_test.go`); `TestEveryScottishCouncilHasARegionOnOffer` (`internal/domain/place_test.go`) |
+| FR-049 | `TestFindGivesTheRequirementsExamples` (`application/lookup/lookup_test.go` in reMarkablePro-common); `TestSeveralMatchesAreListedForAPick` (`application/lookup/lookup_test.go` in reMarkablePro-common); `TestFailuresAreNamed` (`application/lookup/lookup_test.go` in reMarkablePro-common); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`) |
+| FR-050 | `TestZoneReadsTheAutomaticZone` (`infrastructure/geocoding/geocoding_test.go` in reMarkablePro-common) |
+| FR-051 | `TestFindGivesTheRequirementsExamples` (`application/lookup/lookup_test.go` in reMarkablePro-common); `TestMetOfficeRegionReadsRegionThenCountry` (`domain/place/place_test.go` in reMarkablePro-common); `TestEveryScottishCouncilHasARegionOnOffer` (`domain/place/place_test.go` in reMarkablePro-common) |
 | FR-052 | `TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne` (`internal/application/warnings_test.go`); `TestWarningsReadsEachActualAlert` (`internal/infrastructure/nws/nws_test.go`); `TestNoAlertsIsAnEmptyListAndAFailureAnError` (`internal/infrastructure/nws/nws_test.go`) |
 | FR-053 | `TestOnlyTheMetOfficeNeedsARegion` (`internal/domain/settings_test.go`); `TestSavePlaceWritesWhereAndKeepsTheRest` (`internal/infrastructure/filestore/filestore_test.go`); `TestWarningsByAsksTheSourceTheSettingsName` (`internal/application/warnings_test.go`) |
 | FR-054 | `TestImperialConvertsEveryReading` (`internal/application/units_test.go`); `TestUnitsAreMetricUnlessTheFileSaysOtherwise` (`internal/infrastructure/filestore/units_test.go`); `TestImperialDashboardsMatchGoldens` (`internal/ui/paint/forecast_test.go`); `TestUnitsChoiceMatchesGoldenWithEveryMarkWhole` (`internal/ui/paint/paint_test.go`) |

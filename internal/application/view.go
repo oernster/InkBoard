@@ -11,6 +11,7 @@ import (
 	"remarkablepro-common/domain/surface"
 
 	"remarkablepro-common/application/stamp"
+	"remarkablepro-common/domain/place"
 )
 
 // Display limits and formats. They live here, beside the only code that uses
@@ -297,9 +298,9 @@ func oneDecimal(x float64) string { return fmt.Sprintf("%.1f", x) }
 func roundInt(x float64) int { return int(math.Round(x)) }
 
 // warningCredits names each warnings provider; none has no name.
-var warningCredits = map[domain.WarningProvider]string{
-	domain.ProviderMetOffice: WarningCredit,
-	domain.ProviderNWS:       USWarningCredit,
+var warningCredits = map[place.Provider]string{
+	place.MetOffice: WarningCredit,
+	place.NWS:       USWarningCredit,
 }
 
 // credits is the footer's credits line: the warnings' source is named only

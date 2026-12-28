@@ -13,7 +13,9 @@ import (
 	"inkboard/internal/domain"
 
 	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/place"
 	"remarkablepro-common/infrastructure/atomic"
+	"remarkablepro-common/infrastructure/boardsettings"
 	"remarkablepro-common/infrastructure/feeds"
 	"remarkablepro-common/infrastructure/jsonkey"
 )
@@ -112,14 +114,14 @@ func (f settingsFile) toDomain() (domain.Settings, error) {
 
 // warnings is where warnings come from: missing means the Met Office, as
 // every file had before the choice existed (FR-053).
-func (f settingsFile) warnings() (domain.WarningProvider, error) {
+func (f settingsFile) warnings() (place.Provider, error) {
 	if f.Warnings == nil {
-		return domain.ProviderMetOffice, nil
+		return place.MetOffice, nil
 	}
-	p, ok := domain.ParseWarningProvider(*f.Warnings)
+	p, ok := place.ParseProvider(*f.Warnings)
 	if !ok {
 		return p, fmt.Errorf("%w warnings: %q is not one of %s, %s or %s", domain.ErrInvalidSetting, *f.Warnings,
-			domain.ProviderMetOffice, domain.ProviderNWS, domain.ProviderNone)
+			place.MetOffice, place.NWS, place.None)
 	}
 	return p, nil
 }
@@ -170,11 +172,8 @@ func (s Settings) SaveUnits(u domain.Units) error {
 
 // SavePlace writes where the dashboard is, in one step, keeping every other
 // key as written; a file not there yet is made (FR-049).
-func (s Settings) SavePlace(p domain.Place) error {
-	return jsonkey.SetAll(s.path, map[string]any{
-		"latitude": p.Latitude, "longitude": p.Longitude, "placeName": p.Name,
-		"timeZone": p.Zone, "warnings": p.Warnings.String(), "warningRegion": p.Region,
-	})
+func (s Settings) SavePlace(p place.Place) error {
+	return jsonkey.SetAll(s.path, boardsettings.Keys(p))
 }
 
 // Snapshots implements the application's SnapshotStore.

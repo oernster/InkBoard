@@ -12,15 +12,15 @@ import (
 
 	"inkboard/internal/domain"
 
+	"remarkablepro-common/infrastructure/geocoding"
 	"remarkablepro-common/infrastructure/webjson"
 )
 
 // Default endpoints; tests substitute an httptest server.
 const (
-	ForecastURL  = "https://api.open-meteo.com/v1/forecast"
+	ForecastURL  = geocoding.ForecastURL
 	AirURL       = "https://air-quality-api.open-meteo.com/v1/air-quality"
 	forecastDays = 7
-	coordDigits  = 4
 )
 
 const (
@@ -29,9 +29,6 @@ const (
 	dailyFields   = "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,moon_phase"
 	airFields     = "european_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide"
 )
-
-// service names Open-Meteo in its errors.
-const service = "Open-Meteo"
 
 // ErrMalformed reports a response whose shape cannot be trusted.
 var ErrMalformed = webjson.ErrMalformed
@@ -149,10 +146,10 @@ func (c Client) Air(ctx context.Context, s domain.Settings) (domain.AirQuality, 
 	return domain.AirQuality{EAQI: a.EAQI, PM25: a.PM25, PM10: a.PM10, NitrogenDioxide: a.NO2, SulphurDioxide: a.SO2}, nil
 }
 
-func at(s domain.Settings) url.Values { return coords(s.Latitude, s.Longitude) }
+func at(s domain.Settings) url.Values { return geocoding.At(s.Latitude, s.Longitude) }
 
 func (c Client) get(ctx context.Context, base string, q url.Values, into any) error {
-	return webjson.Get(ctx, c.http, service, base+"?"+q.Encode(), nil, into)
+	return webjson.Get(ctx, c.http, geocoding.Service, base+"?"+q.Encode(), nil, into)
 }
 
 func unix(sec int64) time.Time { return time.Unix(sec, 0).UTC() }

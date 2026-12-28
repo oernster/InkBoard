@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/place"
 	"remarkablepro-common/domain/surface"
 )
 
@@ -39,10 +40,6 @@ const (
 	maxPercent   = 100
 )
 
-// MaxPlaceName is the most characters a place's name may have on the
-// screen.
-const MaxPlaceName = 40
-
 // Settings is the validated configuration of one dashboard.
 type Settings struct {
 	Latitude      float64
@@ -52,7 +49,7 @@ type Settings struct {
 	WarningRegion string
 	// Warnings is where warnings come from; WarningRegion is read only for
 	// the Met Office (FR-053).
-	Warnings          WarningProvider
+	Warnings          place.Provider
 	HeadlineCount     int
 	RefreshInterval   time.Duration
 	LowBatteryPercent int
@@ -85,11 +82,11 @@ func (s Settings) Validate() error {
 		return invalid("longitude", "must be between %d and %d, got %v", -maxLongitude, maxLongitude, s.Longitude)
 	case strings.TrimSpace(s.PlaceName) == "":
 		return invalid("placeName", "must not be empty")
-	case len([]rune(s.PlaceName)) > MaxPlaceName:
-		return invalid("placeName", "must be at most %d characters", MaxPlaceName)
+	case len([]rune(s.PlaceName)) > place.MaxName:
+		return invalid("placeName", "must be at most %d characters", place.MaxName)
 	case s.Zone == nil:
 		return invalid("timeZone", "must name a known zone such as Europe/London")
-	case s.Warnings == ProviderMetOffice && !IsRegionCode(s.WarningRegion):
+	case s.Warnings == place.MetOffice && !place.IsRegionCode(s.WarningRegion):
 		return invalid("warningRegion", "must be a Met Office region code such as se, got %q", s.WarningRegion)
 	case s.HeadlineCount < MinHeadlines || s.HeadlineCount > MaxHeadlines:
 		return invalid("headlineCount", "must be between %d and %d, got %d", MinHeadlines, MaxHeadlines, s.HeadlineCount)
@@ -115,18 +112,4 @@ func (s Settings) Local(t time.Time) time.Time {
 
 func invalid(field, format string, args ...any) error {
 	return fmt.Errorf("%w %s: %s", ErrInvalidSetting, field, fmt.Sprintf(format, args...))
-}
-
-// IsRegionCode is whether code has the form of a Met Office region code:
-// lower-case letters, at least one.
-func IsRegionCode(code string) bool {
-	if code == "" {
-		return false
-	}
-	for _, r := range code {
-		if r < 'a' || r > 'z' {
-			return false
-		}
-	}
-	return true
 }

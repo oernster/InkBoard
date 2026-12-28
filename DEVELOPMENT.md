@@ -120,6 +120,7 @@ go run ./cmd/place -settings <path to your settings.json> -lat <latitude> -lon <
   the National Weather Service in the US, none elsewhere. Coordinates
   carry no country, so add `-country gb` or `-country us` to them for
   warnings.
+- `-country` with `-name` looks in that country alone.
 - When several places match, they are listed by number; nothing is
   written; run it again with `-pick <number>`.
 - `-label` replaces the name found; the screen takes up to 40 characters.

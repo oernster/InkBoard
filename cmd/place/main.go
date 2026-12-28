@@ -18,20 +18,18 @@ import (
 	"io"
 	"os"
 
-	"inkboard/internal/application/place"
 	"inkboard/internal/infrastructure/filestore"
-	"inkboard/internal/infrastructure/openmeteo"
-	"inkboard/internal/infrastructure/postcodesio"
 	"inkboard/internal/infrastructure/web"
-	"inkboard/internal/infrastructure/zippopotam"
 
+	"remarkablepro-common/application/lookup"
 	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/placesearch"
 )
 
 func main() {
 	settingsPath := flag.String("settings", "", "the settings file to write the place into")
-	var q place.Query
-	flag.StringVar(&q.Country, "country", "", "the postcode's country, such as gb, us or de; with coordinates, gb or us for warnings")
+	var q lookup.Query
+	flag.StringVar(&q.Country, "country", "", "the postcode's country, such as gb, us or de; with a name, the country to look in; with coordinates, gb or us for warnings")
 	flag.StringVar(&q.Postcode, "postcode", "", "a postcode, with -country")
 	flag.StringVar(&q.Name, "name", "", "a place's name, such as a town")
 	flag.Float64Var(&q.Latitude, "lat", 0, "a latitude, with -lon and -label")
@@ -59,18 +57,9 @@ func fail(err error) {
 	os.Exit(1)
 }
 
-func run(ctx context.Context, out io.Writer, settingsPath string, q place.Query) error {
-	client := web.Client()
-	weather := openmeteo.New(client, openmeteo.ForecastURL, openmeteo.AirURL)
-	names := openmeteo.NewPlaces(weather, openmeteo.GeocodingURL)
-	svc := place.Services{
-		UK:    postcodesio.New(client, postcodesio.BaseURL),
-		World: zippopotam.New(client, zippopotam.BaseURL),
-		Names: names,
-		Zones: names,
-	}
-	p, found, err := place.Find(ctx, svc, q)
-	if errors.Is(err, place.ErrSeveral) || errors.Is(err, place.ErrPick) {
+func run(ctx context.Context, out io.Writer, settingsPath string, q lookup.Query) error {
+	p, found, err := lookup.Find(ctx, placesearch.Services(web.Client()), q)
+	if errors.Is(err, lookup.ErrSeveral) || errors.Is(err, lookup.ErrPick) {
 		list(out, found)
 	}
 	if err != nil {
@@ -79,12 +68,12 @@ func run(ctx context.Context, out io.Writer, settingsPath string, q place.Query)
 	if err := filestore.NewSettings(settingsPath, feeds.DefaultFeed).SavePlace(p); err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "Wrote %s:\n%s\n", settingsPath, place.Describe(p))
+	fmt.Fprintf(out, "Wrote %s:\n%s\n", settingsPath, lookup.Describe(p))
 	return nil
 }
 
 // list numbers the matches for -pick.
-func list(out io.Writer, found []place.Candidate) {
+func list(out io.Writer, found []lookup.Candidate) {
 	for i, c := range found {
 		fmt.Fprintf(out, "%d. %s, %s (%s) at %.4f, %.4f\n", i+1, c.Name, c.Area, c.Country, c.Latitude, c.Longitude)
 	}

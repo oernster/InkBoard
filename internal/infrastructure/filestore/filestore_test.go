@@ -12,6 +12,8 @@ import (
 	"inkboard/internal/domain"
 
 	"remarkablepro-common/domain/news"
+	"remarkablepro-common/domain/place"
+	"remarkablepro-common/infrastructure/boardsettings"
 )
 
 const goodSettings = `{
@@ -181,13 +183,13 @@ func TestSnapshotsRejectBrokenOrForeignCache(t *testing.T) {
 func TestSavePlaceWritesWhereAndKeepsTheRest(t *testing.T) {
 	t.Parallel()
 	p := writeFile(t, goodSettings)
-	want := domain.Place{Latitude: 40.7484, Longitude: -73.9967, Name: "New York City", Zone: "America/New_York", Warnings: domain.ProviderNWS}
+	want := place.Place{Latitude: 40.7484, Longitude: -73.9967, Name: "New York City", Zone: "America/New_York", Warnings: place.NWS}
 	if err := newStore(p).SavePlace(want); err != nil {
 		t.Fatal(err)
 	}
 	s, err := newStore(p).Load()
 	if err != nil || s.Latitude != want.Latitude || s.PlaceName != want.Name || s.Zone.String() != want.Zone ||
-		s.Warnings != domain.ProviderNWS || s.HeadlineCount != 6 {
+		s.Warnings != place.NWS || s.HeadlineCount != 6 {
 		t.Fatalf("reloaded %+v, %v", s, err)
 	}
 	if raw, _ := os.ReadFile(p); !strings.Contains(string(raw), "kept on rewrite") {
@@ -200,7 +202,34 @@ func TestSavePlaceWritesWhereAndKeepsTheRest(t *testing.T) {
 func TestAFileWithoutWarningsMeansTheMetOffice(t *testing.T) {
 	t.Parallel()
 	s, err := newStore(writeFile(t, goodSettings)).Load()
-	if err != nil || s.Warnings != domain.ProviderMetOffice || s.WarningRegion != "se" {
+	if err != nil || s.Warnings != place.MetOffice || s.WarningRegion != "se" {
 		t.Fatalf("%+v, %v", s, err)
+	}
+}
+
+// TestANewFileFromTheSharedModuleLoads reads a file made for a
+// program that sets the dashboard up: it gives every key this app requires and starts as the sample file does.
+func TestANewFileFromTheSharedModuleLoads(t *testing.T) {
+	t.Parallel()
+	for _, p := range []place.Place{
+		{Latitude: 51.5, Longitude: -0.14, Name: "Westminster", Zone: "Europe/London", Warnings: place.MetOffice, Region: "se"},
+		{Latitude: 48.85, Longitude: 2.35, Name: "Paris", Zone: "Europe/Paris", Warnings: place.None},
+	} {
+		raw, err := boardsettings.New(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := newStore(writeFile(t, string(raw))).Load()
+		if err != nil {
+			t.Fatalf("%s: %v", p.Name, err)
+		}
+		sample, err := newStore(filepath.Join("..", "..", "..", "settings.example.json")).Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.PlaceName != p.Name || got.Zone.String() != p.Zone || got.Warnings != p.Warnings || got.WarningRegion != p.Region ||
+			got.HeadlineCount != sample.HeadlineCount || got.RefreshInterval != sample.RefreshInterval || got.LowBatteryPercent != sample.LowBatteryPercent {
+			t.Errorf("%+v", got)
+		}
 	}
 }

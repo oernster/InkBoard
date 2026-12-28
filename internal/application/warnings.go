@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"inkboard/internal/domain"
+
+	"remarkablepro-common/domain/place"
 )
 
 // WarningsBy is the warning source the settings name (FR-053): the Met
@@ -17,9 +19,9 @@ type WarningsBy struct {
 // Warnings asks the source the settings name.
 func (w WarningsBy) Warnings(ctx context.Context, s domain.Settings) ([]domain.Warning, error) {
 	switch s.Warnings {
-	case domain.ProviderMetOffice:
+	case place.MetOffice:
 		return w.MetOffice.Warnings(ctx, s)
-	case domain.ProviderNWS:
+	case place.NWS:
 		return w.NWS.Warnings(ctx, s)
 	}
 	return []domain.Warning{}, nil

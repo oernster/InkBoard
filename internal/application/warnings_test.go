@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"inkboard/internal/domain"
+
+	"remarkablepro-common/domain/place"
 )
 
 // named answers one warning titled with its own name.
@@ -19,7 +21,7 @@ func (n named) Warnings(context.Context, domain.Settings) ([]domain.Warning, err
 func TestWarningsByAsksTheSourceTheSettingsName(t *testing.T) {
 	t.Parallel()
 	w := WarningsBy{MetOffice: named("met"), NWS: named("nws")}
-	for p, want := range map[domain.WarningProvider]string{domain.ProviderMetOffice: "met", domain.ProviderNWS: "nws", domain.ProviderNone: ""} {
+	for p, want := range map[place.Provider]string{place.MetOffice: "met", place.NWS: "nws", place.None: ""} {
 		ws, err := w.Warnings(context.Background(), domain.Settings{Warnings: p})
 		if err != nil {
 			t.Fatal(err)
@@ -38,10 +40,10 @@ func TestWarningsByAsksTheSourceTheSettingsName(t *testing.T) {
 // for each provider (FR-026, FR-052).
 func TestTheCreditsNameTheWarningsSourceOnlyWhenThereIsOne(t *testing.T) {
 	t.Parallel()
-	for p, want := range map[domain.WarningProvider]string{
-		domain.ProviderMetOffice: CreditsPrefix + "Met Office, Sample News",
-		domain.ProviderNWS:       CreditsPrefix + "NWS, Sample News",
-		domain.ProviderNone:      CreditsPrefix + "Sample News",
+	for p, want := range map[place.Provider]string{
+		place.MetOffice: CreditsPrefix + "Met Office, Sample News",
+		place.NWS:       CreditsPrefix + "NWS, Sample News",
+		place.None:      CreditsPrefix + "Sample News",
 	} {
 		s := domain.Settings{Warnings: p}
 		s.Feed.Name = "Sample News"

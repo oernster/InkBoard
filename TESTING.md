@@ -55,9 +55,8 @@ function in the domain: the gate failed at 99.5% and named it.
 
 Table tests in `internal/domain` cover every band edge (a value on a bound
 belongs to the lower band), the moon's phase names and lit share, word
-staleness, the warning levels from a title or a US severity, the Met
-Office region for each measured postcodes.io region and country, the
-warnings each country gets and daylight saving in `Settings.Local`.
+staleness, the warning levels from a title or a US severity and daylight
+saving in `Settings.Local`.
 
 ### The use cases hold under failure
 
@@ -65,21 +64,17 @@ warnings each country gets and daylight saving in `Settings.Local`.
 to save: a failed source keeps its old panel and time; a panicking source is
 recovered; a save failure is logged. `ComposeView` is checked field by field
 in a zone an hour off UTC, so a missed conversion shows. `WarningsBy` and
-the credits are checked for each warnings provider. `place.Find` runs the
-requirements' worked examples against fakes answering what the services
-answered for the same public sample places, plus every refusal: several
-matches, a pick out of range, a name too long, a Scottish council area no
-table holds. The domain suite holds the Scottish table to all 32 council
-areas, each in a region the refusal offers.
+the credits are checked for each warnings provider. The place lookup is the shared
+module's; its suite there runs this app's worked examples and refusals.
 
 ### The adapters read the real formats
 
 `openmeteo` parses responses recorded from the live API (in `testdata`);
 `metoffice` parses documents with the structure of the live Met Office
-warnings feed, an empty channel being no warnings; `nws`, `postcodesio`,
-`zippopotam` and the place search parse answers with the shape measured
-from each live service, a 404 reading as no such place; `filestore` and `sysfs`
-work in temporary folders. The feed parser, the catalogue, the story reader,
+warnings feed, an empty channel being no warnings; `nws` parses answers
+with the shape measured from the live service; `filestore` and `sysfs`
+work in temporary folders; `filestore` also loads a new file made by the
+shared module. The feed parser, the catalogue, the story reader,
 the screen client and the atomic write are the shared module's and are
 proved there.
 

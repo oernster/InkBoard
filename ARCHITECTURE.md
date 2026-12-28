@@ -41,7 +41,7 @@ cmd/genicon/                   scales the logo into the launcher icon at build t
 cmd/place/                     finds a place on a computer and writes it into a settings file
 internal/domain/               the dashboard's model and rules
 internal/application/          its use cases and the ports they need
-internal/infrastructure/       its adapters: Open-Meteo, the Met Office, the NWS, the place services, sysfs, files
+internal/infrastructure/       its adapters: Open-Meteo, the Met Office, the NWS, sysfs, files
 internal/ui/                   its theme, layout, painting and run loop
 tests/structural/              runs the shared guards over this tree
 ```
@@ -64,11 +64,13 @@ parts come from there.
 | `AirBand`, `UVBand`, `WindBand` | value to band (EAQI, WHO UV, Beaufort-based wind) |
 | `MoonPhase`, `MoonLit` | Open-Meteo's phase fraction to a named phase and the lit share |
 | `Warning`, `WarningLevelFromTitle`, `WarningLevelFromSeverity` | yellow, amber or red from a Met Office title or a US alert's severity (FR-052) |
-| `Place`, `WarningProvider`, `ProviderFor`, `MetOfficeRegion`, `ScottishRegions` | where the dashboard is; which warnings a country gets; a UK place's Met Office region from its country, English region or Scottish council area (FR-049 to FR-053) |
 | `Panel[T]`, `Snapshot` | each panel's data with its fetch time; stale after two intervals (FR-003) |
 | `Battery` | low below the threshold, good from 70% (FR-021) |
 
-From the shared module: `news` (`Headline`, `NewestFirst` with each story once
+From the shared module: `place` (`Place`, `Provider`, `ProviderFor`, `MetOfficeRegion`,
+`ScottishRegions`: where the dashboard is, which warnings a country gets and a UK place's Met
+Office region from its country, English region or Scottish council area, FR-049 to FR-053),
+`news` (`Headline`, `NewestFirst` with each story once
 (FR-018), `Feed` and its checks), `text` (`FitWords`, `WrapWords` and `PageLines`: cutting at a word
 with an ellipsis, FR-019) and `surface` (the two layouts).
 
@@ -95,7 +97,7 @@ the shared module's ports.
 | `Refresher.Refresh` | fetches the four sources at once, each with a 20 s timeout and its own recover; keeps each success with its fetch time, keeps the previous panel on failure, saves the snapshot | FR-022, FR-023, NFR-NET-001/002 |
 | `ComposeView` | turns settings, the layout the screen is in, snapshot, battery and the moment into a `DashboardView`: every string formatted, every time local, every band chosen, the temperature axis picked, the headlines cut to the layout's own limit | FR-001 to FR-021, FR-029, FR-045 |
 | `WarningsBy` | asks the warning source the settings name: the Met Office or the NWS; for none, an empty list with no request | FR-053 |
-| `place.Find` | the place lookup run by `cmd/place`: one of a postcode, a name or coordinates to coordinates, then the zone and the warnings; several matches listed for `-pick`; ports `UKPostcodes`, `Postcodes`, `Names`, `Zones` | FR-049 to FR-051 |
+| `lookup.Find` (shared) | the place lookup run by `cmd/place`: one of a postcode, a name or coordinates to coordinates, then the zone and the warnings; several matches listed for `-pick`; ports `UKPostcodes`, `Postcodes`, `Names`, `Zones` | FR-049 to FR-051 |
 | `ChooseFeed` | puts a feed in use and saves it, dropping the old feed's headlines so they never appear under the new name; a failed save still changes the feed | FR-040 |
 | `story.Compose` (shared) | fetches a story's text, then its pictures at once (at most 12), a picture that cannot be had keeping its caption; falls back to the feed's summary with the reason when there is no https link, the fetch fails or the page has no text; given `Settings.Local`, so I-3 holds | FR-034, FR-037 |
 | `catalogue` (shared) | the category list with "My feeds" first, the names on each screen and the one in use | FR-040 |
@@ -110,12 +112,13 @@ converts a time; it places what it is given.
 | `openmeteo` | `WeatherSource`, `AirSource` | `wind_speed_unit=kmh`; `timezone=<zone>` so daily figures follow local days; `timeformat=unixtime` so every time is an instant (I-3); mismatched arrays refused |
 | `metoffice` | `WarningSource` (Met Office regional) | reads the feed with the shared RSS parser (`feeds.Fetch`); an empty channel is "no warnings" |
 | `nws` | `WarningSource` (US) | the National Weather Service's active alerts for the settings' point, sent with the app's name as User-Agent; each alert of status Actual becomes a warning named by its event |
-| `postcodesio` | `place.UKPostcodes` | a UK postcode; also the postcode nearest a point, with its council, country and English region |
-| `zippopotam` | `place.Postcodes` | any other country's postcode, each place it covers |
-| `openmeteo` (`Places`) | `place.Names`, `place.Zones` | Open-Meteo's place search; the zone from the forecast's `timezone=auto` |
+| `postcodesio` (shared) | `lookup.UKPostcodes` | a UK postcode; also the postcode nearest a point, with its council, country and English region |
+| `zippopotam` (shared) | `lookup.Postcodes` | any other country's postcode, each place it covers |
+| `geocoding` (shared) | `lookup.Names`, `lookup.Zones` | Open-Meteo's place search; the zone from the forecast's `timezone=auto` |
 | `feeds` (shared) | `NewsSource` (the feed in use), the built-in `Catalogue` | each headline keeps its link; a description is read as HTML and kept as its text alone (the Guardian's and the Independent's hold markup; the Guardian's closing link to the story itself is left out); `DefaultFeed` is the catalogue's first, BBC News top stories |
 | `article` (shared) | `story.Source` | reads a story's paragraphs and pictures from its page inside `<article>`: the `data-block="text"`, `subheadline` and `image` blocks measured on BBC pages, else the WordPress `wp-block-paragraph`, `wp-block-heading` and `wp-block-image` blocks measured on New Scientist pages, else the paragraphs, `edTag` headings and image buckets inside `storytext` measured on NPR pages (no disclaimer, no links to other stories), else every paragraph outside an aside or nav plus each figure's picture (never a thumbnail from an aside or a card linking to another story; no link list from the Guardian's summary under the headline); text inside an icon is never read; a page with several `<article>`s, a Guardian live blog, gives each update once, newest first, headed by its title and posting time; a page capped at 4 MiB |
 | `picture` (shared) | `story.Pictures` | JPEG, PNG or WebP (the only format NPR offers), at most 8 MiB and 4096 px a side, checked before decoding |
+| `boardsettings` (shared) | the keys `SavePlace` writes; a whole new settings file | a program that sets the dashboard up can make a file with it, so the keys and what a new file starts with have one home |
 | `sysfs` | `BatteryReader` | `max1726x_battery/capacity`; `max77963-charger/online`, absent meaning not charging |
 | `filestore` | `SettingsStore`, `SnapshotStore` | JSON written whole through the shared `atomic.Write` (a temporary file and a rename); `SaveFeed`, `SaveUnits` and `SavePlace` keep every other key, through the shared `jsonkey`; a file without `warnings` means the Met Office; one without `units` means metric; keys the app no longer reads (an older version's `rotation` and `layout`) are ignored; the cache carries a format number |
 | `qtfb` (shared) | the screen | portable: one 1620 by 2160 surface asked for through custom initialize, each frame packed into RGB565 turned against AppLoad's rotation code (four codes, the directions measured on the tablet), taps turned back the same way, the layout a code means, the wire messages; Linux only: socket, shared memory, the reader goroutine, which records each rotation code and signals the turn |
