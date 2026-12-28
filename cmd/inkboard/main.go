@@ -13,6 +13,15 @@ import (
 	"strings"
 	"syscall"
 
+	"remarkablepro-common/infrastructure/article"
+	"remarkablepro-common/infrastructure/awake"
+	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/launch"
+	"remarkablepro-common/infrastructure/picture"
+	"remarkablepro-common/infrastructure/qtfb"
+	"remarkablepro-common/infrastructure/runtime"
+	"remarkablepro-common/ui/screens"
+
 	"inkboard"
 	"inkboard/internal/application"
 	"inkboard/internal/infrastructure/filestore"
@@ -24,13 +33,6 @@ import (
 	"inkboard/internal/ui/app"
 	"inkboard/internal/ui/layout"
 	"inkboard/internal/ui/paint"
-	"remarkablepro-common/infrastructure/article"
-	"remarkablepro-common/infrastructure/awake"
-	"remarkablepro-common/infrastructure/feeds"
-	"remarkablepro-common/infrastructure/picture"
-	"remarkablepro-common/infrastructure/qtfb"
-	"remarkablepro-common/infrastructure/runtime"
-	"remarkablepro-common/ui/screens"
 )
 
 const (
@@ -47,7 +49,7 @@ func main() {
 }
 
 func run() int {
-	configDir, cacheDir, err := dirs()
+	configDir, cacheDir, err := launch.Dirs(appName)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
@@ -131,18 +133,4 @@ func run() int {
 	}).Run(ctx)
 	log.Printf("%s stopping", appName)
 	return 0
-}
-
-// dirs finds the settings and cache folders under the user's own config and
-// cache homes, so no path is fixed in the code.
-func dirs() (config, cache string, err error) {
-	base, err := os.UserConfigDir()
-	if err != nil {
-		return "", "", fmt.Errorf("config folder: %w", err)
-	}
-	cacheBase, err := os.UserCacheDir()
-	if err != nil {
-		return "", "", fmt.Errorf("cache folder: %w", err)
-	}
-	return filepath.Join(base, appName), filepath.Join(cacheBase, appName), nil
 }

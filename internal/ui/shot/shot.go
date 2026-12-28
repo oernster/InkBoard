@@ -6,21 +6,16 @@ package shot
 import (
 	"context"
 	"errors"
-	"image"
 	"time"
+
+	"remarkablepro-common/ui/atlas/shots"
+	"remarkablepro-common/ui/screens"
 
 	"inkboard/internal/application"
 	"inkboard/internal/domain"
 	"inkboard/internal/ui/layout"
 	"inkboard/internal/ui/paint"
-	"remarkablepro-common/ui/screens"
 )
-
-// Shot is one picture and the file name it is saved under.
-type Shot struct {
-	Name  string
-	Image *image.RGBA
-}
 
 // errNoBattery stands for the battery a computer does not have; the footer
 // then shows the unknown reading.
@@ -29,9 +24,9 @@ var errNoBattery = errors.New("no tablet battery on a computer")
 // Draw fetches every source once for the place in s, then paints the result
 // in the landscape layout and the portrait one, in that order, under the
 // banner about describes.
-func Draw(ctx context.Context, s domain.Settings, r application.Refresher, now time.Time, about screens.About) ([]Shot, error) {
+func Draw(ctx context.Context, s domain.Settings, r application.Refresher, now time.Time, about screens.About) ([]shots.Shot, error) {
 	snap := r.Refresh(ctx, s, domain.Snapshot{})
-	var out []Shot
+	var out []shots.Shot
 	for _, l := range []struct {
 		name string
 		g    layout.Geometry
@@ -41,7 +36,7 @@ func Draw(ctx context.Context, s domain.Settings, r application.Refresher, now t
 			return nil, err
 		}
 		v := application.ComposeView(s, l.g.Layout, snap, domain.Battery{}, errNoBattery, now)
-		out = append(out, Shot{Name: l.name, Image: p.Dashboard(v)})
+		out = append(out, shots.Shot{Name: l.name, Image: p.Dashboard(v)})
 	}
 	return out, nil
 }

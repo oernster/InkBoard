@@ -10,10 +10,14 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"image/png"
 	"log"
 	"os"
 	"path/filepath"
+
+	"remarkablepro-common/infrastructure/feeds"
+	"remarkablepro-common/infrastructure/pngfile"
+	"remarkablepro-common/infrastructure/runtime"
+	"remarkablepro-common/ui/screens"
 
 	"inkboard"
 	"inkboard/internal/application"
@@ -23,9 +27,6 @@ import (
 	"inkboard/internal/infrastructure/openmeteo"
 	"inkboard/internal/infrastructure/web"
 	"inkboard/internal/ui/shot"
-	"remarkablepro-common/infrastructure/feeds"
-	"remarkablepro-common/infrastructure/runtime"
-	"remarkablepro-common/ui/screens"
 )
 
 func main() {
@@ -73,23 +74,5 @@ func run(settingsPath, out string) error {
 	if err != nil {
 		return err
 	}
-	for _, sh := range shots {
-		if err := save(filepath.Join(out, sh.Name), sh); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func save(path string, sh shot.Shot) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	if err := png.Encode(f, sh.Image); err != nil {
-		f.Close()
-		return err
-	}
-	fmt.Println("wrote", path)
-	return f.Close()
+	return pngfile.Write(out, shots)
 }
