@@ -31,8 +31,8 @@ order. Any failure fails the gate:
    the dashboard compiles is checked too.
 4. `staticcheck` (fetched through `go run` on first use).
 5. `go test ./...`: every suite.
-6. Coverage of the domain and application layers, failing below the floor
-   and naming every function short of it.
+6. Coverage of the domain and application layers, failing below the floor or where a
+   statement was run by no test; it names each.
 
 Read the exit code, never the text: `$LASTEXITCODE` is 0 when every step
 passed. `build.ps1` runs the gate first and builds nothing if it fails.
