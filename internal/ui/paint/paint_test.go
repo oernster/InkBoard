@@ -129,13 +129,13 @@ func TestFooterTextClearsTheWidestBattery(t *testing.T) {
 }
 
 func TestMenuMatchesGoldenAndEveryLabelFitsItsButton(t *testing.T) {
-	testkit.Golden(t, "menu", painter(t).Menu())
+	testkit.Golden(t, "menu", painter(t).Menu(painter(t).newFrame().Img))
 	for _, g := range layouts {
 		p := painterIn(t, g)
 		c := p.newFrame()
 		for i, label := range p.menuLabels() {
 			r := g.Menu[i]
-			if w := c.TextWidth(label, screens.MenuPx, true); w > r.Dx()-2*layout.Pad {
+			if w := c.TextWidth(label, screens.MenuPx, true); w > screens.MenuRoom {
 				t.Errorf("%s: %q is %d wide in a %d button", g.Layout, label, w, r.Dx())
 			}
 		}

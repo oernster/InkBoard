@@ -24,12 +24,12 @@ func rect(x, y, w, h int) image.Rectangle { return screens.Rect(x, y, w, h) }
 
 // The menu's buttons, top to bottom (FR-033): their places in Menu.
 const (
-	MenuFeeds = iota
+	MenuBack = iota
+	MenuFeeds
 	MenuUnits
 	MenuAbout
 	MenuLicence
 	MenuClose
-	MenuBack
 	// MenuButtons is how many buttons the menu has.
 	MenuButtons
 )

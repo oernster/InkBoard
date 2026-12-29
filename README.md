@@ -63,7 +63,7 @@ Anyone without developer mode: AppLoad needs it.
   dashboard.
 - The battery level.
 - When the data was last updated, in red once it is out of date.
-- A menu button at the bottom right offers five choices: change the news
+- A menu button at the bottom right opens a panel over the page with five choices: change the news
   feed; change the units; About (the logo, the version, the author and the open-source credits); the
   licence; Close InkBoard. Feeds are chosen by category from a built-in
   catalogue of 33 UK and international feeds from 11 publishers (Top

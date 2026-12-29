@@ -32,7 +32,7 @@ func TestPortraitDashboardMatchesGolden(t *testing.T) {
 func TestPortraitScreensMatchGoldens(t *testing.T) {
 	p := painterIn(t, layout.Portrait)
 	testkit.Golden(t, "portrait-fault", p.Fault("Settings need attention", "settings file /home/root/.config/example/settings.json: invalid setting headlineCount: 99 is outside 5 to 8"))
-	testkit.Golden(t, "portrait-menu", p.Menu())
+	testkit.Golden(t, "portrait-menu", p.Menu(p.newFrame().Img))
 	categories := []string{catalogue.OwnFeeds, "Top stories", "UK", "World", "Technology", "Science", "Sport", "Business"}
 	testkit.Golden(t, "portrait-choices", p.Choices(catalogue.Title, categories, 5))
 	long := sampleStory(12)

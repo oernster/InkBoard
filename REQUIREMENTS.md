@@ -453,6 +453,11 @@ dashboard" shall read "Close" with the app's name from its AppLoad
 manifest, "Close InkBoard"; it closes the app as before.
 Acceptance: the menu shows "Close InkBoard" and every label fits its button
 in both layouts.
+Amendment 9: the menu shall open as a panel over the lower right corner of the
+page showing, the rest of which stays in sight, with "Back" at its top and
+"Close InkBoard" at its foot.
+Acceptance: the page shows round the menu in both layouts, also once the tablet
+is turned with it open.
 Amendment 8 (2026-12-21): About shall show the
 version, as "Version" and its number, above "by Oliver Ernster", read from the `VERSION`
 file built into the app, which holds the only copy of it.

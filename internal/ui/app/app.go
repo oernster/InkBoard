@@ -91,8 +91,9 @@ type Deps struct {
 // App runs one session of the dashboard. view is the dashboard last drawn,
 // which a tap on a headline is read against.
 type App struct {
-	d    Deps
-	view application.DashboardView
+	d     Deps
+	view  application.DashboardView
+	shown screens.Showing
 }
 
 // New builds the run loop.
@@ -115,11 +116,11 @@ func (a *App) session() screens.Session {
 	}
 }
 
-// menu shows the menu and waits for a choice; a minute without one counts as
+// menu shows the menu over the page that draw shows and waits for a choice; a minute without one counts as
 // Back. About and Licence come back to it (FR-033 amendment 5); refreshes due
 // meanwhile run through refresh; menu answers the wait then due.
-func (a *App) menu(ctx context.Context, next <-chan time.Time, refresh func() <-chan time.Time) (choice, <-chan time.Time) {
-	c, next := a.session().MenuWith(ctx, a.d.Info, layout.MenuAbout, layout.MenuLicence, next, refresh)
+func (a *App) menu(ctx context.Context, draw func(), next <-chan time.Time, refresh func() <-chan time.Time) (choice, <-chan time.Time) {
+	c, next := a.shown.Over(draw)(a.session()).MenuWith(ctx, a.d.Info, layout.MenuAbout, layout.MenuLicence, next, refresh)
 	return a.choiceOf(c), next
 }
 
@@ -182,7 +183,7 @@ func (a *App) Run(ctx context.Context) {
 				continue
 			}
 			var c choice
-			c, next = a.menu(ctx, next, refresh)
+			c, next = a.menu(ctx, func() { a.draw(s, snap) }, next, refresh)
 			switch c {
 			case choiceGone, choiceClose:
 				return
@@ -227,7 +228,7 @@ func (a *App) faulted(ctx context.Context, detail string) {
 			if !a.menuHit(p) {
 				continue
 			}
-			switch c, _ := a.menu(ctx, nil, nil); c {
+			switch c, _ := a.menu(ctx, draw, nil, nil); c {
 			case choiceGone, choiceClose:
 				return
 			case choiceFeeds, choiceUnits:
@@ -263,4 +264,4 @@ func (a *App) guard(work func()) {
 	work()
 }
 
-func (a *App) show(frame *image.RGBA) { a.session().Show(frame) }
+func (a *App) show(frame *image.RGBA) { a.shown.Show(a.session(), frame) }

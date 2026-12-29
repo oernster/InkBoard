@@ -65,7 +65,14 @@ func (p fakePainter) Dashboard(v application.DashboardView) *image.RGBA {
 func (p fakePainter) Fault(title, detail string) *image.RGBA {
 	return p.frame("fault:" + title + ":" + detail)
 }
-func (p fakePainter) Menu() *image.RGBA { return p.frame(menuFrame) }
+
+// Menu frames read "menu", else what is wrong with the page under it.
+func (p fakePainter) Menu(under *image.RGBA) *image.RGBA {
+	if kind := string(under.Pix); under.Rect.Size() != image.Pt(p.g.Width, p.g.Height) || strings.HasPrefix(kind, menuFrame) {
+		return p.frame("over " + kind)
+	}
+	return p.frame(menuFrame)
+}
 
 func (p fakePainter) Licence(v story.View, page int) *image.RGBA {
 	return p.frame(fmt.Sprintf("licence:%s:%d", v.Title, page))
