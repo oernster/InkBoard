@@ -123,8 +123,8 @@ Priorities use MoSCoW: Must, Should, Could, Won't.
 ### 3.1 Functional requirements
 
 **FR-001 Date** (Must)
-The dashboard shall display the current date in the form "21 December 2026".
-Acceptance: given the tablet date 2026-12-21, the header reads "21 December 2026".
+The dashboard shall display the current date in the form "Monday 21 December 2026".
+Acceptance: given the tablet date 2026-12-21, the header reads "Monday 21 December 2026".
 
 **FR-002 Last updated** (Must)
 The dashboard shall display the local time at which the most recent refresh
@@ -315,10 +315,10 @@ amber and poor, very poor and extremely poor in red.
 
 **FR-017 Weather warnings** (Should)
 While the configured Met Office region has at least one active warning, the
-dashboard shall display the title of each warning, coloured by its level
+dashboard shall display the title of the first warning, coloured by its level
 (yellow, amber, red).
 Acceptance: an empty regional feed shows no warning panel; a feed holding one
-yellow ice warning shows its title in yellow.
+yellow ice warning shows its title on a yellow strip.
 
 **FR-018 Headlines** (Must; amended 2026-12-21: the feed is the one in use,
 FR-039)
@@ -667,8 +667,8 @@ nothing. Measured with the built command: `-lat 48.3336 -lon -110.8655
 If a place name or postcode matches more than one place, then the command
 shall list the matches, numbered, with their region and country, leave the
 file unchanged and exit with a failure; `-pick <n>` chooses one.
-Acceptance: `-name Paris` lists "1 Paris, Île-de-France, FR" and "2 Paris,
-Texas, US" and changes nothing; `-name Paris -pick 2` writes 33.66, -95.56
+Acceptance: `-name Paris` lists "1. Paris, Île-de-France (FR)" and "2. Paris,
+Texas (US)", each with its coordinates, then changes nothing; `-name Paris -pick 2` writes 33.66, -95.56
 and "America/Chicago".
 
 **FR-049b Lookup that fails** (Must)
@@ -820,7 +820,7 @@ and the line's key name °C or °F).
 | NFR-LAYOUT-001 | Every panel in 3.1 fits on one screen with no scrolling, in either layout | Screenshot on the tablet |
 | NFR-LEGIBLE-001 | Every reading and headline title is drawn with a glyph cell at least 52 px high (the size found comfortable at the viewing position), at the panels' scale beneath the banner (FR-048); descriptions, axis labels, the footer and the forecast's temperatures (FR-015 Amendment 1, never below 36 px) may be smaller | Pixel measurement of a rendered frame; read on the tablet at the viewing position |
 | NFR-COLOUR-001 | Every reading is legible with the colour removed; colour encodes meaning, never carries it alone | Greyscale screenshot review |
-| NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black, white and the chart's pale rain bars aside | Inspection of the theme; compared on the tablet by eye |
+| NFR-COLOUR-002 | Every hue drawn is one of the colour probe's pure ones: red ff0000, orange ff8000, yellow ffff00, green 00ff00, cyan 00ffff, blue 0000ff, purple 8000ff; greys, black and white aside | Inspection of the theme; compared on the tablet by eye |
 | NFR-NET-001 | One refresh cycle makes at most five HTTP requests | Request count in the log |
 | NFR-NET-002 | Each request times out after 20 seconds | Test against a stalled server |
 | NFR-RATE-001 | Requests stay below 5% of the Open-Meteo free limit of 10,000 per day | Arithmetic: 96 cycles × 2 requests = 192 |
@@ -828,7 +828,7 @@ and the line's key name °C or °F).
 | NFR-STORE-001 | The application and its cache use under 50 MB of `/home` | `du -sh` on the tablet |
 | NFR-LOG-001 | Every failed request is logged with source, time and reason to a log file under `/home`, capped in size | Planted failure, then read the log |
 | NFR-RECOVER-001 | Closing and reopening the dashboard shows the cached data within 5 seconds, before the first new fetch completes | Stopwatch on the tablet |
-| NFR-PRIV-001 | No data leaves the tablet beyond the location coordinates sent to Open-Meteo | Code review of every request |
+| NFR-PRIV-001 | No data leaves the tablet beyond where the dashboard is: its coordinates and time zone to Open-Meteo, its coordinates to the National Weather Service for a US place, its warnings region to the Met Office for a UK one | Code review of every request |
 
 Amendment 3 (2026-12-21, after the baseline) adds
 NFR-COLOUR-002. The dashboard showed muted greys on the tablet,
@@ -843,7 +843,7 @@ only purple keeps white.
 
 | Source | Endpoint | Key | Verified |
 |---|---|---|---|
-| Forecast | `https://api.open-meteo.com/v1/forecast` with `current`, `hourly`, `daily`, `wind_speed_unit=kmh`, `timezone=auto` | None | Docs read 2026-12-21 |
+| Forecast | `https://api.open-meteo.com/v1/forecast` with `current`, `hourly`, `daily`, `wind_speed_unit=kmh`, `timezone=<zone>` (the settings file's) | None | Docs read 2026-12-21 |
 | Air quality | `https://air-quality-api.open-meteo.com/v1/air-quality` with `current=european_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide` | None | Docs read 2026-12-21 |
 | Warnings | `https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/<region>`; an empty channel means no warnings | None | Fetched 2026-12-21 |
 | News | `https://feeds.bbci.co.uk/news/<section>/rss.xml`; items carry title, description, link, guid, pubDate, media:thumbnail | None | Fetched 2026-12-21 |

@@ -5,7 +5,9 @@ tablet's turn in every direction (confirmed on the tablet, 2026-12-21). What
 was measured there is in section 9.
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md) and the approved
-screens are the golden images in `internal/ui/paint/testdata`.
+screens are the golden images in `internal/ui/paint/testdata`. What was chosen
+over what and what it costs, in plain words, is in
+[DECISIONS-TRADEOFFS.md](DECISIONS-TRADEOFFS.md).
 
 ## 1. Invariants
 
@@ -46,6 +48,10 @@ internal/ui/                   its theme, layout, painting and run loop
 tests/structural/              runs the shared guards over this tree
 ```
 
+`cmd/screenshot` with `internal/ui/shot` draws both layouts from live data
+for the README and the site; `tests/stalled` runs the real adapters against
+a server that never finishes answering.
+
 What any app on the tablet needs lives in the shared module,
 `remarkablepro-common`, a sibling clone reached by a `replace` directive in
 `go.mod` (see [DEVELOPMENT.md](DEVELOPMENT.md)): news headlines, feeds and
@@ -71,7 +77,7 @@ From the shared module: `place` (`Place`, `Provider`, `ProviderFor`, `MetOfficeR
 `ScottishRegions`: where the dashboard is, which warnings a country gets and a UK place's Met
 Office region from its country, English region or Scottish council area, FR-049 to FR-053),
 `news` (`Headline`, `NewestFirst` with each story once
-(FR-018), `Feed` and its checks), `text` (`FitWords`, `WrapWords` and `PageLines`: cutting at a word
+(FR-018), `Feed` and its checks), `text` (`FitWords` and `WrapWords`: cutting at a word
 with an ellipsis, FR-019) and `surface` (the two layouts).
 
 ### 2.2 Application (`internal/application`)
@@ -87,10 +93,11 @@ type BatteryReader interface { Battery() (domain.Battery, error) }
 type SnapshotStore interface { Load() (domain.Snapshot, error); Save(domain.Snapshot) error }
 type SettingsStore interface { Load() (domain.Settings, error); SaveFeed(news.Feed) error; SaveUnits(domain.Units) error }
 type Clock         interface { Now() time.Time }
+type Logger        interface { Printf(format string, args ...any) }
 ```
 
-The story's sources (`story.Source`, `story.Pictures`) and the logger (`logging.Logger`) are
-the shared module's ports.
+The story's sources (`story.Source`, `story.Pictures`) and the run loop's logger
+(`logging.Logger`) are the shared module's ports.
 
 | Use case | Does | Serves |
 |---|---|---|
@@ -138,7 +145,7 @@ adapters share the common module's `webjson.Get`, which also tells a 404
 | `theme` | the palette and the colour roles; nothing else here defines a colour (I-4) |
 | `layout` | a `Geometry` for each layout (`Landscape`, 2160 by 1620; `Portrait`, 1620 by 2160) holding every panel's rectangle and the dashboard's text sizes, plus the banner and the scale the panels are drawn at beneath it (FR-048); it embeds the shared screens' geometry (menu, choices, story) |
 | `paint` | draws a `DashboardView` or a fault screen on the shared canvas, every icon drawn as shapes in code; the menu, a choice screen and a story page are the shared screens in the dashboard's wording |
-| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen; the menu, choice and story loops are the shared `screens.Session` |
+| `app` | the run loop: cached frame first, refresh at once and then on the interval, a headline's story on a tap, the menu (change the news feed by category, change the units, About, Licence, close, back), every screen drawn again in the other layout when the tablet turns, a panic becomes a fault screen; the menu, choice and story loops are the shared `screens.Session` |
 
 `Geometry.HeadlineBlocks` is the one division of the headline panel: the
 painter draws headline i in block i and the run loop opens the story of the
@@ -258,7 +265,7 @@ An example settings file with stand-in values is
 | Situation | Behaviour |
 |---|---|
 | `QTFB_KEY` missing, screen or font unavailable | logged, exit 1: no window exists to show anything in |
-| Settings missing or holding a bad value | a full-screen message naming the file and the field (FR-028); the menu still turns or closes it |
+| Settings missing or holding a bad value | a full-screen message naming the file and the field (FR-028); the menu still closes it |
 | A source fails | its panel keeps its data; once older than two cycles the panel's outline and the "Updated" line turn red (FR-003, FR-023) |
 | No data yet for a panel | "Weather: no data yet" and the like (FR-024) |
 | Battery unreadable | "-%" with an empty battery |

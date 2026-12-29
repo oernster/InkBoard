@@ -54,7 +54,7 @@ function in the domain: the gate failed at 99.5% and named it.
 ### The rules are right
 
 Table tests in `internal/domain` cover every band edge (a value on a bound
-belongs to the lower band), the moon's phase names and lit share, word
+belongs to the lower band), the moon's phase names and lit share,
 staleness, the warning levels from a title or a US severity and daylight
 saving in `Settings.Local`.
 
@@ -110,8 +110,8 @@ the border, the two keys keep 40 px apart and no two hour labels drawn
 come within 20 px of each other, in both layouts (FR-013 Amendment 3).
 Every drawn pixel of each scale and key is exactly the colour of the line or
 bars it names (FR-013 Amendment 4). The hour labels fall on one even
-spacing, the tightest that fits: every two hours in landscape, three in
-portrait (FR-013 Amendment 5). Every width check measures on the frame the
+spacing, the tightest that fits: every two hours in both layouts (FR-013
+Amendments 5 and 6). Every width check measures on the frame the
 dashboard is drawn on, through its scaled view, since text measured on a
 plain canvas reads a few pixels narrower. Each check was seen to
 fail with its rule broken. A test was seen to fail with the label left
@@ -156,6 +156,9 @@ its page or the last it still has. A turn no wait loop takes fails the test
 after half a minute rather than hanging. The menu, choice and story loops are
 the shared module's `screens.Session`, so these tests drive the shared code
 through the dashboard.
+
+`internal/ui/shot` checks the pictures `cmd/screenshot` writes: landscape first,
+then portrait, each the size of its layout, drawn even with every source down.
 
 ### The structure holds
 

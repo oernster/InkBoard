@@ -95,7 +95,7 @@ On Windows, [InkFoundry](https://ernster.dev/InkFoundry/) does it:
 
 Prepare the tablet once with the
 [setup guide](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md).
-Then, with Go 1.26 installed:
+Then, with Go 1.26 installed and the computer online:
 
 ```powershell
 git clone https://github.com/oernster/InkBoard.git
@@ -129,7 +129,7 @@ After a reMarkable software update, AppLoad has to be
 | Language | Go, no CGO, one static `linux/arm64` binary |
 | Screen | AppLoad's qtfb window, RGB565 |
 | Drawing | `golang.org/x/image` (vector shapes, OpenType text), DejaVu Sans |
-| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, National Weather Service alerts, BBC News RSS and the story pages and pictures it links to |
+| Data | Open-Meteo forecast and air quality, Met Office warnings RSS, National Weather Service alerts, the RSS news feed in use (BBC News until another is chosen) and the story pages and pictures it links to |
 | Place lookup (on a computer) | postcodes.io, Zippopotam.us, Open-Meteo geocoding |
 | Story pages | `golang.org/x/net/html` |
 
@@ -151,6 +151,7 @@ After a reMarkable software update, AppLoad has to be
 ## Documents
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, invariants, failure handling
+- [DECISIONS-TRADEOFFS.md](DECISIONS-TRADEOFFS.md): what was chosen, what it costs and why
 - [TESTING.md](TESTING.md): the gate and what it proves
 - [DEVELOPMENT.md](DEVELOPMENT.md): tools, building, deploying, settings
 - [REQUIREMENTS.md](REQUIREMENTS.md): what it must do

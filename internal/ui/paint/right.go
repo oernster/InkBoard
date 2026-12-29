@@ -48,7 +48,7 @@ const (
 	noAir        = "Air quality: no data yet"
 	noNews       = "Headlines: no data yet"
 	bang         = "!"
-	faultAdvice  = "Tap the menu at the bottom right to turn the screen or close the dashboard."
+	faultAdvice  = "Tap the menu at the bottom right to close the dashboard."
 	batteryBoltX = 0.5
 )
 
