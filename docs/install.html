@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Install InkBoard on a reMarkable Paper Pro</title>
-  <meta name="description" content="How to install InkBoard on a reMarkable Paper Pro: with InkFoundry on Windows, else from source on macOS or Linux.">
+  <meta name="description" content="How to install InkBoard on a reMarkable Paper Pro: with InkFoundry on Windows or macOS, else from source.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="InkBoard">
   <meta property="og:title" content="Install InkBoard on a reMarkable Paper Pro">
-  <meta property="og:description" content="How to install InkBoard on a reMarkable Paper Pro: with InkFoundry on Windows, else from source on macOS or Linux.">
+  <meta property="og:description" content="How to install InkBoard on a reMarkable Paper Pro: with InkFoundry on Windows or macOS, else from source.">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -42,7 +42,7 @@
 <section class="section" id="install">
   <div class="section-label">Install</div>
   <h2 class="section-title">Tick it.<br>Press Install.</h2>
-  <p class="section-sub">On Windows, <a href="https://ernster.dev/InkFoundry/">InkFoundry</a> puts InkBoard on the tablet. It is one free
+  <p class="section-sub">On Windows or a Mac with Apple Silicon, <a href="https://ernster.dev/InkFoundry/">InkFoundry</a> puts InkBoard on the tablet. It is one free
   program: nothing to build and no command to type.</p>
   <ol class="steps">
     <li><strong>Keep your documents.</strong> The apps need developer mode; turning it on <strong>erases the
@@ -53,14 +53,14 @@
     <li><strong>Tick InkBoard</strong> and press Install. It asks for your town or postcode first.</li>
     <li><strong>Open AppLoad</strong> on the tablet and start InkBoard.</li>
   </ol>
-  <p style="margin-bottom:1.75rem;"><a class="btn-primary" href="https://github.com/oernster/InkFoundry/releases/latest">Download InkFoundry for Windows</a></p>
+  <p style="margin-bottom:1.75rem;"><a class="btn-primary" href="https://ernster.dev/InkFoundry/download.html">Download InkFoundry</a></p>
   <div class="prose">
     <p>InkFoundry prepares software 3.29. Its preparation has been tried against a stand-in; it has not yet run on a real
     tablet that had neither xovi nor AppLoad. If a step fails it puts the normal reMarkable screen back.</p>
     <p id="software-update"><strong>After a reMarkable software update</strong>, run InkFoundry again: it says whether the
     new software is one it can prepare.</p>
   </div>
-  <p class="code-caption">On macOS or Linux, else from source</p>
+  <p class="code-caption">On Linux, else from source</p>
   <div class="prose">
     <p>Prepare the tablet once with the <a href="https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md">setup guide</a>. Then, with Go 1.26 installed and the computer online:</p>
   </div>
