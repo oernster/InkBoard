@@ -7,7 +7,7 @@ import (
 	"remarkablepro-common/ui/screens"
 )
 
-// StoryBackLabel is the wording of the button that leaves a story (FR-035).
+// StoryBackLabel is the wording of the button that leaves a story (FR-036).
 const StoryBackLabel = "Back to the dashboard"
 
 // StoryPages is how many pages the story takes in this painter's layout.
