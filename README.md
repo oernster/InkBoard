@@ -176,6 +176,12 @@ Fonts: DejaVu Sans, under
 [its own licence](https://github.com/oernster/reMarkablePro-common/blob/main/ui/canvas/fonts/LICENSE-DejaVu.txt),
 kept beside it in reMarkablePro-common.
 
+## Room on the tablet
+
+InkBoard takes about 12 MB. InkFoundry keeps the old copy until an update is in place, so an update needs about twice that for a moment.
+
+It keeps only the latest answer from each source, less than 0.1 MB when measured, so it does not grow.
+
 ## Supporting the project
 
 InkBoard is free and stays free: no paid tier, no licence key and nothing held
